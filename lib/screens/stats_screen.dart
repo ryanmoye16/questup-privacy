@@ -18,21 +18,23 @@ class StatsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Statistics'),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildOverviewCard(user, habitProvider),
-            const SizedBox(height: 20),
-            _buildProgressSection(user),
-            const SizedBox(height: 20),
-            _buildWeeklyChart(habitProvider),
-            const SizedBox(height: 20),
-            _buildHabitBreakdown(habitProvider),
-            const SizedBox(height: 20),
-            _buildAchievementsPreview(context, user),
-          ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildOverviewCard(user, habitProvider),
+              const SizedBox(height: 16),
+              _buildProgressSection(user),
+              const SizedBox(height: 16),
+              _buildWeeklyChart(habitProvider),
+              const SizedBox(height: 16),
+              _buildHabitBreakdown(habitProvider),
+              const SizedBox(height: 16),
+              _buildAchievementsPreview(context, user),
+            ],
+          ),
         ),
       ),
     );
