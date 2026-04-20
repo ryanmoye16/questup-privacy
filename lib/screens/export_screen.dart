@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
@@ -102,9 +103,14 @@ class DataExportService {
   }
 }
 
-class ExportScreen extends StatelessWidget {
+class ExportScreen extends StatefulWidget {
   const ExportScreen({super.key});
 
+  @override
+  State<ExportScreen> createState() => _ExportScreenState();
+}
+
+class _ExportScreenState extends State<ExportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -119,7 +125,7 @@ class ExportScreen extends StatelessWidget {
             icon: Icons.assignment,
             title: 'Export Habits',
             subtitle: 'Download all habits with completion history',
-            onExport: () => _exportHabits(context),
+            onExport: () => _exportHabits(),
           ),
           const SizedBox(height: 12),
           _buildExportCard(
@@ -127,7 +133,7 @@ class ExportScreen extends StatelessWidget {
             icon: Icons.person,
             title: 'Export Profile',
             subtitle: 'Download your user profile and stats',
-            onExport: () => _exportProfile(context),
+            onExport: () => _exportProfile(),
           ),
           const SizedBox(height: 12),
           _buildExportCard(
@@ -135,7 +141,7 @@ class ExportScreen extends StatelessWidget {
             icon: Icons.download,
             title: 'Export All Data',
             subtitle: 'Complete backup including habits and profile',
-            onExport: () => _exportAll(context),
+            onExport: () => _exportAll(),
           ),
           const SizedBox(height: 24),
           Container(
@@ -206,9 +212,9 @@ class ExportScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _exportHabits(BuildContext context) async {
+  Future<void> _exportHabits() async {
     try {
-      final habitProvider = context.read<HabitProvider>();
+      final habitProvider = Provider.of<HabitProvider>(context, listen: false);
       final csv = await DataExportService.exportHabitsToCSV(habitProvider);
       await DataExportService.shareExportedData(
         csv,
@@ -223,9 +229,9 @@ class ExportScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _exportProfile(BuildContext context) async {
+  Future<void> _exportProfile() async {
     try {
-      final userProvider = context.read<UserProvider>();
+      final userProvider = Provider.of<UserProvider>(context, listen: false);
       final csv = await DataExportService.exportUserToCSV(userProvider);
       await DataExportService.shareExportedData(
         csv,
@@ -240,10 +246,10 @@ class ExportScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _exportAll(BuildContext context) async {
+  Future<void> _exportAll() async {
     try {
-      final habitProvider = context.read<HabitProvider>();
-      final userProvider = context.read<UserProvider>();
+      final habitProvider = Provider.of<HabitProvider>(context, listen: false);
+      final userProvider = Provider.of<UserProvider>(context, listen: false);
       
       final habitsCSV = await DataExportService.exportHabitsToCSV(habitProvider);
       final profileCSV = await DataExportService.exportUserToCSV(userProvider);
