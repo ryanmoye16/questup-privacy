@@ -305,22 +305,24 @@ class QuestChainListScreen extends StatelessWidget {
             Text(quest.title),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(quest.description),
-            const SizedBox(height: 16),
-            Text('${quest.steps.length} steps over ${quest.totalDays} days'),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.star, size: 16, color: AppColors.xpGold),
-                const SizedBox(width: 4),
-                Text('${quest.totalXpReward} XP'),
-              ],
-            ),
-          ],
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(quest.description),
+              const SizedBox(height: 16),
+              Text('${quest.steps.length} steps over ${quest.totalDays} days'),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(Icons.star, size: 16, color: AppColors.xpGold),
+                  const SizedBox(width: 4),
+                  Text('${quest.totalXpReward} XP'),
+                ],
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
