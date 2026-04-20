@@ -20,6 +20,7 @@ class Habit {
   final List<DateTime> completionHistory;
   final List<String> tags;
   final bool isArchived;
+  final String? categoryId;
 
   Habit({
     String? id,
@@ -35,6 +36,7 @@ class Habit {
     List<DateTime>? completionHistory,
     List<String>? tags,
     this.isArchived = false,
+    this.categoryId,
   })  : id = id ?? const Uuid().v4(),
         createdAt = createdAt ?? DateTime.now(),
         completionHistory = completionHistory ?? [],
@@ -52,6 +54,7 @@ class Habit {
     List<DateTime>? completionHistory,
     List<String>? tags,
     bool? isArchived,
+    String? categoryId,
   }) {
     return Habit(
       id: id,
@@ -67,6 +70,7 @@ class Habit {
       completionHistory: completionHistory ?? this.completionHistory,
       tags: tags ?? this.tags,
       isArchived: isArchived ?? this.isArchived,
+      categoryId: categoryId ?? this.categoryId,
     );
   }
 
@@ -85,6 +89,7 @@ class Habit {
       'completionHistory': completionHistory.map((e) => e.toIso8601String()).toList(),
       'tags': tags,
       'isArchived': isArchived,
+      'categoryId': categoryId,
     };
   }
 
@@ -103,6 +108,7 @@ class Habit {
       completionHistory: (json['completionHistory'] as List?)?.map((e) => DateTime.parse(e)).toList() ?? [],
       tags: List<String>.from(json['tags'] ?? []),
       isArchived: json['isArchived'] ?? false,
+      categoryId: json['categoryId'],
     );
   }
 }
