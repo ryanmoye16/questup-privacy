@@ -300,9 +300,15 @@ class QuestChainListScreen extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
-            Text(quest.icon),
+            Text(quest.icon, style: const TextStyle(fontSize: 20)),
             const SizedBox(width: 8),
-            Text(quest.title),
+            Flexible(
+              child: Text(
+                quest.title,
+                style: const TextStyle(fontSize: 16),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         content: SingleChildScrollView(
@@ -310,15 +316,24 @@ class QuestChainListScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(quest.description),
-              const SizedBox(height: 16),
-              Text('${quest.steps.length} steps over ${quest.totalDays} days'),
+              Text(
+                quest.description,
+                style: const TextStyle(fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                '${quest.steps.length} steps over ${quest.totalDays} days',
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.star, size: 16, color: AppColors.xpGold),
+                  Icon(Icons.star, size: 14, color: AppColors.xpGold),
                   const SizedBox(width: 4),
-                  Text('${quest.totalXpReward} XP'),
+                  Text(
+                    '${quest.totalXpReward} XP',
+                    style: TextStyle(fontSize: 12, color: AppColors.xpGold),
+                  ),
                 ],
               ),
             ],
