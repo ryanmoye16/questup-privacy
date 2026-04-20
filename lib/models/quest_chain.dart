@@ -6,7 +6,7 @@ class QuestStep {
   final String id;
   final String title;
   final String? description;
-  final int dayOffset; // Days from quest start
+  final int dayOffset;
   final int xpReward;
   final QuestStepStatus status;
 
@@ -17,7 +17,7 @@ class QuestStep {
     required this.dayOffset,
     this.xpReward = 10,
     this.status = QuestStepStatus.pending,
-  }) : id = id ?? Uuid().v4();
+  }) : id = id ?? const Uuid().v4();
 
   QuestStep copyWith({
     String? title,
@@ -80,12 +80,7 @@ class QuestChain {
     this.completedAt,
     this.isCompleted = false,
     this.currentStep = 0,
-    DateTime? createdAt,
-    this.startedAt,
-    this.completedAt,
-    this.isCompleted = false,
-    this.currentStep = 0,
-  })  : createdAt = createdAt ?? DateTime.now();
+  }) : createdAt = createdAt ?? DateTime.now();
 
   int get totalXpReward => steps.fold(0, (sum, step) => sum + step.xpReward);
   int get totalDays => steps.isEmpty ? 0 : steps.last.dayOffset + 1;
@@ -114,7 +109,7 @@ class QuestChain {
     int? currentStep,
   }) {
     return QuestChain(
-      id: id,  // id is required, so we keep the existing one
+      id: id,
       title: title ?? this.title,
       description: description ?? this.description,
       icon: icon ?? this.icon,
@@ -158,7 +153,6 @@ class QuestChain {
   );
 }
 
-// Pre-made Quest Chains
 class QuestChains {
   static final example21DayChallenge = QuestChain(
     id: '21_day_challenge',

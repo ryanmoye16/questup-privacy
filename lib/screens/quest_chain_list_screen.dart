@@ -373,7 +373,7 @@ class QuestChainListScreen extends StatelessWidget {
             onPressed: () {
               if (titleController.text.isNotEmpty) {
                 final quest = QuestChain(
-                  id: const Uuid().v4(),
+                  id: Uuid().v4(),
                   title: titleController.text,
                   description: descController.text,
                   steps: [
