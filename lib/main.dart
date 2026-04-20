@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'providers/habit_provider.dart';
 import 'providers/user_provider.dart';
 import 'providers/quest_chain_provider.dart';
+import 'providers/theme_provider.dart';
 import 'services/notification_service.dart';
 import 'services/widget_service.dart';
 import 'screens/home_screen.dart';
@@ -37,6 +38,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => HabitProvider()),
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => QuestChainProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
       child: const QuestUpApp(),
     ),
@@ -48,43 +50,62 @@ class QuestUpApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = context.watch<ThemeProvider>();
+    
     return MaterialApp(
       title: 'QuestUp',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: 'SF Pro Display',
+        brightness: themeProvider.isDarkMode ? Brightness.dark : Brightness.light,
         colorSchemeSeed: AppColors.limeGreen,
-        scaffoldBackgroundColor: AppColors.background,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.background,
+        scaffoldBackgroundColor: themeProvider.isDarkMode 
+            ? AppColors.backgroundDark 
+            : AppColors.backgroundLight,
+        appBarTheme: AppBarTheme(
+          backgroundColor: themeProvider.isDarkMode 
+              ? AppColors.backgroundDark 
+              : AppColors.backgroundLight,
           elevation: 0,
           centerTitle: true,
           titleTextStyle: TextStyle(
-            color: AppColors.textPrimary,
+            color: themeProvider.isDarkMode 
+                ? AppColors.textPrimaryDark 
+                : AppColors.textPrimaryLight,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
-          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(
+            color: themeProvider.isDarkMode 
+                ? AppColors.textPrimaryDark 
+                : AppColors.textPrimaryLight,
+          ),
         ),
         cardTheme: CardThemeData(
-          color: AppColors.cardBackground,
+          color: themeProvider.isDarkMode 
+              ? AppColors.cardBackgroundDark 
+              : AppColors.cardBackgroundLight,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
         ),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: AppColors.cardBackground,
+        bottomNavigationBarTheme: BottomNavigationBarThemeData(
+          backgroundColor: themeProvider.isDarkMode 
+              ? AppColors.cardBackgroundDark 
+              : AppColors.cardBackgroundLight,
           selectedItemColor: AppColors.limeGreen,
-          unselectedItemColor: AppColors.textSecondary,
+          unselectedItemColor: themeProvider.isDarkMode 
+              ? AppColors.textSecondaryDark 
+              : AppColors.textSecondaryLight,
           type: BottomNavigationBarType.fixed,
           elevation: 0,
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.limeGreen,
-            foregroundColor: AppColors.textPrimary,
+            foregroundColor: AppColors.textPrimaryLight,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             shape: RoundedRectangleBorder(

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
+import '../providers/theme_provider.dart';
 import '../theme/colors.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -66,6 +67,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: () => _selectTime(context),
             ),
           ],
+          const SizedBox(height: 24),
+          _buildSectionHeader('Appearance'),
+          _buildSettingTile(
+            icon: Icons.dark_mode,
+            title: 'Dark Mode',
+            subtitle: 'Easier on the eyes at night',
+            trailing: Consumer<ThemeProvider>(
+              builder: (context, themeProvider, _) => Switch(
+                value: themeProvider.isDarkMode,
+                onChanged: (value) {
+                  themeProvider.setDarkMode(value);
+                },
+                activeColor: AppColors.limeGreen,
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           _buildSectionHeader('Sound'),
           _buildSettingTile(
