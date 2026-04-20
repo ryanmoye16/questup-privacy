@@ -5,11 +5,17 @@ import '../providers/habit_provider.dart';
 import '../services/achievement_service.dart';
 import '../services/sound_service.dart';
 import '../models/avatar.dart';
+import 'achievements_screen.dart';
 import '../theme/colors.dart';
 import 'settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
+  int _getAchievementCount() {
+    // For now return a placeholder - would integrate with achievements provider
+    return 0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -233,14 +239,17 @@ class ProfileScreen extends StatelessWidget {
     required String value,
     required String label,
     required Color color,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
         children: [
           Icon(icon, color: color, size: 24),
           const SizedBox(height: 8),
