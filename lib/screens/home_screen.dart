@@ -10,6 +10,8 @@ import '../widgets/streak_banner.dart';
 import '../widgets/achievement_popup.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
+import '../services/widget_service.dart';
+import '../widgets/home_dashboard_widget.dart';
 import 'add_habit_screen.dart';
 import 'template_picker_screen.dart';
 
@@ -129,51 +131,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _buildHeader(BuildContext context) {
     final user = context.watch<UserProvider>().user;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _getGreeting(),
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              user.displayName,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            gradient: AppColors.primaryGradient,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.star, color: Colors.white, size: 20),
-              const SizedBox(width: 4),
-              Text(
-                'Lv.${user.level}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+    final habitProvider = context.watch<HabitProvider>();
+    final longestStreak = habitProvider.getLongestStreak();
+    final completionsToday = habitProvider.habits.where((h) => h.isCompletedToday()).length;
+
+    return HomeDashboardWidget(
+      habits: habitProvider.habits,
+      level: user.level,
+      streak: longestStreak,
+      completionsToday: completionsToday,
     );
   }
 
@@ -480,6 +446,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     
     // Increment quests completed
     await userProvider.incrementQuestsCompleted();
+
+    // Refresh widget data after habit completion
+    refreshQuestUpWidget(context);
     
     if (context.mounted) {
       // Show XP snackbar
