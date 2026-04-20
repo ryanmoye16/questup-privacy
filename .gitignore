@@ -27,3 +27,4 @@ Thumbs.db
 *.json
 !pubspec.yaml
 token.pickle
+.github_token
