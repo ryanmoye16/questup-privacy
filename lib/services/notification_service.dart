@@ -1,6 +1,4 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/timezone.dart' as tz;
-import 'package:timezone/data/latest.dart' as tz;
 import '../models/models.dart';
 
 class NotificationService {
@@ -14,8 +12,6 @@ class NotificationService {
   Future<void> initialize() async {
     if (_initialized) return;
 
-    tz.initializeTimeZones();
-
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
@@ -28,16 +24,8 @@ class NotificationService {
       iOS: iosSettings,
     );
 
-    await _notifications.initialize(
-      initSettings,
-      onDidReceiveNotificationResponse: _onNotificationTap,
-    );
-
+    await _notifications.initialize(initSettings);
     _initialized = true;
-  }
-
-  void _onNotificationTap(NotificationResponse response) {
-    // Handle notification tap - could navigate to specific habit
   }
 
   Future<bool> requestPermissions() async {
@@ -69,11 +57,17 @@ class NotificationService {
     required int hour,
     required int minute,
   }) async {
+    final now = DateTime.now();
+    var scheduledDate = DateTime(now.year, now.month, now.day, hour, minute);
+    if (scheduledDate.isBefore(now)) {
+      scheduledDate = scheduledDate.add(const Duration(days: 1));
+    }
+
     await _notifications.zonedSchedule(
       id,
       title,
       body,
-      _nextInstanceOfTime(hour, minute),
+      scheduledDate,
       const NotificationDetails(
         android: AndroidNotificationDetails(
           'daily_reminder',
@@ -92,45 +86,6 @@ class NotificationService {
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
-  }
-
-  Future<void> scheduleHabitReminder({
-    required Habit habit,
-    required int hour,
-    required int minute,
-  }) async {
-    await _notifications.zonedSchedule(
-      habit.id.hashCode,
-      '⏰ Quest Reminder',
-      'Don\'t forget: ${habit.name}',
-      _nextInstanceOfTime(hour, minute),
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'habit_reminder',
-          'Habit Reminders',
-          channelDescription: 'Reminders for specific habits',
-          importance: Importance.high,
-          priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
-        ),
-        iOS: DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: true,
-        ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
-  }
-
-  tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
-    final now = tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
-    if (scheduled.isBefore(now)) {
-      scheduled = scheduled.add(const Duration(days: 1));
-    }
-    return scheduled;
   }
 
   Future<void> cancelNotification(int id) async {
