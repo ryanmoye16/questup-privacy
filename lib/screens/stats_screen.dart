@@ -296,18 +296,18 @@ class StatsScreen extends StatelessWidget {
                       Text(
                         '$value',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 8,
                           fontWeight: FontWeight.bold,
                           color: isToday ? AppColors.limeGreen : AppColors.textSecondary,
                         ),
                       ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
-                      width: 32,
-                      height: (25 * heightFraction).clamp(4.0, 25.0),
+                      width: 24,
+                      height: (20 * heightFraction).clamp(4.0, 20.0),
                       decoration: BoxDecoration(
-                        gradient: isToday 
+                        gradient: isToday
                             ? AppColors.primaryGradient
                             : LinearGradient(
                                 colors: [
@@ -317,14 +317,14 @@ class StatsScreen extends StatelessWidget {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                               ),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       weekDays[index],
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 10,
                         fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                         color: isToday ? AppColors.limeGreen : AppColors.textSecondary,
                       ),
