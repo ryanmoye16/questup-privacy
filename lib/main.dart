@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'providers/habit_provider.dart';
 import 'providers/user_provider.dart';
 import 'providers/quest_chain_provider.dart';
-import 'providers/theme_provider.dart';
 import 'services/notification_service.dart';
 import 'services/widget_service.dart';
 import 'screens/home_screen.dart';
@@ -29,8 +28,7 @@ void main() async {
   final notificationService = NotificationService();
   await notificationService.initialize();
 
-  // Initialize widget service
-  await WidgetService.initialize();
+
 
   runApp(
     MultiProvider(
@@ -38,7 +36,6 @@ void main() async {
         ChangeNotifierProvider(create: (_) => HabitProvider()),
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => QuestChainProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
       child: const QuestUpApp(),
     ),
