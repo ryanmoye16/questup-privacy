@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
+import 'export_screen.dart';
 import '../theme/colors.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -98,6 +99,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 24),
           _buildSectionHeader('About'),
+          _buildSettingTile(
+            icon: Icons.download,
+            title: 'Export Data',
+            subtitle: 'Download your habits and progress as CSV',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ExportScreen()),
+              );
+            },
+          ),
           _buildSettingTile(
             icon: Icons.info,
             title: 'About QuestUp',
