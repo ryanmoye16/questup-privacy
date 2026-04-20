@@ -280,7 +280,7 @@ class StatsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           SizedBox(
-            height: 120,
+            height: 80,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -305,7 +305,7 @@ class StatsScreen extends StatelessWidget {
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
                       width: 32,
-                      height: (80 * heightFraction).clamp(4.0, 80.0),
+                      height: (50 * heightFraction).clamp(4.0, 50.0),
                       decoration: BoxDecoration(
                         gradient: isToday 
                             ? AppColors.primaryGradient
