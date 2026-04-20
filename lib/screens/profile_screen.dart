@@ -4,6 +4,7 @@ import '../providers/user_provider.dart';
 import '../providers/habit_provider.dart';
 import '../services/achievement_service.dart';
 import '../services/sound_service.dart';
+import '../models/avatar.dart';
 import '../theme/colors.dart';
 import 'settings_screen.dart';
 
@@ -42,6 +43,8 @@ class ProfileScreen extends StatelessWidget {
             _buildAchievementsGrid(context, user),
             const SizedBox(height: 16),
             _buildHealthManaBar(user),
+            const SizedBox(height: 16),
+            _buildAvatarEvolution(user),
           ],
         ),
       ),
@@ -49,35 +52,11 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildProfileHeader(BuildContext context, user) {
+    final avatar = Avatar.fromLevel(user.level, name: user.displayName);
+
     return Column(
       children: [
-        Container(
-          width: 100,
-          height: 100,
-          decoration: BoxDecoration(
-            gradient: AppColors.primaryGradient,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.limeGreen.withOpacity(0.4),
-                blurRadius: 20,
-                spreadRadius: 5,
-              ),
-            ],
-          ),
-          child: Center(
-            child: Text(
-              user.displayName.isNotEmpty 
-                  ? user.displayName[0].toUpperCase() 
-                  : 'A',
-              style: const TextStyle(
-                fontSize: 40,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
+        AvatarDisplay(avatar: avatar, size: 100),
         const SizedBox(height: 16),
         GestureDetector(
           onTap: () => _showEditNameDialog(context, user),
@@ -283,6 +262,17 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildAvatarEvolution(user) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: AvatarEvolutionPreview(currentLevel: user.level),
     );
   }
 
