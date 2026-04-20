@@ -1,0 +1,457 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/habit_provider.dart';
+import '../models/models.dart';
+import '../theme/colors.dart';
+
+class AddHabitScreen extends StatefulWidget {
+  final Habit? habit;
+
+  const AddHabitScreen({super.key, this.habit});
+
+  @override
+  State<AddHabitScreen> createState() => _AddHabitScreenState();
+}
+
+class _AddHabitScreenState extends State<AddHabitScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late TextEditingController _nameController;
+  late TextEditingController _descriptionController;
+  late HabitType _selectedType;
+  late HabitPriority _selectedPriority;
+  late int _xpReward;
+
+  bool get isEditing => widget.habit != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.habit?.name ?? '');
+    _descriptionController = TextEditingController(text: widget.habit?.description ?? '');
+    _selectedType = widget.habit?.type ?? HabitType.daily;
+    _selectedPriority = widget.habit?.priority ?? HabitPriority.medium;
+    _xpReward = widget.habit?.xpReward ?? 10;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(isEditing ? 'Edit Quest' : 'New Quest'),
+        actions: [
+          if (isEditing)
+            IconButton(
+              icon: const Icon(Icons.delete, color: AppColors.healthRed),
+              onPressed: () => _deleteHabit(context),
+            ),
+        ],
+      ),
+      body: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildNameField(),
+              const SizedBox(height: 20),
+              _buildDescriptionField(),
+              const SizedBox(height: 24),
+              _buildTypeSelector(),
+              const SizedBox(height: 24),
+              _buildPrioritySelector(),
+              const SizedBox(height: 24),
+              _buildXpSelector(),
+              const SizedBox(height: 32),
+              _buildSaveButton(context),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNameField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Quest Name',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _nameController,
+          decoration: InputDecoration(
+            hintText: 'e.g., Morning workout, Read 30 pages...',
+            filled: true,
+            fillColor: AppColors.cardBackground,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.limeGreen, width: 2),
+            ),
+          ),
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Please enter a quest name';
+            }
+            return null;
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDescriptionField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Description (optional)',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _descriptionController,
+          maxLines: 3,
+          decoration: InputDecoration(
+            hintText: 'Add details about this quest...',
+            filled: true,
+            fillColor: AppColors.cardBackground,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.limeGreen, width: 2),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTypeSelector() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Quest Type',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildTypeOption(
+                type: HabitType.daily,
+                icon: Icons.today,
+                label: 'Daily',
+                color: AppColors.limeGreen,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildTypeOption(
+                type: HabitType.weekly,
+                icon: Icons.date_range,
+                label: 'Weekly',
+                color: AppColors.cyan,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildTypeOption(
+                type: HabitType.todo,
+                icon: Icons.check_box,
+                label: 'To-Do',
+                color: AppColors.levelPurple,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTypeOption({
+    required HabitType type,
+    required IconData icon,
+    required String label,
+    required Color color,
+  }) {
+    final isSelected = _selectedType == type;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedType = type),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isSelected ? color.withOpacity(0.15) : AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? color : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: Column(
+          children: [
+            Icon(
+              icon,
+              color: isSelected ? color : AppColors.textSecondary,
+              size: 28,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected ? color : AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPrioritySelector() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Priority',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildPriorityOption(
+                priority: HabitPriority.low,
+                label: 'Low',
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildPriorityOption(
+                priority: HabitPriority.medium,
+                label: 'Medium',
+                color: AppColors.cyan,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildPriorityOption(
+                priority: HabitPriority.high,
+                label: 'High',
+                color: AppColors.coral,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPriorityOption({
+    required HabitPriority priority,
+    required String label,
+    required Color color,
+  }) {
+    final isSelected = _selectedPriority == priority;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedPriority = priority),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? color.withOpacity(0.15) : AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? color : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              color: isSelected ? color : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildXpSelector() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'XP Reward',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.xpGold.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.star, size: 16, color: AppColors.xpGold),
+                  const SizedBox(width: 4),
+                  Text(
+                    '+$_xpReward XP',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.xpGold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: AppColors.limeGreen,
+            inactiveTrackColor: AppColors.limeGreen.withOpacity(0.2),
+            thumbColor: AppColors.limeGreen,
+            overlayColor: AppColors.limeGreen.withOpacity(0.2),
+          ),
+          child: Slider(
+            value: _xpReward.toDouble(),
+            min: 5,
+            max: 100,
+            divisions: 19,
+            onChanged: (value) => setState(() => _xpReward = value.round()),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSaveButton(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton(
+        onPressed: () => _saveHabit(context),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.limeGreen,
+          foregroundColor: AppColors.textPrimary,
+          padding: const EdgeInsets.all(16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: Text(
+          isEditing ? 'Update Quest' : 'Create Quest',
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _saveHabit(BuildContext context) {
+    if (!_formKey.currentState!.validate()) return;
+
+    final provider = context.read<HabitProvider>();
+
+    if (isEditing) {
+      final updated = widget.habit!.copyWith(
+        name: _nameController.text,
+        description: _descriptionController.text,
+        type: _selectedType,
+        priority: _selectedPriority,
+        xpReward: _xpReward,
+      );
+      provider.updateHabit(updated);
+    } else {
+      final habit = Habit(
+        name: _nameController.text,
+        description: _descriptionController.text,
+        type: _selectedType,
+        priority: _selectedPriority,
+        xpReward: _xpReward,
+      );
+      provider.addHabit(habit);
+    }
+
+    Navigator.pop(context);
+  }
+
+  void _deleteHabit(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Quest?'),
+        content: const Text('This action cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              context.read<HabitProvider>().deleteHabit(widget.habit!.id);
+              Navigator.pop(context); // Close dialog
+              Navigator.pop(context); // Close screen
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.healthRed,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+}

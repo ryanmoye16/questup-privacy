@@ -1,0 +1,393 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/habit_provider.dart';
+import '../providers/user_provider.dart';
+import '../models/models.dart';
+import '../theme/colors.dart';
+import '../widgets/habit_card.dart';
+import '../widgets/xp_bar.dart';
+import '../widgets/streak_banner.dart';
+import '../widgets/achievement_popup.dart';
+import '../services/notification_service.dart';
+import 'add_habit_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  bool _notifRequested = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _requestNotificationPermissions();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Refresh data when app resumes
+      setState(() {});
+    }
+  }
+
+  Future<void> _requestNotificationPermissions() async {
+    if (_notifRequested) return;
+    _notifRequested = true;
+    await NotificationService().requestPermissions();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            setState(() {});
+          },
+          color: AppColors.limeGreen,
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(context),
+                      const SizedBox(height: 20),
+                      const XpBar(),
+                      const SizedBox(height: 16),
+                      const StreakBanner(),
+                      const SizedBox(height: 24),
+                      _buildQuickStats(context),
+                    ],
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _buildSectionHeader('Today\'s Quests', context),
+                ),
+              ),
+              Consumer<HabitProvider>(
+                builder: (context, habitProvider, _) {
+                  final habits = habitProvider.dailyHabits;
+                  
+                  if (habits.isEmpty) {
+                    return SliverToBoxAdapter(
+                      child: _buildEmptyState(context),
+                    );
+                  }
+                  
+                  return SliverPadding(
+                    padding: const EdgeInsets.all(20),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final habit = habits[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: HabitCard(
+                              habit: habit,
+                              onComplete: () => _completeHabit(context, habit),
+                              onTap: () => _editHabit(context, habit),
+                            ),
+                          );
+                        },
+                        childCount: habits.length,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SliverToBoxAdapter(
+                child: SizedBox(height: 100),
+              ),
+            ],
+          ),
+        ),
+      ),
+      floatingActionButton: _buildFab(context),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    final user = context.watch<UserProvider>().user;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _getGreeting(),
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              user.displayName,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            gradient: AppColors.primaryGradient,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.star, color: Colors.white, size: 20),
+              const SizedBox(width: 4),
+              Text(
+                'Lv.${user.level}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  Widget _buildQuickStats(BuildContext context) {
+    final habitProvider = context.watch<HabitProvider>();
+    final rate = habitProvider.getCompletionRate();
+    final longestStreak = habitProvider.getTotalStreak();
+
+    return Row(
+      children: [
+        Expanded(
+          child: _buildStatCard(
+            icon: Icons.check_circle_outline,
+            value: '$rate%',
+            label: 'Today',
+            color: AppColors.limeGreen,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildStatCard(
+            icon: Icons.local_fire_department,
+            value: '$longestStreak',
+            label: 'Best Streak',
+            color: AppColors.streakFire,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildStatCard(
+            icon: Icons.task_alt,
+            value: '${habitProvider.dailyHabits.length}',
+            label: 'Active',
+            color: AppColors.cyan,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatCard({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title, BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        TextButton(
+          onPressed: () {},
+          child: const Text('See All'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(40),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppColors.limeGreen.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.add_task,
+              size: 48,
+              color: AppColors.limeGreen,
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'No quests yet',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Start your journey by adding your first quest!',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFab(BuildContext context) {
+    return FloatingActionButton.extended(
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const AddHabitScreen()),
+      ),
+      backgroundColor: AppColors.limeGreen,
+      foregroundColor: AppColors.textPrimary,
+      icon: const Icon(Icons.add),
+      label: const Text('New Quest'),
+    );
+  }
+
+  void _completeHabit(BuildContext context, Habit habit) async {
+    final habitProvider = context.read<HabitProvider>();
+    final userProvider = context.read<UserProvider>();
+    
+    final previousLongest = habitProvider.getLongestStreak();
+    final xpEarned = await habitProvider.completeHabit(habit.id);
+    
+    // Check for time-based achievements
+    await userProvider.checkAndAwardTimeAchievements();
+    
+    // Add XP and check for level-up achievements
+    await userProvider.addXp(xpEarned);
+    
+    // Update longest streak if needed
+    final newLongest = habitProvider.getLongestStreak();
+    if (newLongest > previousLongest) {
+      await userProvider.updateLongestStreak(newLongest);
+    }
+    
+    // Increment quests completed
+    await userProvider.incrementQuestsCompleted();
+    
+    // Check for new achievements
+    final newAchievements = userProvider.user.achievements;
+    
+    if (context.mounted) {
+      // Show XP snackbar
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.star, color: AppColors.xpGold),
+              const SizedBox(width: 8),
+              Text('+$xpEarned XP earned!'),
+            ],
+          ),
+          backgroundColor: AppColors.surfaceDark,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      
+      // Check if any new achievements were unlocked
+      _checkAchievements(context, habitProvider, userProvider);
+    }
+  }
+
+  void _checkAchievements(BuildContext context, HabitProvider habitProvider, UserProvider userProvider) {
+    // This would check recent achievements and show popup
+    // Implementation depends on tracking previously seen achievements
+  }
+
+  void _editHabit(BuildContext context, Habit habit) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AddHabitScreen(habit: habit),
+      ),
+    );
+  }
+}
