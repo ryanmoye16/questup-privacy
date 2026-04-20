@@ -17,7 +17,7 @@ class QuestStep {
     required this.dayOffset,
     this.xpReward = 10,
     this.status = QuestStepStatus.pending,
-  }) : id = id ?? const Uuid().v4();
+  }) : id = id ?? Uuid().v4();
 
   QuestStep copyWith({
     String? title,

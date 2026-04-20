@@ -239,8 +239,8 @@ class HabitTemplates {
     return all.where((t) => t.tags.contains(tag)).toList();
   }
 
-  static List<HabitTemplate> byType(HabitType type) {
-    return all.where((t) => t.type == type).toList();
+  static List<HabitTemplate> byType(int typeIndex) {
+    return all.where((t) => t.typeIndex == typeIndex).toList();
   }
 
   static List<HabitTemplate> search(String query) {

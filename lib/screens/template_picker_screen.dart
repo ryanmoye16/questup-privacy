@@ -13,7 +13,7 @@ class TemplatePickerScreen extends StatefulWidget {
 class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
   String _searchQuery = '';
   String? _selectedTag;
-  HabitType? _selectedType;
+  int? _selectedType;
 
   List<HabitTemplate> get _filteredTemplates {
     var templates = HabitTemplates.all;
@@ -226,14 +226,14 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getTypeColor(template.type).withOpacity(0.2),
+                    color: _getTypeColor(template.typeIndex).withOpacity(0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    _getTypeLabel(template.type),
+                    _getTypeLabel(template.typeIndex),
                     style: TextStyle(
                       fontSize: 10,
-                      color: _getTypeColor(template.type),
+                      color: _getTypeColor(template.typeIndex),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
