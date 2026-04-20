@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppColors {
-  // Primary brand color - lime green for growth
-  static const Color limeGreen = Color(0xFF10B981);
-  static const Color cyan = Color(0xFF06B6D4);
+  // Primary brand color - lime green for growth (Don's original)
+  static const Color limeGreen = Color(0xFFAAFF00);
+  static const Color cyan = Color(0xFF00D4FF);
   
   // Background colors - Light mode
   static const Color backgroundLight = Color(0xFFF8FAFC);
