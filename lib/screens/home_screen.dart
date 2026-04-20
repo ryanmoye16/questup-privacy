@@ -9,6 +9,7 @@ import '../widgets/xp_bar.dart';
 import '../widgets/streak_banner.dart';
 import '../widgets/achievement_popup.dart';
 import '../services/notification_service.dart';
+import '../services/sound_service.dart';
 import 'add_habit_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -458,6 +459,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void _completeHabit(BuildContext context, Habit habit) async {
     final habitProvider = context.read<HabitProvider>();
     final userProvider = context.read<UserProvider>();
+    final soundService = SoundService();
     
     final previousLongest = habitProvider.getLongestStreak();
     final xpEarned = await habitProvider.completeHabit(habit.id);
@@ -466,7 +468,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await userProvider.checkAndAwardTimeAchievements();
     
     // Add XP and check for level-up achievements
-    await userProvider.addXp(xpEarned);
+    final leveledUp = await userProvider.addXp(xpEarned);
+    if (leveledUp) {
+      soundService.playLevelUp();
+    } else {
+      soundService.playComplete();
+    }
     
     // Update longest streak if needed
     final newLongest = habitProvider.getLongestStreak();
