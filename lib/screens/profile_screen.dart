@@ -6,6 +6,7 @@ import '../services/achievement_service.dart';
 import '../services/sound_service.dart';
 import '../models/avatar.dart';
 import 'achievements_screen.dart';
+import '../models/achievements.dart';
 import '../theme/colors.dart';
 import 'settings_screen.dart';
 
@@ -367,11 +368,11 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildAchievementsGrid(BuildContext context, user) {
-    final achievementService = AchievementService();
-    final unlocked = achievementService.allAchievements
+    final allAchievements = AchievementDefinitions.all;
+    final unlocked = allAchievements
         .where((a) => user.achievements.contains(a.id))
         .toList();
-    final locked = achievementService.allAchievements
+    final locked = allAchievements
         .where((a) => !user.achievements.contains(a.id))
         .toList();
 
@@ -396,7 +397,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                '${unlocked.length}/${achievementService.allAchievements.length}',
+                '${unlocked.length}/${allAchievements.length}',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -490,7 +491,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _showAllAchievements(BuildContext context, user) {
-    final achievementService = AchievementService();
+    final allAchievements = AchievementDefinitions.all;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -529,9 +530,9 @@ class ProfileScreen extends StatelessWidget {
                 child: ListView.builder(
                   controller: scrollController,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: achievementService.allAchievements.length,
+                  itemCount: allAchievements.length,
                   itemBuilder: (context, index) {
-                    final achievement = achievementService.allAchievements[index];
+                    final achievement = allAchievements[index];
                     final isUnlocked = user.achievements.contains(achievement.id);
                     return _buildAchievementListTile(achievement, isUnlocked);
                   },
