@@ -1,51 +1,51 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AppColors {
-  // Primary palette
-  static const Color limeGreen = Color(0xFFAAFF00);
-  static const Color cyan = Color(0xFF00D4FF);
-  static const Color coral = Color(0xFFFF6B6B);
+  // Primary brand color - lime green for growth
+  static const Color limeGreen = Color(0xFF10B981);
+  static const Color cyan = Color(0xFF06B6D4);
   
-  // Backgrounds
-  static const Color background = Color(0xFFF8F9FA);
-  static const Color cardBackground = Colors.white;
-  static const Color surfaceDark = Color(0xFF1A1A2E);
+  // Background colors - Light mode
+  static const Color backgroundLight = Color(0xFFF8FAFC);
+  static const Color cardBackgroundLight = Color(0xFFFFFFFF);
   
-  // Text
-  static const Color textPrimary = Color(0xFF1A1A2E);
-  static const Color textSecondary = Color(0xFF6B7280);
-  static const Color textLight = Colors.white;
+  // Background colors - Dark mode
+  static const Color backgroundDark = Color(0xFF0F172A);
+  static const Color cardBackgroundDark = Color(0xFF1E293B);
   
-  // Gamification
-  static const Color xpGold = Color(0xFFFFD700);
-  static const Color streakFire = Color(0xFFFF6B35);
-  static const Color levelPurple = Color(0xFF8B5CF6);
+  // Text colors - Light mode
+  static const Color textPrimaryLight = Color(0xFF1E293B);
+  static const Color textSecondaryLight = Color(0xFF64748B);
+  
+  // Text colors - Dark mode
+  static const Color textPrimaryDark = Color(0xFFF1F5F9);
+  static const Color textSecondaryDark = Color(0xFF94A3B8);
+  
+  // Current theme colors (can be overridden)
+  static Color background = backgroundLight;
+  static Color cardBackground = cardBackgroundLight;
+  static Color textPrimary = textPrimaryLight;
+  static Color textSecondary = textSecondaryLight;
+  
+  // Accent colors (same in both modes)
+  static const Color xpGold = Color(0xFFF59E0B);
+  static const Color coral = Color(0xFFF87171);
   static const Color healthRed = Color(0xFFEF4444);
   static const Color manaBlue = Color(0xFF3B82F6);
-  
-  // Rewards
-  static const Color common = Color(0xFF9CA3AF);
-  static const Color uncommon = Color(0xFF22C55E);
-  static const Color rare = Color(0xFF3B82F6);
-  static const Color epic = Color(0xFF8B5CF6);
-  static const Color legendary = Color(0xFFF59E0B);
+  static const Color levelPurple = Color(0xFF8B5CF6);
   
   // Gradients
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [limeGreen, cyan],
+    colors: [limeGreen, Color(0xFF059669)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
   
-  static const LinearGradient goldGradient = LinearGradient(
-    colors: [Color(0xFFFFD700), Color(0xFFFFA500)],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-  );
-  
-  static const LinearGradient xpGradient = LinearGradient(
-    colors: [Color(0xFF22C55E), Color(0xFF16A34A)],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-  );
+  static void setDarkMode(bool isDark) {
+    background = isDark ? backgroundDark : backgroundLight;
+    cardBackground = isDark ? cardBackgroundDark : cardBackgroundLight;
+    textPrimary = isDark ? textPrimaryDark : textPrimaryLight;
+    textSecondary = isDark ? textSecondaryDark : textSecondaryLight;
+  }
 }
