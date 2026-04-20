@@ -10,7 +10,7 @@ class QuestStep {
   final int xpReward;
   final QuestStepStatus status;
 
-  const QuestStep({
+  QuestStep({
     String? id,
     required this.title,
     this.description,
