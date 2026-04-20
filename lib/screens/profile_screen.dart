@@ -250,8 +250,8 @@ class ProfileScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
-        children: [
-          Icon(icon, color: color, size: 24),
+          children: [
+            Icon(icon, color: color, size: 24),
           const SizedBox(height: 8),
           Text(
             value,
@@ -271,6 +271,7 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 
