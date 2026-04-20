@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'providers/habit_provider.dart';
 import 'providers/user_provider.dart';
+import 'providers/quest_chain_provider.dart';
 import 'services/notification_service.dart';
 import 'screens/home_screen.dart';
 import 'screens/quest_screen.dart';
@@ -31,6 +32,7 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => HabitProvider()),
         ChangeNotifierProvider(create: (_) => UserProvider()),
+        ChangeNotifierProvider(create: (_) => QuestChainProvider()),
       ],
       child: const QuestUpApp(),
     ),

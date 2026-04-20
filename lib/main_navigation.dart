@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
-import 'screens/quest_screen.dart';
+import 'screens/quest_chain_list_screen.dart';
 import 'screens/stats_screen.dart';
 import 'screens/profile_screen.dart';
 import 'theme/colors.dart';
@@ -17,7 +17,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
   final List<Widget> _screens = const [
     HomeScreen(),
-    QuestScreen(),
+    QuestChainListScreen(),
     StatsScreen(),
     ProfileScreen(),
   ];
