@@ -7,76 +7,118 @@ import '../theme/colors.dart';
 import '../widgets/habit_card.dart';
 import '../widgets/xp_bar.dart';
 import '../widgets/streak_banner.dart';
+import '../widgets/achievement_popup.dart';
+import '../services/notification_service.dart';
 import 'add_habit_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  bool _notifRequested = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _requestNotificationPermissions();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Refresh data when app resumes
+      setState(() {});
+    }
+  }
+
+  Future<void> _requestNotificationPermissions() async {
+    if (_notifRequested) return;
+    _notifRequested = true;
+    await NotificationService().requestPermissions();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildHeader(context),
-                    const SizedBox(height: 20),
-                    const XpBar(),
-                    const SizedBox(height: 16),
-                    const StreakBanner(),
-                    const SizedBox(height: 24),
-                    _buildQuickStats(context),
-                  ],
+        child: RefreshIndicator(
+          onRefresh: () async {
+            setState(() {});
+          },
+          color: AppColors.limeGreen,
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHeader(context),
+                      const SizedBox(height: 20),
+                      const XpBar(),
+                      const SizedBox(height: 16),
+                      const StreakBanner(),
+                      const SizedBox(height: 24),
+                      _buildQuickStats(context),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _buildSectionHeader('Today\'s Quests', context),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _buildSectionHeader('Today\'s Quests', context),
+                ),
               ),
-            ),
-            Consumer<HabitProvider>(
-              builder: (context, habitProvider, _) {
-                final habits = habitProvider.dailyHabits;
-                
-                if (habits.isEmpty) {
-                  return SliverToBoxAdapter(
-                    child: _buildEmptyState(context),
-                  );
-                }
-                
-                return SliverPadding(
-                  padding: const EdgeInsets.all(20),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final habit = habits[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: HabitCard(
-                            habit: habit,
-                            onComplete: () => _completeHabit(context, habit),
-                            onTap: () => _editHabit(context, habit),
-                          ),
-                        );
-                      },
-                      childCount: habits.length,
+              Consumer<HabitProvider>(
+                builder: (context, habitProvider, _) {
+                  final habits = habitProvider.dailyHabits;
+                  
+                  if (habits.isEmpty) {
+                    return SliverToBoxAdapter(
+                      child: _buildEmptyState(context),
+                    );
+                  }
+                  
+                  return SliverPadding(
+                    padding: const EdgeInsets.all(20),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final habit = habits[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: HabitCard(
+                              habit: habit,
+                              onComplete: () => _completeHabit(context, habit),
+                              onTap: () => _editHabit(context, habit),
+                            ),
+                          );
+                        },
+                        childCount: habits.length,
+                      ),
                     ),
-                  ),
-                );
-              },
-            ),
-            const SliverToBoxAdapter(
-              child: SizedBox(height: 100),
-            ),
-          ],
+                  );
+                },
+              ),
+              const SliverToBoxAdapter(
+                child: SizedBox(height: 100),
+              ),
+            ],
+          ),
         ),
       ),
       floatingActionButton: _buildFab(context),
@@ -291,10 +333,29 @@ class HomeScreen extends StatelessWidget {
     final habitProvider = context.read<HabitProvider>();
     final userProvider = context.read<UserProvider>();
     
+    final previousLongest = habitProvider.getLongestStreak();
     final xpEarned = await habitProvider.completeHabit(habit.id);
+    
+    // Check for time-based achievements
+    await userProvider.checkAndAwardTimeAchievements();
+    
+    // Add XP and check for level-up achievements
     await userProvider.addXp(xpEarned);
     
+    // Update longest streak if needed
+    final newLongest = habitProvider.getLongestStreak();
+    if (newLongest > previousLongest) {
+      await userProvider.updateLongestStreak(newLongest);
+    }
+    
+    // Increment quests completed
+    await userProvider.incrementQuestsCompleted();
+    
+    // Check for new achievements
+    final newAchievements = userProvider.user.achievements;
+    
     if (context.mounted) {
+      // Show XP snackbar
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
@@ -307,9 +368,18 @@ class HomeScreen extends StatelessWidget {
           backgroundColor: AppColors.surfaceDark,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          duration: const Duration(seconds: 2),
         ),
       );
+      
+      // Check if any new achievements were unlocked
+      _checkAchievements(context, habitProvider, userProvider);
     }
+  }
+
+  void _checkAchievements(BuildContext context, HabitProvider habitProvider, UserProvider userProvider) {
+    // This would check recent achievements and show popup
+    // Implementation depends on tracking previously seen achievements
   }
 
   void _editHabit(BuildContext context, Habit habit) {

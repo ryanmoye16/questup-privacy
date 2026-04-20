@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
+import '../services/achievement_service.dart';
 
 class UserProvider extends ChangeNotifier {
   UserProfile _user = UserProfile();
@@ -9,6 +10,7 @@ class UserProvider extends ChangeNotifier {
   static const String _userKey = 'user_profile';
 
   UserProfile get user => _user;
+  final AchievementService _achievementService = AchievementService();
 
   UserProvider() {
     _loadUser();
@@ -28,18 +30,21 @@ class UserProvider extends ChangeNotifier {
     await _prefs?.setString(_userKey, userJson);
   }
 
-  Future<void> addXp(int amount) async {
+  Future<List<String>> addXp(int amount) async {
     int newXp = _user.currentXp + amount;
     int newTotalXp = _user.totalXpEarned + amount;
     int newLevel = _user.level;
     int xpToNext = _user.xpToNextLevel;
+    bool leveledUp = false;
 
     while (newXp >= xpToNext) {
       newXp -= xpToNext;
       newLevel++;
       xpToNext = _calculateXpForLevel(newLevel);
+      leveledUp = true;
     }
 
+    final previousLevel = _user.level;
     _user = _user.copyWith(
       currentXp: newXp,
       totalXpEarned: newTotalXp,
@@ -49,6 +54,13 @@ class UserProvider extends ChangeNotifier {
     
     await _saveUser();
     notifyListeners();
+    
+    // Return any new achievements gained
+    return _achievementService.checkNewAchievements(
+      user: _user,
+      habits: [],
+      previousLongestStreak: previousLevel,
+    );
   }
 
   int _calculateXpForLevel(int level) {
@@ -57,7 +69,14 @@ class UserProvider extends ChangeNotifier {
 
   Future<void> damage(int amount) async {
     final newHealth = (_user.health - amount).clamp(0, _user.maxHealth);
+    final wasFullHealth = _user.health == _user.maxHealth;
     _user = _user.copyWith(health: newHealth);
+    
+    if (newHealth == 0 && !wasFullHealth) {
+      // User "died" - could trigger game over state
+      await _handleDeath();
+    }
+    
     await _saveUser();
     notifyListeners();
   }
@@ -82,6 +101,26 @@ class UserProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> fullRestore() async {
+    _user = _user.copyWith(
+      health: _user.maxHealth,
+      mana: _user.maxMana,
+    );
+    await _saveUser();
+    notifyListeners();
+  }
+
+  Future<void> _handleDeath() async {
+    // Death penalty: lose some XP and reset health
+    final xpLost = (_user.totalXpEarned * 0.05).round(); // 5% XP loss
+    _user = _user.copyWith(
+      health: _user.maxHealth,
+      currentXp: (_user.currentXp - xpLost).clamp(0, _user.totalXpEarned),
+      totalXpEarned: (_user.totalXpEarned - xpLost).clamp(0, _user.totalXpEarned),
+    );
+    await _saveUser();
+  }
+
   Future<void> incrementQuestsCompleted() async {
     _user = _user.copyWith(
       totalQuestsCompleted: _user.totalQuestsCompleted + 1,
@@ -98,14 +137,47 @@ class UserProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> addAchievement(String achievement) async {
-    if (!_user.achievements.contains(achievement)) {
+  Future<List<String>> addAchievement(String achievementId) async {
+    if (!_user.achievements.contains(achievementId)) {
+      final achievement = _achievementService.getAchievementById(achievementId);
       _user = _user.copyWith(
-        achievements: [..._user.achievements, achievement],
+        achievements: [..._user.achievements, achievementId],
       );
+      
+      if (achievement != null) {
+        await addXp(achievement.xpReward);
+      }
+      
+      await _saveUser();
+      notifyListeners();
+      return [achievementId];
+    }
+    return [];
+  }
+
+  Future<List<String>> checkAndAwardTimeAchievements() async {
+    final newAchievements = <String>[];
+    final timeBased = _achievementService.checkTimeBasedAchievements();
+    
+    for (final id in timeBased) {
+      if (!_user.achievements.contains(id)) {
+        final achievement = _achievementService.getAchievementById(id);
+        _user = _user.copyWith(
+          achievements: [..._user.achievements, id],
+        );
+        if (achievement != null) {
+          await addXp(achievement.xpReward);
+        }
+        newAchievements.add(id);
+      }
+    }
+    
+    if (newAchievements.isNotEmpty) {
       await _saveUser();
       notifyListeners();
     }
+    
+    return newAchievements;
   }
 
   Future<void> updateDisplayName(String name) async {
@@ -118,5 +190,17 @@ class UserProvider extends ChangeNotifier {
     _user = UserProfile();
     await _saveUser();
     notifyListeners();
+  }
+
+  List<Achievement> getUnlockedAchievements() {
+    return _achievementService.allAchievements
+        .where((a) => _user.achievements.contains(a.id))
+        .toList();
+  }
+
+  List<Achievement> getLockedAchievements() {
+    return _achievementService.allAchievements
+        .where((a) => !_user.achievements.contains(a.id))
+        .toList();
   }
 }

@@ -1,0 +1,346 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/user_provider.dart';
+import '../services/notification_service.dart';
+import '../services/sound_service.dart';
+import '../theme/colors.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _notificationsEnabled = true;
+  int _reminderHour = 9;
+  int _reminderMinute = 0;
+  bool _soundEnabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSettings();
+  }
+
+  void _loadSettings() {
+    // Load from SharedPreferences in a real app
+    // For now, use defaults
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Settings'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          _buildSectionHeader('Notifications'),
+          _buildSettingTile(
+            icon: Icons.notifications,
+            title: 'Daily Reminders',
+            subtitle: 'Get reminded to complete your quests',
+            trailing: Switch(
+              value: _notificationsEnabled,
+              onChanged: (value) async {
+                setState(() => _notificationsEnabled = value);
+                if (value) {
+                  await NotificationService().requestPermissions();
+                  await _scheduleReminder();
+                } else {
+                  await NotificationService().cancelAllNotifications();
+                }
+              },
+              activeColor: AppColors.limeGreen,
+            ),
+          ),
+          if (_notificationsEnabled) ...[
+            _buildSettingTile(
+              icon: Icons.access_time,
+              title: 'Reminder Time',
+              subtitle: _formatTime(_reminderHour, _reminderMinute),
+              onTap: () => _selectTime(context),
+            ),
+          ],
+          const SizedBox(height: 24),
+          _buildSectionHeader('Sound'),
+          _buildSettingTile(
+            icon: Icons.volume_up,
+            title: 'Sound Effects',
+            subtitle: 'Play sounds on quest completion',
+            trailing: Switch(
+              value: _soundEnabled,
+              onChanged: (value) {
+                setState(() => _soundEnabled = value);
+                SoundService().setSoundEnabled(value);
+              },
+              activeColor: AppColors.limeGreen,
+            ),
+          ),
+          const SizedBox(height: 24),
+          _buildSectionHeader('Account'),
+          _buildSettingTile(
+            icon: Icons.person,
+            title: 'Edit Name',
+            subtitle: 'Change your adventurer name',
+            onTap: () => _showEditNameDialog(context),
+          ),
+          _buildSettingTile(
+            icon: Icons.restore,
+            title: 'Reset Progress',
+            subtitle: 'Start fresh (cannot be undone)',
+            onTap: () => _showResetDialog(context),
+            isDestructive: true,
+          ),
+          const SizedBox(height: 24),
+          _buildSectionHeader('About'),
+          _buildSettingTile(
+            icon: Icons.info,
+            title: 'About QuestUp',
+            subtitle: 'Version 1.0.0',
+            onTap: () => _showAboutDialog(context),
+          ),
+          const SizedBox(height: 32),
+          Center(
+            child: Text(
+              'Made with ❤️ for productivity',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: AppColors.textPrimary,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSettingTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    Widget? trailing,
+    VoidCallback? onTap,
+    bool isDestructive = false,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: ListTile(
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: (isDestructive ? AppColors.healthRed : AppColors.limeGreen).withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            icon,
+            color: isDestructive ? AppColors.healthRed : AppColors.limeGreen,
+            size: 20,
+          ),
+        ),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: isDestructive ? AppColors.healthRed : AppColors.textPrimary,
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: TextStyle(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        trailing: trailing ?? (onTap != null ? const Icon(Icons.chevron_right, color: AppColors.textSecondary) : null),
+        onTap: onTap,
+      ),
+    );
+  }
+
+  String _formatTime(int hour, int minute) {
+    final period = hour >= 12 ? 'PM' : 'AM';
+    final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+    final displayMinute = minute.toString().padLeft(2, '0');
+    return '$displayHour:$displayMinute $period';
+  }
+
+  Future<void> _selectTime(BuildContext context) async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: _reminderHour, minute: _reminderMinute),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppColors.limeGreen,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    
+    if (picked != null) {
+      setState(() {
+        _reminderHour = picked.hour;
+        _reminderMinute = picked.minute;
+      });
+      await _scheduleReminder();
+    }
+  }
+
+  Future<void> _scheduleReminder() async {
+    await NotificationService().scheduleDailyReminder(
+      id: 999,
+      title: '⏰ Time for your daily quests!',
+      body: 'Your quests are waiting. Let\'s go!',
+      hour: _reminderHour,
+      minute: _reminderMinute,
+    );
+  }
+
+  void _showEditNameDialog(BuildContext context) {
+    final user = context.read<UserProvider>().user;
+    final controller = TextEditingController(text: user.displayName);
+    
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Name'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            hintText: 'Enter your name',
+          ),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (controller.text.isNotEmpty) {
+                context.read<UserProvider>().updateDisplayName(controller.text);
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showResetDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset All Progress?'),
+        content: const Text(
+          'This will erase all your XP, level, streaks, achievements, and habits. '
+          'This cannot be undone.\n\n'
+          'Are you sure?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              await NotificationService().cancelAllNotifications();
+              await context.read<UserProvider>().resetUser();
+              if (context.mounted) {
+                Navigator.pop(context); // Close dialog
+                Navigator.pop(context); // Close settings
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Progress reset. Start fresh!'),
+                    backgroundColor: AppColors.surfaceDark,
+                  ),
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.healthRed,
+            ),
+            child: const Text('Reset Everything'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAboutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.rocket_launch, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Text('QuestUp'),
+          ],
+        ),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Version 1.0.0',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 12),
+            Text(
+              'A modern gamified habit tracker that turns your daily habits into epic quests.',
+            ),
+            SizedBox(height: 12),
+            Text(
+              'Built with Flutter & ☀️',
+              style: TextStyle(fontSize: 12),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+}

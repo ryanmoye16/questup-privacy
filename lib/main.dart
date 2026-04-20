@@ -1,15 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'providers/habit_provider.dart';
 import 'providers/user_provider.dart';
+import 'services/notification_service.dart';
 import 'screens/home_screen.dart';
 import 'screens/quest_screen.dart';
 import 'screens/stats_screen.dart';
 import 'screens/profile_screen.dart';
-import 'screens/settings_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'theme/colors.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Set status bar style
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+  ));
+
+  // Initialize notifications
+  final notificationService = NotificationService();
+  await notificationService.initialize();
+
   runApp(
     MultiProvider(
       providers: [
@@ -36,6 +50,7 @@ class QuestUpApp extends StatelessWidget {
           seedColor: AppColors.limeGreen,
           brightness: Brightness.light,
         ),
+        colorSchemeSeed: AppColors.limeGreen,
         scaffoldBackgroundColor: AppColors.background,
         appBarTheme: const AppBarTheme(
           backgroundColor: AppColors.background,
@@ -46,6 +61,7 @@ class QuestUpApp extends StatelessWidget {
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
         ),
         cardTheme: CardTheme(
           color: AppColors.cardBackground,
@@ -61,8 +77,76 @@ class QuestUpApp extends StatelessWidget {
           type: BottomNavigationBarType.fixed,
           elevation: 0,
         ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.limeGreen,
+            foregroundColor: AppColors.textPrimary,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.limeGreen,
+            side: const BorderSide(color: AppColors.limeGreen),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.limeGreen,
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: AppColors.cardBackground,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: AppColors.limeGreen, width: 2),
+          ),
+        ),
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: AppColors.surfaceDark,
+          contentTextStyle: const TextStyle(color: Colors.white),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
       ),
-      home: const MainNavigation(),
+      home: const OnboardingGate(),
+    );
+  }
+}
+
+class OnboardingGate extends StatelessWidget {
+  const OnboardingGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<UserProvider>(
+      builder: (context, userProvider, _) {
+        final user = userProvider.user;
+        
+        // Check if this is a returning user
+        final isNewUser = user.totalXpEarned == 0 && 
+                          user.achievements.isEmpty && 
+                          user.totalQuestsCompleted == 0;
+        
+        if (isNewUser) {
+          return const OnboardingScreen();
+        }
+        
+        return const MainNavigation();
+      },
     );
   }
 }

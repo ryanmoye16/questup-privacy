@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
+import '../services/achievement_service.dart';
 import '../theme/colors.dart';
 
 class StatsScreen extends StatelessWidget {
@@ -14,7 +15,9 @@ class StatsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Statistics')),
+      appBar: AppBar(
+        title: const Text('Statistics'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -24,9 +27,11 @@ class StatsScreen extends StatelessWidget {
             const SizedBox(height: 20),
             _buildProgressSection(user),
             const SizedBox(height: 20),
-            _buildAchievementsSection(user),
-            const SizedBox(height: 20),
             _buildWeeklyChart(habitProvider),
+            const SizedBox(height: 20),
+            _buildHabitBreakdown(habitProvider),
+            const SizedBox(height: 20),
+            _buildAchievementsPreview(context, user),
           ],
         ),
       ),
@@ -34,6 +39,8 @@ class StatsScreen extends StatelessWidget {
   }
 
   Widget _buildOverviewCard(user, HabitProvider habitProvider) {
+    final totalCompletions = habitProvider.getTotalCompletions();
+    
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -90,7 +97,7 @@ class StatsScreen extends StatelessWidget {
             children: [
               _buildStatItem('Quests', '${user.totalQuestsCompleted}', Icons.flag),
               _buildStatItem('Streak', '${user.longestStreak}', Icons.local_fire_department),
-              _buildStatItem('Completed', '${habitProvider.habits.fold(0, (sum, h) => sum + h.totalCompletions)}', Icons.check_circle),
+              _buildStatItem('Completed', '$totalCompletions', Icons.check_circle),
             ],
           ),
         ],
@@ -163,7 +170,7 @@ class StatsScreen extends StatelessWidget {
               ),
               Text(
                 '${user.xpProgress}%',
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: AppColors.limeGreen,
@@ -233,8 +240,193 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAchievementsSection(user) {
-    final achievements = user.achievements;
+  Widget _buildWeeklyChart(HabitProvider provider) {
+    final now = DateTime.now();
+    final weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    
+    // Get completions for each day of the week
+    final weeklyData = <int>[];
+    for (int i = 6; i >= 0; i--) {
+      final day = DateTime(now.year, now.month, now.day - i);
+      int count = 0;
+      for (final habit in provider.habits) {
+        count += habit.completionHistory.where((c) =>
+            c.year == day.year && c.month == day.month && c.day == day.day
+        ).length;
+      }
+      weeklyData.add(count);
+    }
+    
+    final maxCount = weeklyData.reduce((a, b) => a > b ? a : b);
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'This Week',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 120,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(7, (index) {
+                final isToday = index == 6;
+                final value = weeklyData[index];
+                final heightFraction = maxCount > 0 ? value / maxCount : 0.0;
+                
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (value > 0)
+                      Text(
+                        '$value',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: isToday ? AppColors.limeGreen : AppColors.textSecondary,
+                        ),
+                      ),
+                    const SizedBox(height: 4),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      width: 32,
+                      height: (80 * heightFraction).clamp(4.0, 80.0),
+                      decoration: BoxDecoration(
+                        gradient: isToday 
+                            ? AppColors.primaryGradient
+                            : LinearGradient(
+                                colors: [
+                                  AppColors.limeGreen.withOpacity(0.5),
+                                  AppColors.limeGreen.withOpacity(0.3),
+                                ],
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                              ),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      weekDays[index],
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
+                        color: isToday ? AppColors.limeGreen : AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                );
+              }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHabitBreakdown(HabitProvider provider) {
+    final daily = provider.dailyHabits.length;
+    final weekly = provider.weeklyHabits.length;
+    final todos = provider.todos.length;
+    final total = daily + weekly + todos;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Habit Breakdown',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: _buildBreakdownItem('Daily', daily, AppColors.limeGreen, total),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildBreakdownItem('Weekly', weekly, AppColors.cyan, total),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildBreakdownItem('To-Do', todos, AppColors.levelPurple, total),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBreakdownItem(String label, int count, Color color, int total) {
+    final percentage = total > 0 ? (count / total * 100).round() : 0;
+    
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            '$count',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '$percentage%',
+            style: TextStyle(
+              fontSize: 10,
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAchievementsPreview(BuildContext context, user) {
+    final achievementService = AchievementService();
+    final unlocked = achievementService.allAchievements
+        .where((a) => user.achievements.contains(a.id))
+        .toList();
     
     return Container(
       padding: const EdgeInsets.all(20),
@@ -257,7 +449,7 @@ class StatsScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                '${achievements.length} unlocked',
+                '${unlocked.length} unlocked',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -266,28 +458,38 @@ class StatsScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          if (achievements.isEmpty)
+          if (unlocked.isEmpty)
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(20),
-                child: Text(
-                  'Complete quests to unlock achievements!',
-                  style: TextStyle(color: AppColors.textSecondary),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.emoji_events_outlined,
+                      size: 48,
+                      color: AppColors.textSecondary.withOpacity(0.3),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Complete quests to earn achievements!',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ],
                 ),
               ),
             )
           else
             Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: achievements.map((a) => _buildAchievementBadge(a)).toList(),
+              spacing: 8,
+              runSpacing: 8,
+              children: unlocked.take(8).map((a) => _buildAchievementBadge(a)).toList(),
             ),
         ],
       ),
     );
   }
 
-  Widget _buildAchievementBadge(String achievement) {
+  Widget _buildAchievementBadge(Achievement achievement) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -299,75 +501,15 @@ class StatsScreen extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.emoji_events, size: 16, color: Colors.white),
+          Text(achievement.icon, style: const TextStyle(fontSize: 14)),
           const SizedBox(width: 4),
           Text(
-            achievement,
+            achievement.name,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWeeklyChart(HabitProvider provider) {
-    final habits = provider.habits;
-    
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'This Week',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(7, (index) {
-              final day = DateTime.now().subtract(Duration(days: 6 - index));
-              final dayName = ['M', 'T', 'W', 'T', 'F', 'S', 'S'][index];
-              final isToday = index == 6;
-              
-              return Column(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: isToday ? AppColors.limeGreen : Colors.transparent,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isToday ? AppColors.limeGreen : AppColors.textSecondary.withOpacity(0.3),
-                      ),
-                    ),
-                    child: Center(
-                      child: Text(
-                        dayName,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                          color: isToday ? AppColors.textPrimary : AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            }),
           ),
         ],
       ),

@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/habit_provider.dart';
+import '../services/achievement_service.dart';
+import '../services/sound_service.dart';
 import '../theme/colors.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -36,7 +39,9 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _buildStatsGrid(user, habitProvider),
             const SizedBox(height: 16),
-            _buildBadgesSection(user),
+            _buildAchievementsGrid(context, user),
+            const SizedBox(height: 16),
+            _buildHealthManaBar(user),
           ],
         ),
       ),
@@ -226,7 +231,7 @@ class ProfileScreen extends StatelessWidget {
         Expanded(
           child: _buildStatTile(
             icon: Icons.check_circle,
-            value: '${habitProvider.habits.fold(0, (sum, h) => sum + h.totalCompletions)}',
+            value: '${habitProvider.getTotalCompletions()}',
             label: 'Completions',
             color: AppColors.cyan,
           ),
@@ -281,7 +286,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBadgesSection(user) {
+  Widget _buildHealthManaBar(user) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -292,7 +297,7 @@ class ProfileScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Badges Earned',
+            'Vital Stats',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -300,17 +305,27 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
+          Row(
             children: [
-              _buildBadge('First Quest', Icons.flag, AppColors.limeGreen),
-              if (user.totalQuestsCompleted >= 10)
-                _buildBadge('10 Quests', Icons.star, AppColors.xpGold),
-              if (user.longestStreak >= 7)
-                _buildBadge('Week Warrior', Icons.local_fire_department, AppColors.streakFire),
-              if (user.totalXpEarned >= 1000)
-                _buildBadge('XP Master', Icons.emoji_events, AppColors.levelPurple),
+              Expanded(
+                child: _buildResourceBar(
+                  'Health',
+                  user.health,
+                  user.maxHealth,
+                  AppColors.healthRed,
+                  Icons.favorite,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: _buildResourceBar(
+                  'Mana',
+                  user.mana,
+                  user.maxMana,
+                  AppColors.manaBlue,
+                  Icons.water_drop,
+                ),
+              ),
             ],
           ),
         ],
@@ -318,25 +333,285 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBadge(String name, IconData icon, Color color) {
+  Widget _buildResourceBar(String label, int current, int max, Color color, IconData icon) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 16, color: color),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
+            const Spacer(),
+            Text(
+              '$current / $max',
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: current / max,
+            minHeight: 8,
+            backgroundColor: color.withOpacity(0.2),
+            valueColor: AlwaysStoppedAnimation(color),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAchievementsGrid(BuildContext context, user) {
+    final achievementService = AchievementService();
+    final unlocked = achievementService.allAchievements
+        .where((a) => user.achievements.contains(a.id))
+        .toList();
+    final locked = achievementService.allAchievements
+        .where((a) => !user.achievements.contains(a.id))
+        .toList();
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Achievements',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              Text(
+                '${unlocked.length}/${achievementService.allAchievements.length}',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (unlocked.isEmpty)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  'Complete quests to unlock achievements!',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+              ),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ...unlocked.map((a) => _buildUnlockedBadge(a)),
+                ...locked.take(5).map((a) => _buildLockedBadge(a)),
+              ],
+            ),
+          if (locked.length > 5) ...[
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton(
+                onPressed: () => _showAllAchievements(context, user),
+                child: Text('See all ${locked.length} locked'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUnlockedBadge(Achievement achievement) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.xpGold, AppColors.xpGold.withOpacity(0.8)],
+        ),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 6),
+          Text(achievement.icon, style: const TextStyle(fontSize: 12)),
+          const SizedBox(width: 4),
           Text(
-            name,
+            achievement.name,
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLockedBadge(Achievement achievement) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.textSecondary.withOpacity(0.2),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('🔒', style: TextStyle(fontSize: 12)),
+          const SizedBox(width: 4),
+          Text(
+            achievement.name,
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: color,
+              fontSize: 10,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAllAchievements(BuildContext context, user) {
+    final achievementService = AchievementService();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.7,
+        maxChildSize: 0.9,
+        minChildSize: 0.5,
+        builder: (context, scrollController) => Container(
+          decoration: const BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            children: [
+              Container(
+                margin: const EdgeInsets.only(top: 12),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.textSecondary.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'All Achievements',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: ListView.builder(
+                  controller: scrollController,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: achievementService.allAchievements.length,
+                  itemBuilder: (context, index) {
+                    final achievement = achievementService.allAchievements[index];
+                    final isUnlocked = user.achievements.contains(achievement.id);
+                    return _buildAchievementListTile(achievement, isUnlocked);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAchievementListTile(Achievement achievement, bool isUnlocked) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isUnlocked 
+            ? AppColors.xpGold.withOpacity(0.1)
+            : AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isUnlocked 
+              ? AppColors.xpGold.withOpacity(0.3)
+              : Colors.transparent,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: isUnlocked 
+                  ? AppColors.xpGold.withOpacity(0.2)
+                  : AppColors.textSecondary.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Center(
+              child: isUnlocked
+                  ? Text(achievement.icon, style: const TextStyle(fontSize: 24))
+                  : const Icon(Icons.lock, color: AppColors.textSecondary),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  achievement.name,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: isUnlocked ? AppColors.textPrimary : AppColors.textSecondary,
+                  ),
+                ),
+                Text(
+                  achievement.description,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.limeGreen.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              '+${achievement.xpReward} XP',
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: AppColors.limeGreen,
+              ),
             ),
           ),
         ],
@@ -355,6 +630,7 @@ class ProfileScreen extends StatelessWidget {
           decoration: const InputDecoration(
             hintText: 'Enter your name',
           ),
+          autofocus: true,
         ),
         actions: [
           TextButton(
@@ -363,114 +639,12 @@ class ProfileScreen extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () {
-              context.read<UserProvider>().updateDisplayName(controller.text);
+              if (controller.text.isNotEmpty) {
+                context.read<UserProvider>().updateDisplayName(controller.text);
+              }
               Navigator.pop(context);
             },
             child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Settings'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          _buildSettingTile(
-            icon: Icons.notifications,
-            title: 'Notifications',
-            subtitle: 'Manage reminders',
-            onTap: () {},
-          ),
-          _buildSettingTile(
-            icon: Icons.palette,
-            title: 'Appearance',
-            subtitle: 'Theme and colors',
-            onTap: () {},
-          ),
-          _buildSettingTile(
-            icon: Icons.sync,
-            title: 'Sync',
-            subtitle: 'Cloud backup',
-            onTap: () {},
-          ),
-          _buildSettingTile(
-            icon: Icons.info,
-            title: 'About',
-            subtitle: 'Version 1.0.0',
-            onTap: () {},
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            onPressed: () => _showResetDialog(context),
-            icon: const Icon(Icons.refresh),
-            label: const Text('Reset Progress'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.healthRed,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.all(16),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSettingTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: AppColors.limeGreen.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon, color: AppColors.limeGreen),
-      ),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: onTap,
-    );
-  }
-
-  void _showResetDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Reset Progress?'),
-        content: const Text(
-          'This will erase all your XP, level, streaks, and achievements. This cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              context.read<UserProvider>().resetUser();
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.healthRed,
-            ),
-            child: const Text('Reset'),
           ),
         ],
       ),
