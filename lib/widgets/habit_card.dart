@@ -1,0 +1,240 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/models.dart';
+import '../providers/habit_provider.dart';
+import '../theme/colors.dart';
+
+class HabitCard extends StatelessWidget {
+  final Habit habit;
+  final VoidCallback onComplete;
+  final VoidCallback? onTap;
+
+  const HabitCard({
+    super.key,
+    required this.habit,
+    required this.onComplete,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final habitProvider = context.watch<HabitProvider>();
+    final isCompletedToday = habitProvider.isCompletedToday(habit.id);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isCompletedToday
+              ? AppColors.limeGreen.withOpacity(0.1)
+              : AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isCompletedToday
+                ? AppColors.limeGreen.withOpacity(0.5)
+                : Colors.transparent,
+            width: 2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            _buildCompleteButton(context, isCompletedToday),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          habit.name,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: isCompletedToday
+                                ? AppColors.textSecondary
+                                : AppColors.textPrimary,
+                            decoration: isCompletedToday
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                      ),
+                      _buildPriorityBadge(),
+                    ],
+                  ),
+                  if (habit.description.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      habit.description,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      _buildTag(_getTypeLabel(), _getTypeColor()),
+                      const SizedBox(width: 8),
+                      if (habit.streak > 0) ...[
+                        Icon(
+                          Icons.local_fire_department,
+                          size: 14,
+                          color: AppColors.streakFire,
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          '${habit.streak}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.streakFire,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Icon(
+                        Icons.star,
+                        size: 14,
+                        color: AppColors.xpGold,
+                      ),
+                      const SizedBox(width: 2),
+                      Text(
+                        '+${habit.xpReward} XP',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.xpGold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              color: AppColors.textSecondary.withOpacity(0.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompleteButton(BuildContext context, bool isCompleted) {
+    return GestureDetector(
+      onTap: isCompleted ? null : onComplete,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: isCompleted ? AppColors.limeGreen : Colors.transparent,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isCompleted ? AppColors.limeGreen : AppColors.textSecondary.withOpacity(0.4),
+            width: 2,
+          ),
+        ),
+        child: isCompleted
+            ? const Icon(
+                Icons.check,
+                color: Colors.white,
+                size: 18,
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget _buildPriorityBadge() {
+    Color color;
+    String label;
+    
+    switch (habit.priority) {
+      case HabitPriority.high:
+        color = AppColors.coral;
+        label = 'High';
+        break;
+      case HabitPriority.medium:
+        color = AppColors.cyan;
+        label = 'Med';
+        break;
+      case HabitPriority.low:
+        color = AppColors.textSecondary;
+        label = 'Low';
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTag(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w500,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  String _getTypeLabel() {
+    switch (habit.type) {
+      case HabitType.daily:
+        return 'Daily';
+      case HabitType.weekly:
+        return 'Weekly';
+      case HabitType.todo:
+        return 'To-Do';
+    }
+  }
+
+  Color _getTypeColor() {
+    switch (habit.type) {
+      case HabitType.daily:
+        return AppColors.limeGreen;
+      case HabitType.weekly:
+        return AppColors.cyan;
+      case HabitType.todo:
+        return AppColors.levelPurple;
+    }
+  }
+}
