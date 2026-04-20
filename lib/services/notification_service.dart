@@ -1,5 +1,4 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import '../models/models.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._();
@@ -12,13 +11,23 @@ class NotificationService {
   Future<void> initialize() async {
     if (_initialized) return;
 
-    // Simple initialize without arguments for newer API
-    await _notifications.initialize();
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const iosSettings = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
+
+    const initSettings = InitializationSettings(
+      android: androidSettings,
+      iOS: iosSettings,
+    );
+
+    await _notifications.initialize(initSettings);
     _initialized = true;
   }
 
   Future<bool> requestPermissions() async {
-    // Request on Android 13+
     final androidPlugin = _notifications.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     if (androidPlugin != null) {
@@ -26,17 +35,6 @@ class NotificationService {
       return granted ?? false;
     }
     return true;
-  }
-
-  Future<void> scheduleDailyReminder({
-    required int id,
-    required String title,
-    required String body,
-    required int hour,
-    required int minute,
-  }) async {
-    // Notifications scheduled without timezone for simplicity
-    // In production, use timezone package properly
   }
 
   Future<void> cancelNotification(int id) async {
@@ -60,7 +58,7 @@ class NotificationService {
         android: AndroidNotificationDetails(
           'instant',
           'Instant Notifications',
-          channelDescription: 'Instant notifications for achievements etc',
+          channelDescription: 'Instant notifications',
           importance: Importance.high,
           priority: Priority.high,
           icon: '@mipmap/ic_launcher',
