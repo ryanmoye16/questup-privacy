@@ -34,7 +34,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     _descriptionController = TextEditingController(
       text: widget.habit?.description ?? widget.template?.description ?? '',
     );
-    _selectedType = widget.habit?.type ?? widget.template?.type ?? HabitType.daily;
+    _selectedType = widget.habit?.type ?? (widget.template != null ? HabitType.values[widget.template!.typeIndex] : HabitType.daily);
     _selectedPriority = widget.habit?.priority ?? HabitPriority.medium;
     _xpReward = widget.habit?.xpReward ?? 10;
   }

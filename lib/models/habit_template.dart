@@ -3,7 +3,7 @@ class HabitTemplate {
   final String name;
   final String description;
   final String icon;
-  final HabitType type;
+  final int typeIndex;  // 0=daily, 1=weekly, 2=todo
   final int targetDays;
   final List<String> tags;
 
@@ -12,13 +12,11 @@ class HabitTemplate {
     required this.name,
     required this.description,
     required this.icon,
-    required this.type,
+    required this.typeIndex,
     this.targetDays = 30,
     this.tags = const [],
   });
 }
-
-enum HabitType { daily, weekly, todo }
 
 class HabitTemplates {
   static const List<HabitTemplate> all = [
@@ -28,7 +26,7 @@ class HabitTemplates {
       name: 'Morning Routine',
       description: 'Start your day right with this energizing morning routine',
       icon: '🌅',
-      type: HabitType.daily,
+      typeIndex: 0,
       tags: ['morning', 'routine', 'energy'],
     ),
     HabitTemplate(
@@ -36,7 +34,7 @@ class HabitTemplates {
       name: 'Drink Morning Water',
       description: 'Drink a glass of water first thing in the morning',
       icon: '💧',
-      type: HabitType.daily,
+      typeIndex: 0,
       tags: ['morning', 'health', 'hydration'],
     ),
     HabitTemplate(
@@ -44,7 +42,7 @@ class HabitTemplates {
       name: 'Morning Exercise',
       description: 'Get your body moving for at least 15 minutes',
       icon: '🏃',
-      type: HabitType.daily,
+      typeIndex: 0,
       tags: ['morning', 'fitness', 'health'],
     ),
 
@@ -54,7 +52,7 @@ class HabitTemplates {
       name: 'Daily Exercise',
       description: 'Exercise for at least 30 minutes every day',
       icon: '💪',
-      type: HabitType.daily,
+      typeIndex: 0,
       targetDays: 30,
       tags: ['fitness', 'health', 'exercise'],
     ),
@@ -63,7 +61,7 @@ class HabitTemplates {
       name: 'Push-up Challenge',
       description: 'Complete 50 push-ups spread through the day',
       icon: '🏋️',
-      type: HabitType.daily,
+      typeIndex: 0,
       targetDays: 21,
       tags: ['fitness', 'strength', 'challenge'],
     ),
@@ -72,7 +70,7 @@ class HabitTemplates {
       name: '10,000 Steps',
       description: 'Hit 10,000 steps today',
       icon: '🚶',
-      type: HabitType.daily,
+      typeIndex: 0,
       tags: ['fitness', 'steps', 'walking'],
     ),
 
@@ -82,7 +80,7 @@ class HabitTemplates {
       name: 'Daily Meditation',
       description: 'Meditate for at least 10 minutes',
       icon: '🧘',
-      type: HabitType.daily,
+      typeIndex: 0,
       targetDays: 30,
       tags: ['mindfulness', 'calm', 'meditation'],
     ),
@@ -91,7 +89,7 @@ class HabitTemplates {
       name: 'Gratitude Journal',
       description: 'Write 3 things you\'re grateful for each day',
       icon: '📓',
-      type: HabitType.daily,
+      typeIndex: 0,
       tags: ['journaling', 'gratitude', 'mindfulness'],
     ),
     HabitTemplate(
@@ -99,7 +97,7 @@ class HabitTemplates {
       name: 'Daily Reading',
       description: 'Read for at least 20 minutes',
       icon: '📚',
-      type: HabitType.daily,
+      typeIndex: 0,
       tags: ['learning', 'reading', 'knowledge'],
     ),
 
@@ -109,7 +107,7 @@ class HabitTemplates {
       name: 'Phone-Free Morning',
       description: 'Don\'t check your phone for the first hour after waking',
       icon: '📵',
-      type: HabitType.daily,
+      typeIndex: 0,
       targetDays: 14,
       tags: ['productivity', 'digital detox', 'focus'],
     ),
@@ -118,7 +116,7 @@ class HabitTemplates {
       name: 'Deep Work Session',
       description: 'Complete one focused 2-hour work session',
       icon: '🎯',
-      type: HabitType.daily,
+      typeIndex: 0,
       tags: ['productivity', 'focus', 'work'],
     ),
     HabitTemplate(
@@ -126,7 +124,7 @@ class HabitTemplates {
       name: 'Plan Tomorrow',
       description: 'Spend 5 minutes planning the next day',
       icon: '📝',
-      type: HabitType.daily,
+      typeIndex: 0,
       tags: ['planning', 'productivity', 'organization'],
     ),
 
@@ -136,7 +134,7 @@ class HabitTemplates {
       name: '8 Hours of Sleep',
       description: 'Get at least 8 hours of quality sleep',
       icon: '😴',
-      type: HabitType.daily,
+      typeIndex: 0,
       tags: ['health', 'sleep', 'rest'],
     ),
     HabitTemplate(
@@ -144,7 +142,7 @@ class HabitTemplates {
       name: 'Sugar-Free Day',
       description: 'Avoid added sugars today',
       icon: '🚫',
-      type: HabitType.daily,
+      typeIndex: 0,
       targetDays: 7,
       tags: ['health', 'nutrition', 'challenge'],
     ),
@@ -153,7 +151,7 @@ class HabitTemplates {
       name: 'Drink 2 Liters of Water',
       description: 'Stay hydrated with at least 2 liters of water',
       icon: '🚰',
-      type: HabitType.daily,
+      typeIndex: 0,
       tags: ['health', 'hydration', 'water'],
     ),
 
@@ -163,7 +161,7 @@ class HabitTemplates {
       name: 'Weekly Review',
       description: 'Review your week and plan for the next',
       icon: '📊',
-      type: HabitType.weekly,
+      typeIndex: 1,
       tags: ['planning', 'productivity', 'review'],
     ),
     HabitTemplate(
@@ -171,7 +169,7 @@ class HabitTemplates {
       name: 'Meal Prep Sunday',
       description: 'Prepare meals for the week ahead',
       icon: '🍳',
-      type: HabitType.weekly,
+      typeIndex: 1,
       tags: ['health', 'cooking', 'planning'],
     ),
     HabitTemplate(
@@ -179,7 +177,7 @@ class HabitTemplates {
       name: 'Deep Clean House',
       description: 'Deep clean your living space',
       icon: '🧹',
-      type: HabitType.weekly,
+      typeIndex: 1,
       tags: ['home', 'cleanliness', 'organization'],
     ),
 
@@ -189,7 +187,7 @@ class HabitTemplates {
       name: 'Call a Family Member',
       description: 'Call or video chat with a family member',
       icon: '📞',
-      type: HabitType.weekly,
+      typeIndex: 1,
       targetDays: 30,
       tags: ['social', 'family', 'connection'],
     ),
@@ -198,7 +196,7 @@ class HabitTemplates {
       name: 'Learn a New Skill',
       description: 'Spend 30 minutes learning something new',
       icon: '🎸',
-      type: HabitType.weekly,
+      typeIndex: 1,
       tags: ['learning', 'growth', 'skills'],
     ),
     HabitTemplate(
@@ -206,7 +204,7 @@ class HabitTemplates {
       name: 'Weekly Budget Review',
       description: 'Review your finances and spending',
       icon: '💰',
-      type: HabitType.weekly,
+      typeIndex: 1,
       tags: ['finance', 'budget', 'planning'],
     ),
 
@@ -216,7 +214,7 @@ class HabitTemplates {
       name: 'Clean Out Closet',
       description: 'Go through your closet and donate unused items',
       icon: '🗄️',
-      type: HabitType.todo,
+      typeIndex: 2,
       tags: ['home', 'declutter', 'organization'],
     ),
     HabitTemplate(
@@ -224,7 +222,7 @@ class HabitTemplates {
       name: 'Schedule Annual Physical',
       description: 'Book your yearly doctor\'s appointment',
       icon: '👨‍⚕️',
-      type: HabitType.todo,
+      typeIndex: 2,
       tags: ['health', 'medical', 'appointment'],
     ),
     HabitTemplate(
@@ -232,7 +230,7 @@ class HabitTemplates {
       name: 'Update Resume',
       description: 'Freshen up your resume with latest experience',
       icon: '📄',
-      type: HabitType.todo,
+      typeIndex: 2,
       tags: ['career', 'job', 'productivity'],
     ),
   ];

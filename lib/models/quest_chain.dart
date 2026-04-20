@@ -80,7 +80,7 @@ class QuestChain {
     this.completedAt,
     this.isCompleted = false,
     this.currentStep = 0,
-  })  : id = id ?? const Uuid().v4(),
+  })  : id = id ?? Uuid().v4(),
         createdAt = createdAt ?? DateTime.now();
 
   int get totalXpReward => steps.fold(0, (sum, step) => sum + step.xpReward);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/habit_template.dart';
-import '../models/models.dart';
+import '../models/models.dart' show HabitType;
 import '../theme/colors.dart';
 
 class TemplatePickerScreen extends StatefulWidget {
@@ -27,7 +27,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
     }
     
     if (_selectedType != null) {
-      templates = templates.where((t) => t.type == _selectedType).toList();
+      templates = templates.where((t) => t.typeIndex == _selectedType).toList();
     }
     
     return templates;
@@ -82,11 +82,11 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
         children: [
           _buildFilterChip('All', null),
           const SizedBox(width: 8),
-          _buildFilterChip('Daily', HabitType.daily),
+          _buildFilterChip('Daily', 0),
           const SizedBox(width: 8),
-          _buildFilterChip('Weekly', HabitType.weekly),
+          _buildFilterChip('Weekly', 1),
           const SizedBox(width: 8),
-          _buildFilterChip('To-Do', HabitType.todo),
+          _buildFilterChip('To-Do', 2),
           const SizedBox(width: 16),
           Container(
             width: 1,
@@ -108,11 +108,11 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
     );
   }
 
-  Widget _buildFilterChip(String label, HabitType? type) {
-    final isSelected = _selectedType == type && _selectedTag == null;
+  Widget _buildFilterChip(String label, int? typeIndex) {
+    final isSelected = _selectedType == typeIndex && _selectedTag == null;
     return GestureDetector(
       onTap: () => setState(() {
-        _selectedType = type;
+        _selectedType = typeIndex;
         _selectedTag = null;
       }),
       child: Container(
@@ -287,25 +287,29 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
     );
   }
 
-  Color _getTypeColor(HabitType type) {
-    switch (type) {
-      case HabitType.daily:
+  Color _getTypeColor(int typeIndex) {
+    switch (typeIndex) {
+      case 0:
         return AppColors.limeGreen;
-      case HabitType.weekly:
+      case 1:
         return AppColors.cyan;
-      case HabitType.todo:
+      case 2:
         return AppColors.levelPurple;
+      default:
+        return AppColors.limeGreen;
     }
   }
 
-  String _getTypeLabel(HabitType type) {
-    switch (type) {
-      case HabitType.daily:
+  String _getTypeLabel(int typeIndex) {
+    switch (typeIndex) {
+      case 0:
         return 'Daily';
-      case HabitType.weekly:
+      case 1:
         return 'Weekly';
-      case HabitType.todo:
+      case 2:
         return 'To-Do';
+      default:
+        return 'Daily';
     }
   }
 
