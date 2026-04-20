@@ -48,10 +48,6 @@ class QuestUpApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: 'SF Pro Display',
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.limeGreen,
-          brightness: Brightness.light,
-        ),
         colorSchemeSeed: AppColors.limeGreen,
         scaffoldBackgroundColor: AppColors.background,
         appBarTheme: const AppBarTheme(
