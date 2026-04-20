@@ -381,7 +381,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   Navigator.pop(context);
                   final template = await Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const TemplatePickerScreen()),
+                    MaterialPageRoute(builder: (_) => TemplatePickerScreen()),
                   );
                   if (template != null && context.mounted) {
                     Navigator.push(
@@ -468,12 +468,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await userProvider.checkAndAwardTimeAchievements();
     
     // Add XP and check for level-up achievements
-    final leveledUp = await userProvider.addXp(xpEarned);
-    if (leveledUp) {
-      soundService.playLevelUp();
-    } else {
-      soundService.playComplete();
-    }
+    final newAchievements = await userProvider.addXp(xpEarned);
+    soundService.playComplete();
     
     // Update longest streak if needed
     final newLongest = habitProvider.getLongestStreak();

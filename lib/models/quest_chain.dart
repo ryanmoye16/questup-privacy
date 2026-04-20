@@ -75,7 +75,6 @@ class QuestChain {
     this.description = '',
     this.icon = '⚔️',
     this.steps = const [],
-    this.totalXpReward = 100,
     this.totalCoinReward = 50,
     DateTime? createdAt,
     this.startedAt,
@@ -83,9 +82,9 @@ class QuestChain {
     this.isCompleted = false,
     this.currentStep = 0,
   })  : id = id ?? const Uuid().v4(),
-        createdAt = createdAt ?? DateTime.now(),
-        totalXpReward = steps.fold(0, (sum, step) => sum + step.xpReward);
+        createdAt = createdAt ?? DateTime.now();
 
+  int get totalXpReward => steps.fold(0, (sum, step) => sum + step.xpReward);
   int get totalDays => steps.isEmpty ? 0 : steps.last.dayOffset + 1;
   int get daysRemaining {
     if (isCompleted) return 0;
@@ -158,7 +157,7 @@ class QuestChain {
 
 // Pre-made Quest Chains
 class QuestChains {
-  static const example21DayChallenge = QuestChain(
+  static final example21DayChallenge = QuestChain(
     id: '21_day_challenge',
     title: '21-Day Challenge',
     description: 'Build a new habit by completing it every day for 21 days',
@@ -172,7 +171,7 @@ class QuestChains {
     ],
   );
 
-  static const example30DayFitness = QuestChain(
+  static final example30DayFitness = QuestChain(
     id: '30_day_fitness',
     title: '30-Day Fitness Journey',
     description: 'A month-long fitness quest with progressive difficulty',
@@ -185,7 +184,7 @@ class QuestChains {
     ],
   );
 
-  static const morningRoutineQuest = QuestChain(
+  static final morningRoutineQuest = QuestChain(
     id: 'morning_routine_mastery',
     title: 'Morning Routine Mastery',
     description: 'Build the perfect morning routine step by step',

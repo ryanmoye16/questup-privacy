@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/habit_provider.dart';
 import '../models/models.dart';
+import '../models/habit_template.dart';
 import '../theme/colors.dart';
 
 class AddHabitScreen extends StatefulWidget {
