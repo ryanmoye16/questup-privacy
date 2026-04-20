@@ -69,7 +69,7 @@ class QuestChain {
   final int currentStep;
 
   QuestChain({
-    String? id,
+    required this.id,
     required this.title,
     this.description = '',
     this.icon = '⚔️',
@@ -80,8 +80,12 @@ class QuestChain {
     this.completedAt,
     this.isCompleted = false,
     this.currentStep = 0,
-  })  : id = id ?? Uuid().v4(),
-        createdAt = createdAt ?? DateTime.now();
+    DateTime? createdAt,
+    this.startedAt,
+    this.completedAt,
+    this.isCompleted = false,
+    this.currentStep = 0,
+  })  : createdAt = createdAt ?? DateTime.now();
 
   int get totalXpReward => steps.fold(0, (sum, step) => sum + step.xpReward);
   int get totalDays => steps.isEmpty ? 0 : steps.last.dayOffset + 1;
@@ -110,7 +114,7 @@ class QuestChain {
     int? currentStep,
   }) {
     return QuestChain(
-      id: id,
+      id: id,  // id is required, so we keep the existing one
       title: title ?? this.title,
       description: description ?? this.description,
       icon: icon ?? this.icon,
