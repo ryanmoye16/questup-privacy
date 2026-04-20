@@ -6,8 +6,9 @@ import '../theme/colors.dart';
 
 class AddHabitScreen extends StatefulWidget {
   final Habit? habit;
+  final HabitTemplate? template;
 
-  const AddHabitScreen({super.key, this.habit});
+  const AddHabitScreen({super.key, this.habit, this.template});
 
   @override
   State<AddHabitScreen> createState() => _AddHabitScreenState();
@@ -26,9 +27,13 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.habit?.name ?? '');
-    _descriptionController = TextEditingController(text: widget.habit?.description ?? '');
-    _selectedType = widget.habit?.type ?? HabitType.daily;
+    _nameController = TextEditingController(
+      text: widget.habit?.name ?? widget.template?.name ?? '',
+    );
+    _descriptionController = TextEditingController(
+      text: widget.habit?.description ?? widget.template?.description ?? '',
+    );
+    _selectedType = widget.habit?.type ?? widget.template?.type ?? HabitType.daily;
     _selectedPriority = widget.habit?.priority ?? HabitPriority.medium;
     _xpReward = widget.habit?.xpReward ?? 10;
   }

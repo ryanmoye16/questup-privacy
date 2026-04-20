@@ -1,0 +1,315 @@
+import 'package:flutter/material.dart';
+import '../models/habit_template.dart';
+import '../models/models.dart';
+import '../theme/colors.dart';
+
+class TemplatePickerScreen extends StatefulWidget {
+  const TemplatePickerScreen({super.key});
+
+  @override
+  State<TemplatePickerScreen> createState() => _TemplatePickerScreenState();
+}
+
+class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
+  String _searchQuery = '';
+  String? _selectedTag;
+  HabitType? _selectedType;
+
+  List<HabitTemplate> get _filteredTemplates {
+    var templates = HabitTemplates.all;
+    
+    if (_searchQuery.isNotEmpty) {
+      templates = HabitTemplates.search(_searchQuery);
+    }
+    
+    if (_selectedTag != null) {
+      templates = templates.where((t) => t.tags.contains(_selectedTag)).toList();
+    }
+    
+    if (_selectedType != null) {
+      templates = templates.where((t) => t.type == _selectedType).toList();
+    }
+    
+    return templates;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Choose Template'),
+      ),
+      body: Column(
+        children: [
+          _buildSearchBar(),
+          _buildFilterChips(),
+          Expanded(
+            child: _filteredTemplates.isEmpty
+                ? _buildEmptyState()
+                : _buildTemplateGrid(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearchBar() {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: TextField(
+        onChanged: (value) => setState(() => _searchQuery = value),
+        decoration: InputDecoration(
+          hintText: 'Search templates...',
+          prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
+          filled: true,
+          fillColor: AppColors.cardBackground,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterChips() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          _buildFilterChip('All', null),
+          const SizedBox(width: 8),
+          _buildFilterChip('Daily', HabitType.daily),
+          const SizedBox(width: 8),
+          _buildFilterChip('Weekly', HabitType.weekly),
+          const SizedBox(width: 8),
+          _buildFilterChip('To-Do', HabitType.todo),
+          const SizedBox(width: 16),
+          Container(
+            width: 1,
+            height: 24,
+            color: AppColors.textSecondary.withOpacity(0.2),
+          ),
+          const SizedBox(width: 8),
+          _buildTagFilterChip('Morning', 'morning'),
+          const SizedBox(width: 8),
+          _buildTagFilterChip('Fitness', 'fitness'),
+          const SizedBox(width: 8),
+          _buildTagFilterChip('Health', 'health'),
+          const SizedBox(width: 8),
+          _buildTagFilterChip('Mindfulness', 'mindfulness'),
+          const SizedBox(width: 8),
+          _buildTagFilterChip('Productivity', 'productivity'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String label, HabitType? type) {
+    final isSelected = _selectedType == type && _selectedTag == null;
+    return GestureDetector(
+      onTap: () => setState(() {
+        _selectedType = type;
+        _selectedTag = null;
+      }),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.limeGreen : AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? AppColors.limeGreen : AppColors.textSecondary.withOpacity(0.2),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.white : AppColors.textPrimary,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTagFilterChip(String label, String tag) {
+    final isSelected = _selectedTag == tag;
+    return GestureDetector(
+      onTap: () => setState(() {
+        _selectedTag = tag;
+        _selectedType = null;
+      }),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.levelPurple : AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? AppColors.levelPurple : AppColors.textSecondary.withOpacity(0.2),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.white : AppColors.textPrimary,
+            fontSize: 12,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.search_off,
+            size: 64,
+            color: AppColors.textSecondary.withOpacity(0.3),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No templates found',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 16,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTemplateGrid() {
+    return GridView.builder(
+      padding: const EdgeInsets.all(16),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 0.85,
+      ),
+      itemCount: _filteredTemplates.length,
+      itemBuilder: (context, index) {
+        return _buildTemplateCard(_filteredTemplates[index]);
+      },
+    );
+  }
+
+  Widget _buildTemplateCard(HabitTemplate template) {
+    return GestureDetector(
+      onTap: () => _selectTemplate(template),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.limeGreen.withOpacity(0.2),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  template.icon,
+                  style: const TextStyle(fontSize: 28),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _getTypeColor(template.type).withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    _getTypeLabel(template.type),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: _getTypeColor(template.type),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              template.name,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Expanded(
+              child: Text(
+                template.description,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 4,
+              children: template.tags.take(2).map((tag) => Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.levelPurple.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  tag,
+                  style: TextStyle(
+                    fontSize: 9,
+                    color: AppColors.levelPurple,
+                  ),
+                ),
+              )).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Color _getTypeColor(HabitType type) {
+    switch (type) {
+      case HabitType.daily:
+        return AppColors.limeGreen;
+      case HabitType.weekly:
+        return AppColors.cyan;
+      case HabitType.todo:
+        return AppColors.levelPurple;
+    }
+  }
+
+  String _getTypeLabel(HabitType type) {
+    switch (type) {
+      case HabitType.daily:
+        return 'Daily';
+      case HabitType.weekly:
+        return 'Weekly';
+      case HabitType.todo:
+        return 'To-Do';
+    }
+  }
+
+  void _selectTemplate(HabitTemplate template) {
+    Navigator.of(context).pop(template);
+  }
+}
