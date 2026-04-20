@@ -5,7 +5,6 @@ import 'providers/habit_provider.dart';
 import 'providers/user_provider.dart';
 import 'providers/quest_chain_provider.dart';
 import 'services/notification_service.dart';
-import 'services/widget_service.dart';
 import 'screens/home_screen.dart';
 import 'screens/quest_screen.dart';
 import 'screens/stats_screen.dart';
@@ -28,8 +27,6 @@ void main() async {
   final notificationService = NotificationService();
   await notificationService.initialize();
 
-
-
   runApp(
     MultiProvider(
       providers: [
@@ -47,62 +44,43 @@ class QuestUpApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
-    
     return MaterialApp(
       title: 'QuestUp',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: 'SF Pro Display',
-        brightness: themeProvider.isDarkMode ? Brightness.dark : Brightness.light,
         colorSchemeSeed: AppColors.limeGreen,
-        scaffoldBackgroundColor: themeProvider.isDarkMode 
-            ? AppColors.backgroundDark 
-            : AppColors.backgroundLight,
-        appBarTheme: AppBarTheme(
-          backgroundColor: themeProvider.isDarkMode 
-              ? AppColors.backgroundDark 
-              : AppColors.backgroundLight,
+        scaffoldBackgroundColor: AppColors.background,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.background,
           elevation: 0,
           centerTitle: true,
           titleTextStyle: TextStyle(
-            color: themeProvider.isDarkMode 
-                ? AppColors.textPrimaryDark 
-                : AppColors.textPrimaryLight,
+            color: AppColors.textPrimary,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
-          iconTheme: IconThemeData(
-            color: themeProvider.isDarkMode 
-                ? AppColors.textPrimaryDark 
-                : AppColors.textPrimaryLight,
-          ),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
         ),
         cardTheme: CardThemeData(
-          color: themeProvider.isDarkMode 
-              ? AppColors.cardBackgroundDark 
-              : AppColors.cardBackgroundLight,
+          color: AppColors.cardBackground,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
         ),
-        bottomNavigationBarTheme: BottomNavigationBarThemeData(
-          backgroundColor: themeProvider.isDarkMode 
-              ? AppColors.cardBackgroundDark 
-              : AppColors.cardBackgroundLight,
+        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+          backgroundColor: AppColors.cardBackground,
           selectedItemColor: AppColors.limeGreen,
-          unselectedItemColor: themeProvider.isDarkMode 
-              ? AppColors.textSecondaryDark 
-              : AppColors.textSecondaryLight,
+          unselectedItemColor: AppColors.textSecondary,
           type: BottomNavigationBarType.fixed,
           elevation: 0,
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.limeGreen,
-            foregroundColor: AppColors.textPrimaryLight,
+            foregroundColor: AppColors.textPrimary,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             shape: RoundedRectangleBorder(
@@ -120,11 +98,6 @@ class QuestUpApp extends StatelessWidget {
             ),
           ),
         ),
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.limeGreen,
-          ),
-        ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: AppColors.cardBackground,
@@ -132,43 +105,26 @@ class QuestUpApp extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
           ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: AppColors.textSecondary.withOpacity(0.2)),
+          ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(color: AppColors.limeGreen, width: 2),
           ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
         snackBarTheme: SnackBarThemeData(
-          backgroundColor: AppColors.surfaceDark,
+          backgroundColor: AppColors.textPrimary,
           contentTextStyle: const TextStyle(color: Colors.white),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
-      home: const OnboardingGate(),
-    );
-  }
-}
-
-class OnboardingGate extends StatelessWidget {
-  const OnboardingGate({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<UserProvider>(
-      builder: (context, userProvider, _) {
-        final user = userProvider.user;
-        
-        // Check if this is a returning user
-        final isNewUser = user.totalXpEarned == 0 && 
-                          user.achievements.isEmpty && 
-                          user.totalQuestsCompleted == 0;
-        
-        if (isNewUser) {
-          return const OnboardingScreen();
-        }
-        
-        return const MainNavigation();
-      },
+      home: const OnboardingScreen(),
     );
   }
 }
