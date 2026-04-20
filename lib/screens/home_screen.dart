@@ -11,6 +11,7 @@ import '../widgets/achievement_popup.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
 import 'add_habit_screen.dart';
+import 'template_picker_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -479,9 +480,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     
     // Increment quests completed
     await userProvider.incrementQuestsCompleted();
-    
-    // Check for new achievements
-    final newAchievements = userProvider.user.achievements;
     
     if (context.mounted) {
       // Show XP snackbar

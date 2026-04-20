@@ -61,7 +61,6 @@ class QuestChain {
   final String description;
   final String icon;
   final List<QuestStep> steps;
-  final int totalXpReward;
   final int totalCoinReward;
   final DateTime createdAt;
   final DateTime? startedAt;
