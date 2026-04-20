@@ -93,6 +93,12 @@ class Habit {
     };
   }
 
+  bool isCompletedToday() {
+    final now = DateTime.now();
+    return completionHistory.any((d) =>
+      d.year == now.year && d.month == now.month && d.day == now.day);
+  }
+
   factory Habit.fromJson(Map<String, dynamic> json) {
     return Habit(
       id: json['id'],
