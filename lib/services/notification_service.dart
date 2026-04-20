@@ -37,6 +37,17 @@ class NotificationService {
     return true;
   }
 
+  Future<void> scheduleDailyReminder({
+    required int id,
+    required String title,
+    required String body,
+    required int hour,
+    required int minute,
+  }) async {
+    // Scheduling disabled - requires timezone package with compatible API
+    // Can be re-enabled later
+  }
+
   Future<void> cancelNotification(int id) async {
     await _notifications.cancel(id);
   }
