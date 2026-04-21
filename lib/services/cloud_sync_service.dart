@@ -12,7 +12,7 @@ class CloudSyncService {
   FirebaseFirestore? _firestore;
   bool _isInitialized = false;
 
-  bool get isConnected => _isInitialized && _auth?.currentUser != null;
+  static bool get isConnected => _instance._isInitialized && _instance._auth?.currentUser != null;
 
   /// Initialize Firebase - call this in main.dart before runApp
   static Future<void> initialize() async {
