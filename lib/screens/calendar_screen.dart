@@ -228,8 +228,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   List<Habit> _getCompletionsForDate(List<Habit> habits, DateTime date) {
     return habits.where((h) {
-      if (h.completedDates == null) return false;
-      return h.completedDates!.any((d) => 
+      if (h.completionHistory == null) return false;
+      return h.completionHistory!.any((d) => 
         d.year == date.year && d.month == date.month && d.day == date.day
       );
     }).toList();
