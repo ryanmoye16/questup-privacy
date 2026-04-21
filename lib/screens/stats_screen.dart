@@ -24,7 +24,7 @@ class StatsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildOverviewCard(user, habitProvider),
+              _buildOverviewCard(context, user, habitProvider),
               const SizedBox(height: 16),
               _buildProgressSection(user),
               const SizedBox(height: 16),
@@ -40,14 +40,17 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildOverviewCard(user, HabitProvider habitProvider) {
+  Widget _buildOverviewCard(BuildContext context, user, HabitProvider habitProvider) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final totalCompletions = habitProvider.getTotalCompletions();
     
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.levelPurple, AppColors.levelPurple.withOpacity(0.7)],
+          colors: isDark
+              ? [Colors.purple.shade900, Colors.purple.shade700]
+              : [AppColors.levelPurple, AppColors.levelPurple.withOpacity(0.7)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -85,7 +88,7 @@ class StatsScreen extends StatelessWidget {
                   color: Colors.white.withOpacity(0.2),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.emoji_events,
                   color: AppColors.xpGold,
                   size: 32,
