@@ -29,12 +29,12 @@ class QuestChainListScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (provider.activeQuests.isNotEmpty) ...[
-                  _buildSectionHeader('Active Quests', provider.activeCount),
+                  _buildSectionHeader(context, 'Active Quests', provider.activeCount),
                   const SizedBox(height: 12),
                   ...provider.activeQuests.map((q) => _buildActiveQuestCard(context, q)),
                   const SizedBox(height: 24),
                 ],
-                _buildSectionHeader('Available Quests', QuestChains.all.length),
+                _buildSectionHeader(context, 'Available Quests', QuestChains.all.length),
                 const SizedBox(height: 12),
                 ...QuestChains.all
                     .where((q) => !provider.activeQuests.any((a) => a.id == q.id))
@@ -42,7 +42,7 @@ class QuestChainListScreen extends StatelessWidget {
                     .map((q) => _buildAvailableQuestCard(context, q)),
                 if (provider.completedQuests.isNotEmpty) ...[
                   const SizedBox(height: 24),
-                  _buildSectionHeader('Completed', provider.completedCount),
+                  _buildSectionHeader(context, 'Completed', provider.completedCount),
                   const SizedBox(height: 12),
                   ...provider.completedQuests.map((q) => _buildCompletedQuestCard(context, q)),
                 ],
@@ -62,15 +62,16 @@ class QuestChainListScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title, int count) {
+  Widget _buildSectionHeader(BuildContext context, String title, int count) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: isDark ? Colors.white : AppColors.textPrimary,
           ),
         ),
         const SizedBox(width: 8),

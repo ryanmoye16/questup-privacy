@@ -26,11 +26,11 @@ class StatsScreen extends StatelessWidget {
             children: [
               _buildOverviewCard(context, user, habitProvider),
               const SizedBox(height: 16),
-              _buildProgressSection(user),
+              _buildProgressSection(context, user),
               const SizedBox(height: 16),
-              _buildWeeklyChart(habitProvider),
+              _buildWeeklyChart(context, habitProvider),
               const SizedBox(height: 16),
-              _buildHabitBreakdown(habitProvider),
+              _buildHabitBreakdown(context, habitProvider),
               const SizedBox(height: 16),
               _buildAchievementsPreview(context, user),
             ],
@@ -100,9 +100,9 @@ class StatsScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildStatItem('Quests', '${user.totalQuestsCompleted}', Icons.flag),
-              _buildStatItem('Streak', '${user.longestStreak}', Icons.local_fire_department),
-              _buildStatItem('Completed', '$totalCompletions', Icons.check_circle),
+              _buildStatItem(context, 'Quests', '${user.totalQuestsCompleted}', Icons.flag),
+              _buildStatItem(context, 'Streak', '${user.longestStreak}', Icons.local_fire_department),
+              _buildStatItem(context, 'Completed', '$totalCompletions', Icons.check_circle),
             ],
           ),
         ],
@@ -110,10 +110,11 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatItem(String label, String value, IconData icon) {
+  Widget _buildStatItem(BuildContext context, String label, String value, IconData icon) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       children: [
-        Icon(icon, color: Colors.white, size: 24),
+        Icon(icon, color: isDark ? Colors.white70 : Colors.white, size: 24),
         const SizedBox(height: 4),
         Text(
           value,
@@ -134,11 +135,12 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProgressSection(user) {
+  Widget _buildProgressSection(BuildContext context, user) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -245,7 +247,8 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildWeeklyChart(HabitProvider provider) {
+  Widget _buildWeeklyChart(BuildContext context, HabitProvider provider) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = DateTime.now();
     final weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     
@@ -267,7 +270,7 @@ class StatsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -342,16 +345,17 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHabitBreakdown(HabitProvider provider) {
+  Widget _buildHabitBreakdown(BuildContext context, HabitProvider provider) {
     final daily = provider.dailyHabits.length;
     final weekly = provider.weeklyHabits.length;
     final todos = provider.todos.length;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final total = daily + weekly + todos;
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -428,6 +432,7 @@ class StatsScreen extends StatelessWidget {
   }
 
   Widget _buildAchievementsPreview(BuildContext context, user) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final allAchievements = AchievementDefinitions.all;
     final unlocked = allAchievements
         .where((a) => user.achievements.contains(a.id))
@@ -436,7 +441,7 @@ class StatsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(

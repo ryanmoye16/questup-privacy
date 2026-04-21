@@ -81,14 +81,15 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
         ],
       ),
       body: !_isConnected
-          ? _buildNotConnected()
+          ? _buildNotConnected(context)
           : _isLoading
               ? const Center(child: CircularProgressIndicator())
-              : _buildFriendsList(),
+              : _buildFriendsList(context),
     );
   }
 
-  Widget _buildNotConnected() {
+  Widget _buildNotConnected(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -101,11 +102,12 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
               color: AppColors.textSecondary,
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Cloud Sync Not Connected',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
+                color: isDark ? Colors.white : AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -113,7 +115,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
               'Sign in to enable cloud sync and connect with friends',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: isDark ? Colors.white70 : AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 24),
@@ -128,19 +130,19 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     );
   }
 
-  Widget _buildFriendsList() {
+  Widget _buildFriendsList(BuildContext context) {
     return Column(
       children: [
-        _buildAddFriendCard(),
+        _buildAddFriendCard(context),
         const Divider(),
         Expanded(
           child: _friends.isEmpty
-              ? _buildEmptyState()
+              ? _buildEmptyState(context)
               : ListView.builder(
                   itemCount: _friends.length,
                   itemBuilder: (context, index) {
                     final friend = _friends[index];
-                    return _buildFriendCard(friend);
+                    return _buildFriendCard(context, friend);
                   },
                 ),
         ),
@@ -148,17 +150,19 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     );
   }
 
-  Widget _buildAddFriendCard() {
+  Widget _buildAddFriendCard(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Add Friend',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -186,12 +190,13 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     );
   }
 
-  Widget _buildFriendCard(Map<String, dynamic> friend) {
+  Widget _buildFriendCard(BuildContext context, Map<String, dynamic> friend) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -213,13 +218,16 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
               children: [
                 Text(
                   friend['displayName'] ?? 'Unknown',
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : AppColors.textPrimary,
+                  ),
                 ),
                 Text(
                   'Level ${friend['level']} | ${friend['streak']} day streak',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: isDark ? Colors.white70 : AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -244,7 +252,8 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -255,17 +264,18 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
             color: AppColors.textSecondary,
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'No Friends Yet',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'Add friends by their email address',
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: isDark ? Colors.white70 : AppColors.textSecondary),
           ),
         ],
       ),
