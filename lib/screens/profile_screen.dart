@@ -48,13 +48,13 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 24),
             _buildLevelCard(context, user),
             const SizedBox(height: 16),
-            _buildStatsGrid(user, habitProvider),
+            _buildStatsGrid(context, user, habitProvider),
             const SizedBox(height: 16),
             _buildAchievementsGrid(context, user),
             const SizedBox(height: 16),
             _buildHealthManaBar(context, user),
             const SizedBox(height: 16),
-            _buildAvatarEvolution(user),
+            _buildAvatarEvolution(context, user),
           ],
         ),
       ),
@@ -208,7 +208,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsGrid(user, HabitProvider habitProvider) {
+  Widget _buildStatsGrid(BuildContext context, user, HabitProvider habitProvider) {
     return Row(
       children: [
         Expanded(
