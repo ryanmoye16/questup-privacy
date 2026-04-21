@@ -509,7 +509,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             TextButton(
-              onPressed: () => _showAllAchievements(context, user),
+              onPressed: () => _showAllAchievements(context),
               child: Text(
                 'View All Achievements',
                 style: TextStyle(color: AppColors.limeGreen),
@@ -576,10 +576,10 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  void _showAllAchievements(BuildContext context, user) {
+  void _showAllAchievements(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => AchievementsScreen(user: user)),
+      MaterialPageRoute(builder: (_) => const AchievementsScreen()),
     );
   }
 
