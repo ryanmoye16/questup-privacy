@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
+import '../models/achievements.dart';
 
 class UserProvider extends ChangeNotifier {
   UserProfile _user = UserProfile();
@@ -191,13 +192,13 @@ class UserProvider extends ChangeNotifier {
   }
 
   List<Achievement> getUnlockedAchievements() {
-    return AchievementDefinitions.allAchievements
+    return AchievementDefinitions.all
         .where((a) => _user.achievements.contains(a.id))
         .toList();
   }
 
   List<Achievement> getLockedAchievements() {
-    return AchievementDefinitions.allAchievements
+    return AchievementDefinitions.all
         .where((a) => !_user.achievements.contains(a.id))
         .toList();
   }
