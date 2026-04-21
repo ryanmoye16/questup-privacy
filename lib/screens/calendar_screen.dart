@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/habit_provider.dart';
-import '../models/habit.dart';
+import '../models/models.dart';
 import '../theme/colors.dart';
 
 class CalendarScreen extends StatefulWidget {
