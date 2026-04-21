@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
-import '../services/achievement_service.dart';
+import '../models/achievements.dart';
 import '../theme/colors.dart';
 
 class StatsScreen extends StatelessWidget {
@@ -425,8 +425,8 @@ class StatsScreen extends StatelessWidget {
   }
 
   Widget _buildAchievementsPreview(BuildContext context, user) {
-    final achievementService = AchievementService();
-    final unlocked = achievementService.allAchievements
+    final allAchievements = AchievementDefinitions.all;
+    final unlocked = allAchievements
         .where((a) => user.achievements.contains(a.id))
         .toList();
     

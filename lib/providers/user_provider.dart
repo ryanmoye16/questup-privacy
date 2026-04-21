@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
-import '../services/achievement_service.dart';
+import '../models/achievements.dart';
 
 class UserProvider extends ChangeNotifier {
   UserProfile _user = UserProfile();
@@ -10,7 +10,6 @@ class UserProvider extends ChangeNotifier {
   static const String _userKey = 'user_profile';
 
   UserProfile get user => _user;
-  final AchievementService _achievementService = AchievementService();
 
   UserProvider() {
     _loadUser();

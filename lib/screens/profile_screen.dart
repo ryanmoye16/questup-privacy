@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/habit_provider.dart';
-import '../services/achievement_service.dart';
+import '../models/achievements.dart';
 import '../services/sound_service.dart';
 import '../models/avatar.dart';
 import 'achievements_screen.dart';

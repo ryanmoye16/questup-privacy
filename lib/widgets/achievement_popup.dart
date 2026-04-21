@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../services/achievement_service.dart';
+import '../models/achievements.dart';
 import '../theme/colors.dart';
 
 class AchievementPopup extends StatelessWidget {
