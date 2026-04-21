@@ -107,7 +107,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: Center(
                     child: Text(
                       day,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w500,
                         fontSize: 12,
@@ -186,7 +186,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           children: [
             Text(
               '$day',
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: isToday || isSelected ? FontWeight.bold : null,
                 color: isSelected 
                     ? Colors.white 
@@ -262,7 +262,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 padding: const EdgeInsets.all(32),
                 child: Text(
                   'No habits for this day',
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             ),
@@ -278,7 +278,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -293,7 +293,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
             child: Text(
               '$count',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
                 color: AppColors.limeGreen,
@@ -338,7 +338,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           Expanded(
             child: Text(
               habit.name,
-              style: const TextStyle(
+              style: TextStyle(
                 decoration: isCompleted ? TextDecoration.lineThrough : null,
                 color: isCompleted 
                     ? AppColors.textSecondary 
@@ -348,7 +348,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
           Text(
             '${habit.xpReward} XP',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.xpGold,
               fontWeight: FontWeight.w500,
             ),

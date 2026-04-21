@@ -91,7 +91,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       children: [
         const Text(
           'Quest Name',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -130,7 +130,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       children: [
         const Text(
           'Description (optional)',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -164,7 +164,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       children: [
         const Text(
           'Quest Type',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -235,7 +235,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             const SizedBox(height: 8),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 color: isSelected ? color : AppColors.textSecondary,
@@ -253,7 +253,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       children: [
         const Text(
           'Priority',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -313,7 +313,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         child: Center(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               color: isSelected ? color : AppColors.textSecondary,
@@ -333,7 +333,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
           children: [
             const Text(
               'XP Reward',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,

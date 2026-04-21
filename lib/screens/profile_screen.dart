@@ -99,7 +99,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           child: Text(
             'Level ${user.level} ${_getLevelTitle(user.level)}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: AppColors.levelPurple,
               fontWeight: FontWeight.w600,
@@ -149,7 +149,7 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     '${user.totalXpEarned} Total XP',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: Colors.white.withOpacity(0.8),
                     ),
@@ -186,14 +186,14 @@ class ProfileScreen extends StatelessWidget {
             children: [
               Text(
                 '${user.currentXp} XP',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: Colors.white.withOpacity(0.8),
                 ),
               ),
               Text(
                 '${user.xpToNextLevel} XP to next level',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: Colors.white.withOpacity(0.8),
                 ),
@@ -259,7 +259,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: color,
@@ -267,7 +267,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               color: AppColors.textSecondary,
             ),
@@ -302,7 +302,7 @@ class ProfileScreen extends StatelessWidget {
         children: [
           const Text(
             'Vital Stats',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -347,12 +347,12 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               label,
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             const Spacer(),
             Text(
               '$current / $max',
-              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -383,7 +383,7 @@ class ProfileScreen extends StatelessWidget {
         children: [
           const Text(
             'Share Your Progress',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
@@ -403,7 +403,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Share your progress with friends or on social media',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
             ),
@@ -445,7 +445,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               const Text(
                 'Achievements',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -453,7 +453,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               Text(
                 '${unlocked.length}/${allAchievements.length}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
                 ),
@@ -467,7 +467,7 @@ class ProfileScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 child: Text(
                   'Complete quests to unlock achievements!',
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             )
@@ -531,11 +531,11 @@ class ProfileScreen extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('🔒', style: const TextStyle(fontSize: 12)),
+          const Text('🔒', style: TextStyle(fontSize: 12)),
           const SizedBox(width: 4),
           Text(
             achievement.name,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               color: AppColors.textSecondary,
             ),
@@ -574,7 +574,7 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 20),
               const Text(
                 'All Achievements',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -639,7 +639,7 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 Text(
                   achievement.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: isUnlocked ? AppColors.textPrimary : AppColors.textSecondary,
@@ -647,7 +647,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 Text(
                   achievement.description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
