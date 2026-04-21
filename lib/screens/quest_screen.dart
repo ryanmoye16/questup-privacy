@@ -56,7 +56,7 @@ class _QuestScreenState extends State<QuestScreen> with SingleTickerProviderStat
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        heroTag: "fab"
+        heroTag: "fab",
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const AddHabitScreen()),

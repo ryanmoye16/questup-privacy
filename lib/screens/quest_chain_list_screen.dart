@@ -51,8 +51,8 @@ class QuestChainListScreen extends StatelessWidget {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended
-        heroTag: "quest_fab"(
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: "quest_fab",
         onPressed: () => _showCreateQuestDialog(context),
         backgroundColor: AppColors.levelPurple,
         foregroundColor: Colors.white,
