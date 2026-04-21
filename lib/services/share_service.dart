@@ -1,5 +1,4 @@
 import 'package:share_plus/share_plus.dart';
-import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
@@ -7,12 +6,10 @@ import '../providers/user_provider.dart';
 class ShareService {
   /// Share a single habit completion
   static Future<void> shareHabitCompletion(Habit habit) async {
-    final message = '''[QUEST] Quest Completed!
-
-${habit.name}
-+${habit.xpReward} XP [STREAK]
-
-QuestUp #habits #productivity'''
+    final message = 'Quest Completed!\n\n' +
+        habit.name + '\n' +
+        '+' + habit.xpReward.toString() + ' XP\n\n' +
+        'QuestUp #habits #productivity';
 
     await Share.share(message);
   }
@@ -28,19 +25,15 @@ QuestUp #habits #productivity'''
     final user = userProvider.user;
     final streak = habitProvider.getLongestStreak();
 
-    final percentComplete = totalHabits > 0 
-        ? ((completedToday / totalHabits) * 100).toInt() 
+    final percentComplete = totalHabits > 0
+        ? ((completedToday / totalHabits) * 100).toInt()
         : 0;
 
-    final message = '''📊 My QuestUp Daily Progress
-
-Completed: $completedToday/$totalHabits ($percentComplete%)
-[STREAK] Current Streak: $streak days
-* Level: ${user.level}
-
-Keep pushing! 💪
-
-QuestUp Productivity'''
+    final message = 'My QuestUp Daily Progress\n\n' +
+        'Completed: ' + completedToday.toString() + '/' + totalHabits.toString() + ' (' + percentComplete.toString() + '%)\n' +
+        'Streak: ' + streak.toString() + ' days\n' +
+        'Level: ' + user.level.toString() + '\n\n' +
+        'Keep pushing! QuestUp #habits #productivity';
 
     await Share.share(message);
   }
@@ -51,12 +44,10 @@ QuestUp Productivity'''
     required String achievementIcon,
     required int xpEarned,
   }) async {
-    final message = '''🏆 Achievement Unlocked!
-
-$achievementIcon $achievementName
-+$xpEarned XP
-
-QuestUp Achievement'''
+    final message = 'Achievement Unlocked!\n\n' +
+        achievementIcon + ' ' + achievementName + '\n' +
+        '+' + xpEarned.toString() + ' XP\n\n' +
+        'QuestUp Achievement';
 
     await Share.share(message);
   }
@@ -70,15 +61,11 @@ QuestUp Achievement'''
     final habits = habitProvider.habits;
     final totalCompleted = habits.fold(0, (sum, h) => sum + h.totalCompletions);
 
-    final message = '''[STREAK] ${streakDays} STREAK MILESTONE!
-
-${streakDays} days of consistent quests!
-$totalCompleted total completions
-Level ${userProvider.user.level}
-
-Don't break the chain! [CHAIN]
-
-QuestUp Streak'''
+    final message = streakDays.toString() + ' Day Streak Milestone!\n\n' +
+        streakDays.toString() + ' days of consistent quests!\n' +
+        totalCompleted.toString() + ' total completions\n' +
+        'Level ' + userProvider.user.level.toString() + '\n\n' +
+        'Don\'t break the chain! QuestUp #streak #habits';
 
     await Share.share(message);
   }
@@ -89,35 +76,28 @@ QuestUp Streak'''
     required int totalXp,
     required int stepCount,
   }) async {
-    final message = '''[CHAIN] Quest Chain Complete!
-
-$chainName
-$stepCount steps | +$totalXp XP total
-
-Another adventure conquered! [QUEST]
-
-QuestUp QuestChain'''
+    final message = 'Quest Chain Complete!\n\n' +
+        chainName + '\n' +
+        stepCount.toString() + ' steps | +' + totalXp.toString() + ' XP total\n\n' +
+        'Another adventure conquered! QuestUp #questchain';
 
     await Share.share(message);
   }
 
-  /// Generate a simple accountability message for a friend
+  /// Generate accountability message
   static String generateAccountabilityMessage({
     required int completedToday,
     required int totalHabits,
     required int streak,
     required int level,
   }) {
-    final percentComplete = totalHabits > 0 
-        ? ((completedToday / totalHabits) * 100).toInt() 
+    final percentComplete = totalHabits > 0
+        ? ((completedToday / totalHabits) * 100).toInt()
         : 0;
 
-    return '''Hey! Here's my daily accountability update:
-
-✅ Completed: $completedToday/$totalHabits ($percentComplete%)
-[STREAK] Streak: $streak days
-* Level: $level
-
-Keeping myself accountable! ''';
+    return 'My daily accountability update:\n\n' +
+        'Completed: ' + completedToday.toString() + '/' + totalHabits.toString() + ' (' + percentComplete.toString() + '%)\n' +
+        'Streak: ' + streak.toString() + ' days\n' +
+        'Level: ' + level.toString();
   }
 }

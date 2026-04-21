@@ -538,7 +538,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ListTile(
               leading: const Icon(Icons.bar_chart, color: AppColors.limeGreen),
               title: const Text('Share Daily Progress'),
-              subtitle: const Text('Show today\'s stats'),
+              subtitle: Text("Show today's stats"),
               onTap: () {
                 Navigator.pop(context);
                 ShareService.shareDailyProgress(
