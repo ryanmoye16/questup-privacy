@@ -53,9 +53,9 @@ class _MainNavigationState extends State<MainNavigation> {
                 _buildNavItem(0, Icons.home_rounded, 'Home'),
                 _buildNavItem(1, Icons.assignment_rounded, 'Quests'),
                 _buildNavItem(2, Icons.people_rounded, 'Circle'),
-                _buildNavItem(3, Icons.calendar_today_rounded, 'Calendar'),
-                _buildNavItem(3, Icons.bar_chart_rounded, 'Stats'),
-                _buildNavItem(4, Icons.person_rounded, 'Profile'),
+                _buildNavItem(3, Icons.calendar_today_rounded, 'Cal'),
+                _buildNavItem(4, Icons.bar_chart_rounded, 'Stats'),
+                _buildNavItem(5, Icons.person_rounded, 'Profile'),
               ],
             ),
           ),
@@ -70,7 +70,7 @@ class _MainNavigationState extends State<MainNavigation> {
       onTap: () => setState(() => _currentIndex = index),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.limeGreen.withOpacity(0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
