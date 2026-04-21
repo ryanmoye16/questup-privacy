@@ -8,7 +8,7 @@ class AppColors {
   
   // Backgrounds
   static const Color background = Color(0xFFF8F9FA);
-  static const Color cardBackground = Color(0xFFF0F0F0); // Light gray - more visible in dark mode
+  static const Color cardBackground = Color(0xFFE0E0E0); // Medium gray - visible in light AND dark mode
   static const Color surfaceDark = Color(0xFF1A1A2E);
   
   // Text
