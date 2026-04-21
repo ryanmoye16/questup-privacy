@@ -118,9 +118,9 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: _signIn,
-              icon: const Icon(Icons.login),
-              label: const Text('Sign in with Google'),
+              onPressed: _signInAnonymously,
+              icon: const Icon(Icons.person),
+              label: const Text('Continue anonymously'),
             ),
           ],
         ),
@@ -272,8 +272,8 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     );
   }
 
-  Future<void> _signIn() async {
-    final user = await CloudSyncService.signInWithGoogle();
+  Future<void> _signInAnonymously() async {
+    final user = await CloudSyncService.signInAnonymously();
     if (user != null) {
       setState(() => _isConnected = true);
       _loadFriends();

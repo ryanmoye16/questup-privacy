@@ -27,18 +27,15 @@ class CloudSyncService {
     }
   }
 
-  /// Sign in with Google
-  static Future<User?> signInWithGoogle() async {
+  /// Sign in anonymously (for now - enables local features)
+  static Future<User?> signInAnonymously() async {
     if (!_instance._isInitialized) return null;
     
     try {
-      // Note: Google Sign In needs additional setup with google_sign_in package
-      // and OAuth credentials in Firebase console
-      final GoogleAuthProvider googleProvider = GoogleAuthProvider();
-      final result = await _instance._auth?.signInWithPopup(googleProvider);
+      final result = await _instance._auth?.signInAnonymously();
       return result?.user;
     } catch (e) {
-      print('Google sign in failed: $e');
+      print('Anonymous sign in failed: $e');
       return null;
     }
   }
