@@ -62,7 +62,7 @@ class ThemeProvider extends ChangeNotifier {
       ),
     ),
     cardTheme: CardThemeData(
-      color: const Color(0xFF252525),
+      color: const Color(0xFF2A2A2A), // Dark gray - visible but not harsh
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
