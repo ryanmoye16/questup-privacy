@@ -184,6 +184,7 @@ class QuestChainDetailScreen extends StatelessWidget {
     bool isSkipped,
     bool isCurrent,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final userProvider = context.read<UserProvider>();
     final chainProvider = context.read<QuestChainProvider>();
 
@@ -191,7 +192,7 @@ class QuestChainDetailScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
         border: isCurrent
             ? Border.all(color: AppColors.limeGreen, width: 2)
