@@ -46,13 +46,13 @@ class ProfileScreen extends StatelessWidget {
           children: [
             _buildProfileHeader(context, user),
             const SizedBox(height: 24),
-            _buildLevelCard(user),
+            _buildLevelCard(context, user),
             const SizedBox(height: 16),
             _buildStatsGrid(user, habitProvider),
             const SizedBox(height: 16),
             _buildAchievementsGrid(context, user),
             const SizedBox(height: 16),
-            _buildHealthManaBar(user),
+            _buildHealthManaBar(context, user),
             const SizedBox(height: 16),
             _buildAvatarEvolution(user),
           ],
@@ -119,12 +119,15 @@ class ProfileScreen extends StatelessWidget {
     return 'Legend';
   }
 
-  Widget _buildLevelCard(user) {
+  Widget _buildLevelCard(BuildContext context, user) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.levelPurple, AppColors.levelPurple.withOpacity(0.8)],
+          colors: isDark
+              ? [Colors.purple.shade900, Colors.purple.shade700]
+              : [AppColors.levelPurple, AppColors.levelPurple.withOpacity(0.8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -140,10 +143,10 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Level ${user.level}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: isDark ? Colors.white : Colors.white,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -151,7 +154,7 @@ class ProfileScreen extends StatelessWidget {
                     '${user.totalXpEarned} Total XP',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.white.withOpacity(0.8),
+                      color: isDark ? Colors.white.withOpacity(0.8) : Colors.white.withOpacity(0.8),
                     ),
                   ),
                 ],
@@ -159,7 +162,7 @@ class ProfileScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: isDark ? Colors.white.withOpacity(0.15) : Colors.white.withOpacity(0.2),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -210,6 +213,7 @@ class ProfileScreen extends StatelessWidget {
       children: [
         Expanded(
           child: _buildStatTile(
+            context,
             icon: Icons.flag,
             value: '${user.totalQuestsCompleted}',
             label: 'Quests Done',
@@ -219,6 +223,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: _buildStatTile(
+            context,
             icon: Icons.check_circle,
             value: '${habitProvider.getTotalCompletions()}',
             label: 'Completions',
@@ -228,6 +233,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: _buildStatTile(
+            context,
             icon: Icons.local_fire_department,
             value: '${user.longestStreak}',
             label: 'Best Streak',
@@ -238,19 +244,20 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatTile({
+  Widget _buildStatTile(BuildContext context, {
     required IconData icon,
     required String value,
     required String label,
     required Color color,
     VoidCallback? onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -269,43 +276,44 @@ class ProfileScreen extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 10,
-              color: AppColors.textSecondary,
+              color: isDark ? Colors.white70 : AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
         ],
       ),
-    ),
     );
   }
 
-  Widget _buildAvatarEvolution(user) {
+  Widget _buildAvatarEvolution(BuildContext context, user) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: AvatarEvolutionPreview(currentLevel: user.level),
     );
   }
 
-  Widget _buildHealthManaBar(user) {
+  Widget _buildHealthManaBar(BuildContext context, user) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Vital Stats',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: isDark ? Colors.white : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 16),
@@ -371,21 +379,23 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildSocialSharing(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Share Your Progress',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -423,6 +433,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildAchievementsGrid(BuildContext context, user) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final allAchievements = AchievementDefinitions.all;
     final unlocked = allAchievements
         .where((a) => user.achievements.contains(a.id))
@@ -434,7 +445,7 @@ class ProfileScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -589,7 +600,7 @@ class ProfileScreen extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final achievement = allAchievements[index];
                     final isUnlocked = user.achievements.contains(achievement.id);
-                    return _buildAchievementListTile(achievement, isUnlocked);
+                    return _buildAchievementListTile(context, achievement, isUnlocked);
                   },
                 ),
               ),
@@ -600,14 +611,15 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAchievementListTile(Achievement achievement, bool isUnlocked) {
+  Widget _buildAchievementListTile(BuildContext context, Achievement achievement, bool isUnlocked) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isUnlocked 
             ? AppColors.xpGold.withOpacity(0.1)
-            : AppColors.cardBackground,
+            : (isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isUnlocked 
