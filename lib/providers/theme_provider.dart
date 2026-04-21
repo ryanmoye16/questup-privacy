@@ -68,8 +68,8 @@ class ThemeProvider extends ChangeNotifier {
     ),
     textTheme: const TextTheme(
       bodyLarge: TextStyle(color: Colors.white),
-      bodyMedium: TextStyle(color: Colors.white70),
-      bodySmall: TextStyle(color: Colors.white54),
+      bodyMedium: TextStyle(color: Colors.white),
+      bodySmall: TextStyle(color: Colors.white70),
     ),
     iconTheme: const IconThemeData(color: Colors.white70),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
@@ -148,7 +148,7 @@ class ThemeProvider extends ChangeNotifier {
     ),
     textTheme: const TextTheme(
       bodyLarge: TextStyle(color: Colors.white),
-      bodyMedium: TextStyle(color: Colors.white70),
+      bodyMedium: TextStyle(color: Colors.white),
     ),
   );
 }
