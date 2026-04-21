@@ -321,6 +321,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _buildFab(BuildContext context) {
     return FloatingActionButton.extended(
+        heroTag: "home_fab",
       onPressed: () => _showAddOptions(context),
       backgroundColor: AppColors.limeGreen,
       foregroundColor: AppColors.textPrimary,
