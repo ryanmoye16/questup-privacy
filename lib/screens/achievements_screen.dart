@@ -70,18 +70,18 @@ class _AchievementsScreenState extends State<AchievementsScreen>
       ),
       body: Column(
         children: [
-          _buildProgressHeader(),
+          _buildProgressHeader(context),
           Expanded(
             child: TabBarView(
               controller: _tabController,
               children: [
-                _buildAchievementGrid(AchievementDefinitions.all),
+                _buildAchievementGrid(context, AchievementDefinitions.all),
                 _buildAchievementGrid(
-                    AchievementDefinitions.getByType(AchievementType.completion)),
+                    context, AchievementDefinitions.getByType(AchievementType.completion)),
                 _buildAchievementGrid(
-                    AchievementDefinitions.getByType(AchievementType.streak)),
+                    context, AchievementDefinitions.getByType(AchievementType.streak)),
                 _buildAchievementGrid(
-                    AchievementDefinitions.getByType(AchievementType.level)),
+                    context, AchievementDefinitions.getByType(AchievementType.level)),
               ],
             ),
           ),
@@ -90,16 +90,18 @@ class _AchievementsScreenState extends State<AchievementsScreen>
     );
   }
 
-  Widget _buildProgressHeader() {
+  Widget _buildProgressHeader(BuildContext context) {
     final total = AchievementDefinitions.all.length;
     final unlocked = _getTotalUnlocked();
     final progress = total > 0 ? unlocked / total : 0.0;
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -112,9 +114,10 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                 children: [
                   Text(
                     '$unlocked / $total Unlocked',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
                     ),
                   ),
                   Text(
@@ -157,7 +160,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
     );
   }
 
-  Widget _buildAchievementGrid(List<Achievement> achievements) {
+  Widget _buildAchievementGrid(BuildContext context, List<Achievement> achievements) {
     return GridView.builder(
       padding: const EdgeInsets.all(16),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -170,12 +173,13 @@ class _AchievementsScreenState extends State<AchievementsScreen>
       itemBuilder: (context, index) {
         final achievement = achievements[index];
         final isUnlocked = _unlockedIds.contains(achievement.id);
-        return _buildAchievementCard(achievement, isUnlocked);
+        return _buildAchievementCard(context, achievement, isUnlocked);
       },
     );
   }
 
-  Widget _buildAchievementCard(Achievement achievement, bool isUnlocked) {
+  Widget _buildAchievementCard(BuildContext context, Achievement achievement, bool isUnlocked) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final rarityColor = AchievementDefinitions.getRarityColor(achievement.rarity);
 
     return GestureDetector(
@@ -183,9 +187,11 @@ class _AchievementsScreenState extends State<AchievementsScreen>
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isUnlocked
-              ? AppColors.cardBackground
-              : AppColors.cardBackground.withOpacity(0.5),
+          color: isDark
+              ? (isUnlocked ? const Color(0xFF2A2A2A) : const Color(0xFF2A2A2A).withOpacity(0.5))
+              : (isUnlocked
+                  ? AppColors.cardBackground
+                  : AppColors.cardBackground.withOpacity(0.5)),
           borderRadius: BorderRadius.circular(16),
           border: isUnlocked
               ? Border.all(color: rarityColor, width: 2)
@@ -217,7 +223,9 @@ class _AchievementsScreenState extends State<AchievementsScreen>
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: isUnlocked ? AppColors.textPrimary : AppColors.textSecondary,
+                color: isUnlocked
+                    ? (isDark ? Colors.white : AppColors.textPrimary)
+                    : AppColors.textSecondary,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

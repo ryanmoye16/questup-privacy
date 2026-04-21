@@ -95,6 +95,7 @@ class QuestChainListScreen extends StatelessWidget {
   }
 
   Widget _buildActiveQuestCard(BuildContext context, QuestChain quest) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -104,7 +105,7 @@ class QuestChainListScreen extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.limeGreen.withOpacity(0.3)),
         ),
@@ -121,23 +122,23 @@ class QuestChainListScreen extends StatelessWidget {
                     children: [
                       Text(
                         quest.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: isDark ? Colors.white : AppColors.textPrimary,
                         ),
                       ),
                       Text(
                         '${quest.currentStep}/${quest.steps.length} steps • ${quest.daysRemaining} days left',
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: isDark ? Colors.white70 : AppColors.textSecondary,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                Icon(Icons.chevron_right, color: isDark ? Colors.white70 : AppColors.textSecondary),
               ],
             ),
             const SizedBox(height: 12),
@@ -156,7 +157,7 @@ class QuestChainListScreen extends StatelessWidget {
               children: [
                 Text(
                   '${(quest.progress * 100).round()}% complete',
-                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 11, color: isDark ? Colors.white70 : AppColors.textSecondary),
                 ),
                 Row(
                   children: [
@@ -177,13 +178,14 @@ class QuestChainListScreen extends StatelessWidget {
   }
 
   Widget _buildAvailableQuestCard(BuildContext context, QuestChain quest) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () => _showStartQuestDialog(context, quest),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -196,10 +198,10 @@ class QuestChainListScreen extends StatelessWidget {
                 children: [
                   Text(
                     quest.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -207,7 +209,7 @@ class QuestChainListScreen extends StatelessWidget {
                     quest.description,
                     style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: isDark ? Colors.white70 : AppColors.textSecondary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -252,11 +254,12 @@ class QuestChainListScreen extends StatelessWidget {
   }
 
   Widget _buildCompletedQuestCard(BuildContext context, QuestChain quest) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground.withOpacity(0.5),
+        color: (isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground).withOpacity(0.5),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -271,7 +274,7 @@ class QuestChainListScreen extends StatelessWidget {
                   quest.title,
                   style: TextStyle(
                     fontSize: 14,
-                    color: AppColors.textSecondary,
+                    color: isDark ? Colors.white70 : AppColors.textSecondary,
                     decoration: TextDecoration.lineThrough,
                   ),
                 ),
