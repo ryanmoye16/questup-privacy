@@ -12,7 +12,7 @@ class ShareService {
 ${habit.name}
 +${habit.xpReward} XP [STREAK]
 
-QuestUp HabitTracker'''
+QuestUp #habits #productivity'''
 
     await Share.share(message);
   }
@@ -70,7 +70,7 @@ QuestUp Achievement'''
     final habits = habitProvider.habits;
     final totalCompleted = habits.fold(0, (sum, h) => sum + h.totalCompletions);
 
-    final message = '''[STREAK] $streakDays STREAK MILESTONE!
+    final message = '''[STREAK] ${streakDays} STREAK MILESTONE!
 
 ${streakDays} days of consistent quests!
 $totalCompleted total completions
