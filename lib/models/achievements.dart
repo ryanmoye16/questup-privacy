@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../models/models.dart';
 
 enum AchievementType {
   completion,
@@ -270,5 +269,22 @@ class AchievementDefinitions {
       case AchievementRarity.legendary:
         return const Color(0xFFF59E0B); // Gold
     }
+  }
+
+  // Stub methods for compatibility with old service
+  static List<Achievement> checkNewAchievements({
+    required user,
+    required List habits,
+    required int previousLongestStreak,
+  }) {
+    return [];
+  }
+
+  static Achievement? getAchievementById(String id) {
+    return getById(id);
+  }
+
+  static List<Achievement> checkTimeBasedAchievements() {
+    return [];
   }
 }

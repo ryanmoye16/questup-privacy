@@ -55,7 +55,7 @@ class UserProvider extends ChangeNotifier {
     notifyListeners();
     
     // Return any new achievements gained
-    return _achievementService.checkNewAchievements(
+    return AchievementDefinitions.checkNewAchievements(
       user: _user,
       habits: [],
       previousLongestStreak: previousLevel,
@@ -138,7 +138,7 @@ class UserProvider extends ChangeNotifier {
 
   Future<List<String>> addAchievement(String achievementId) async {
     if (!_user.achievements.contains(achievementId)) {
-      final achievement = _achievementService.getAchievementById(achievementId);
+      final achievement = AchievementDefinitions.getAchievementById(achievementId);
       _user = _user.copyWith(
         achievements: [..._user.achievements, achievementId],
       );
@@ -156,11 +156,11 @@ class UserProvider extends ChangeNotifier {
 
   Future<List<String>> checkAndAwardTimeAchievements() async {
     final newAchievements = <String>[];
-    final timeBased = _achievementService.checkTimeBasedAchievements();
+    final timeBased = AchievementDefinitions.checkTimeBasedAchievements();
     
     for (final id in timeBased) {
       if (!_user.achievements.contains(id)) {
-        final achievement = _achievementService.getAchievementById(id);
+        final achievement = AchievementDefinitions.getAchievementById(id);
         _user = _user.copyWith(
           achievements: [..._user.achievements, id],
         );
@@ -192,13 +192,13 @@ class UserProvider extends ChangeNotifier {
   }
 
   List<Achievement> getUnlockedAchievements() {
-    return _achievementService.allAchievements
+    return AchievementDefinitions.allAchievements
         .where((a) => _user.achievements.contains(a.id))
         .toList();
   }
 
   List<Achievement> getLockedAchievements() {
-    return _achievementService.allAchievements
+    return AchievementDefinitions.allAchievements
         .where((a) => !_user.achievements.contains(a.id))
         .toList();
   }
