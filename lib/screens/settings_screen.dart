@@ -41,8 +41,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          _buildSectionHeader('Notifications'),
-          _buildSettingTile(
+          _buildSectionHeader(context, 'Notifications'),
+          _buildSettingTile(context, 
             icon: Icons.notifications,
             title: 'Daily Reminders',
             subtitle: 'Get reminded to complete your quests',
@@ -61,7 +61,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           if (_notificationsEnabled) ...[
-            _buildSettingTile(
+            _buildSettingTile(context, 
               icon: Icons.access_time,
               title: 'Reminder Time',
               subtitle: _formatTime(_reminderHour, _reminderMinute),
@@ -69,8 +69,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ],
           const SizedBox(height: 24),
-          _buildSectionHeader('Sound'),
-          _buildSettingTile(
+          _buildSectionHeader(context, 'Sound'),
+          _buildSettingTile(context, 
             icon: Icons.volume_up,
             title: 'Sound Effects',
             subtitle: 'Play sounds on quest completion',
@@ -84,10 +84,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          _buildSectionHeader('Appearance'),
+          _buildSectionHeader(context, 'Appearance'),
           Consumer<ThemeProvider>(
             builder: (context, themeProvider, _) {
-              return _buildSettingTile(
+              return _buildSettingTile(context, 
                 icon: themeProvider.isDarkMode ? Icons.dark_mode : Icons.light_mode,
                 title: 'Dark Mode',
                 subtitle: themeProvider.isDarkMode ? 'On' : 'Off',
@@ -100,14 +100,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
           ),
           const SizedBox(height: 24),
-          _buildSectionHeader('Account'),
-          _buildSettingTile(
+          _buildSectionHeader(context, 'Account'),
+          _buildSettingTile(context, 
             icon: Icons.person,
             title: 'Edit Name',
             subtitle: 'Change your adventurer name',
             onTap: () => _showEditNameDialog(context),
           ),
-          _buildSettingTile(
+          _buildSettingTile(context, 
             icon: Icons.restore,
             title: 'Reset Progress',
             subtitle: 'Start fresh (cannot be undone)',
@@ -115,8 +115,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             isDestructive: true,
           ),
           const SizedBox(height: 24),
-          _buildSectionHeader('About'),
-          _buildSettingTile(
+          _buildSectionHeader(context, 'About'),
+          _buildSettingTile(context, 
             icon: Icons.download,
             title: 'Export Data',
             subtitle: 'Download your habits and progress as CSV',
@@ -127,7 +127,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               );
             },
           ),
-          _buildSettingTile(
+          _buildSettingTile(context, 
             icon: Icons.info,
             title: 'About QuestUp',
             subtitle: 'Version 1.0.0',
@@ -148,21 +148,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(BuildContext context, String title) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
-          color: AppColors.textPrimary,
+          color: isDark ? Colors.white : AppColors.textPrimary,
         ),
       ),
     );
   }
 
-  Widget _buildSettingTile({
+  Widget _buildSettingTile(BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
@@ -170,10 +171,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     VoidCallback? onTap,
     bool isDestructive = false,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
       ),
       child: ListTile(
@@ -194,17 +196,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: isDestructive ? AppColors.healthRed : AppColors.textPrimary,
+            color: isDestructive ? AppColors.healthRed : (isDark ? Colors.white : AppColors.textPrimary),
           ),
         ),
         subtitle: Text(
           subtitle,
           style: TextStyle(
             fontSize: 12,
-            color: AppColors.textSecondary,
+            color: isDark ? Colors.white70 : AppColors.textSecondary,
           ),
         ),
-        trailing: trailing ?? (onTap != null ? const Icon(Icons.chevron_right, color: AppColors.textSecondary) : null),
+        trailing: trailing ?? (onTap != null ? Icon(Icons.chevron_right, color: isDark ? Colors.white70 : AppColors.textSecondary) : null),
         onTap: onTap,
       ),
     );
