@@ -272,7 +272,7 @@ class AchievementDefinitions {
   }
 
   // Stub methods for compatibility with old service
-  static List<Achievement> checkNewAchievements({
+  static List<String> checkNewAchievements({
     required user,
     required List habits,
     required int previousLongestStreak,
@@ -280,11 +280,11 @@ class AchievementDefinitions {
     return [];
   }
 
-  static Achievement? getAchievementById(String id) {
-    return getById(id);
+  static String? getAchievementById(String id) {
+    return id; // Return the ID string
   }
 
-  static List<Achievement> checkTimeBasedAchievements() {
+  static List<String> checkTimeBasedAchievements() {
     return [];
   }
 }

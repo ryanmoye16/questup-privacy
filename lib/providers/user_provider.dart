@@ -156,18 +156,35 @@ class UserProvider extends ChangeNotifier {
 
   Future<List<String>> checkAndAwardTimeAchievements() async {
     final newAchievements = <String>[];
-    final timeBased = AchievementDefinitions.checkTimeBasedAchievements();
+    final allAchievements = AchievementDefinitions.all;
     
-    for (final id in timeBased) {
-      if (!_user.achievements.contains(id)) {
-        final achievement = AchievementDefinitions.getAchievementById(id);
-        _user = _user.copyWith(
-          achievements: [..._user.achievements, id],
-        );
-        if (achievement != null) {
-          await addXp(achievement.xpReward);
+    for (final achievement in allAchievements) {
+      if (!_user.achievements.contains(achievement.id)) {
+        // Check if this achievement should be awarded
+        bool shouldAward = false;
+        
+        // Check streak-based achievements
+        if (achievement.type == AchievementType.streak) {
+          final streak = _user.longestStreak;
+          if (streak >= achievement.requirement) {
+            shouldAward = true;
+          }
         }
-        newAchievements.add(id);
+        
+        // Check level-based achievements
+        if (achievement.type == AchievementType.level) {
+          if (_user.level >= achievement.requirement) {
+            shouldAward = true;
+          }
+        }
+        
+        if (shouldAward) {
+          _user = _user.copyWith(
+            achievements: [..._user.achievements, achievement.id],
+          );
+          await addXp(achievement.xpReward);
+          newAchievements.add(achievement.id);
+        }
       }
     }
     
