@@ -14,7 +14,7 @@ class StatsScreen extends StatelessWidget {
     final habitProvider = context.watch<HabitProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Statistics'),
       ),

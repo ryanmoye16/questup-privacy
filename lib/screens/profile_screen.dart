@@ -27,7 +27,7 @@ class ProfileScreen extends StatelessWidget {
     final habitProvider = context.watch<HabitProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Profile'),
         actions: [
@@ -176,7 +176,7 @@ class ProfileScreen extends StatelessWidget {
             child: LinearProgressIndicator(
               value: user.xpProgress / 100,
               minHeight: 10,
-              backgroundColor: Colors.white.withOpacity(0.3),
+              backgroundColor: Colors.white.withOpacity(0.1),
               valueColor: const AlwaysStoppedAnimation(AppColors.xpGold),
             ),
           ),

@@ -18,7 +18,7 @@ class QuestChainDetailScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(currentQuest.title),
         actions: [
@@ -109,7 +109,7 @@ class QuestChainDetailScreen extends StatelessWidget {
             child: LinearProgressIndicator(
               value: quest.progress,
               minHeight: 8,
-              backgroundColor: Colors.white.withOpacity(0.2),
+              backgroundColor: Colors.white.withOpacity(0.1),
               valueColor: const AlwaysStoppedAnimation(AppColors.xpGold),
             ),
           ),

@@ -36,7 +36,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Choose Template'),
       ),

@@ -32,7 +32,7 @@ class _QuestScreenState extends State<QuestScreen> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Quest Board'),
         bottom: TabBar(
@@ -140,7 +140,7 @@ class _QuestScreenState extends State<QuestScreen> with SingleTickerProviderStat
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('+$xp XP earned!'),
-          backgroundColor: AppColors.surfaceDark,
+          backgroundColor: const Color(0xFF1E1E1E),
         ),
       );
     }
