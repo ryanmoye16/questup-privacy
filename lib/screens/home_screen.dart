@@ -287,7 +287,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: AppColors.limeGreen.withOpacity(0.1),
+              color: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.limeGreen.withOpacity(0.05)
+            : AppColors.limeGreen.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(

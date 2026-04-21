@@ -35,7 +35,9 @@ class _MainNavigationState extends State<MainNavigation> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF1E1E1E)
+            : AppColors.cardBackground,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.1),
@@ -72,7 +74,11 @@ class _MainNavigationState extends State<MainNavigation> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.limeGreen.withOpacity(0.15) : Colors.transparent,
+          color: isSelected
+                ? AppColors.limeGreen.withOpacity(0.15)
+                : (Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white.withOpacity(0.05)
+                    : Colors.transparent),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -80,14 +86,22 @@ class _MainNavigationState extends State<MainNavigation> {
           children: [
             Icon(
               icon,
-              color: isSelected ? AppColors.limeGreen : AppColors.textSecondary,
+              color: isSelected
+                ? AppColors.limeGreen
+                : (Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white54
+                    : AppColors.textSecondary),
               size: 26,
             ),
             const SizedBox(height: 4),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? AppColors.limeGreen : AppColors.textSecondary,
+                color: isSelected
+                ? AppColors.limeGreen
+                : (Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white54
+                    : AppColors.textSecondary),
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               ),

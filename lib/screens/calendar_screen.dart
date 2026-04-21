@@ -310,7 +310,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF2D2D44)
+            : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
