@@ -280,8 +280,8 @@ class AchievementDefinitions {
     return [];
   }
 
-  static String? getAchievementById(String id) {
-    return id; // Return the ID string
+  static Achievement? getAchievementById(String id) {
+    return getById(id);
   }
 
   static List<String> checkTimeBasedAchievements() {
