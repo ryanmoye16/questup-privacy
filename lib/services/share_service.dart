@@ -7,12 +7,12 @@ import '../providers/user_provider.dart';
 class ShareService {
   /// Share a single habit completion
   static Future<void> shareHabitCompletion(Habit habit) async {
-    final message = '''⚔️ Quest Completed!
+    final message = '''[QUEST] Quest Completed!
 
 ${habit.name}
-+${habit.xpReward} XP 🔥
++${habit.xpReward} XP [STREAK]
 
-#QuestUp #HabitTracker'''
+QuestUp HabitTracker'''
 
     await Share.share(message);
   }
@@ -35,12 +35,12 @@ ${habit.name}
     final message = '''📊 My QuestUp Daily Progress
 
 Completed: $completedToday/$totalHabits ($percentComplete%)
-🔥 Current Streak: $streak days
-⭐ Level: ${user.level}
+[STREAK] Current Streak: $streak days
+* Level: ${user.level}
 
 Keep pushing! 💪
 
-#QuestUp #Productivity'''
+QuestUp Productivity'''
 
     await Share.share(message);
   }
@@ -56,7 +56,7 @@ Keep pushing! 💪
 $achievementIcon $achievementName
 +$xpEarned XP
 
-#QuestUp #Achievement'''
+QuestUp Achievement'''
 
     await Share.share(message);
   }
@@ -70,15 +70,15 @@ $achievementIcon $achievementName
     final habits = habitProvider.habits;
     final totalCompleted = habits.fold(0, (sum, h) => sum + h.totalCompletions);
 
-    final message = '''🔥 $streakDay STREAK MILESTONE!
+    final message = '''[STREAK] $streakDays STREAK MILESTONE!
 
 ${streakDays} days of consistent quests!
 $totalCompleted total completions
 Level ${userProvider.user.level}
 
-Don't break the chain! ⛓️
+Don't break the chain! [CHAIN]
 
-#QuestUp #Streak'''
+QuestUp Streak'''
 
     await Share.share(message);
   }
@@ -89,14 +89,14 @@ Don't break the chain! ⛓️
     required int totalXp,
     required int stepCount,
   }) async {
-    final message = '''⛓️ Quest Chain Complete!
+    final message = '''[CHAIN] Quest Chain Complete!
 
 $chainName
 $stepCount steps | +$totalXp XP total
 
-Another adventure conquered! ⚔️
+Another adventure conquered! [QUEST]
 
-#QuestUp #QuestChain'''
+QuestUp QuestChain'''
 
     await Share.share(message);
   }
@@ -115,8 +115,8 @@ Another adventure conquered! ⚔️
     return '''Hey! Here's my daily accountability update:
 
 ✅ Completed: $completedToday/$totalHabits ($percentComplete%)
-🔥 Streak: $streak days
-⭐ Level: $level
+[STREAK] Streak: $streak days
+* Level: $level
 
 Keeping myself accountable! ''';
   }
