@@ -44,7 +44,7 @@ class ThemeProvider extends ChangeNotifier {
   ThemeData get darkTheme => ThemeData(
     brightness: Brightness.dark,
     primaryColor: AppColors.limeGreen,
-    scaffoldBackgroundColor: const Color(0xFF121212),
+    scaffoldBackgroundColor: const Color(0xFF1A1A1A),
     colorScheme: ColorScheme.dark(
       primary: AppColors.limeGreen,
       secondary: AppColors.cyan,
@@ -62,7 +62,7 @@ class ThemeProvider extends ChangeNotifier {
       ),
     ),
     cardTheme: CardThemeData(
-      color: const Color(0xFF1E1E1E),
+      color: const Color(0xFF252525),
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
