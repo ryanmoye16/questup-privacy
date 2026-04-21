@@ -119,7 +119,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                   ),
                   Text(
                     '${_getTotalXpFromAchievements()} XP earned',
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: AppColors.xpGold,
                       fontWeight: FontWeight.w500,
                     ),
@@ -134,7 +134,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                 ),
                 child: Text(
                   '${(progress * 100).toInt()}%',
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: AppColors.limeGreen,
                     fontWeight: FontWeight.bold,
                   ),
@@ -205,7 +205,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
           children: [
             Text(
               isUnlocked ? achievement.icon : '🔒',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 32,
                 color: isUnlocked ? null : Colors.grey,
               ),
@@ -214,7 +214,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
             Text(
               achievement.name,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
                 color: isUnlocked ? AppColors.textPrimary : AppColors.textSecondary,
@@ -226,7 +226,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
             Text(
               achievement.description,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 10,
                 color: AppColors.textSecondary,
               ),
@@ -243,7 +243,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                 ),
                 child: Text(
                   '+${achievement.xpReward} XP',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: rarityColor,
@@ -300,7 +300,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
               ),
               child: Text(
                 achievement.rarity.name.toUpperCase(),
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: rarityColor,
@@ -311,7 +311,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
             Text(
               achievement.description,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 color: AppColors.textSecondary,
               ),
@@ -319,7 +319,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
             const SizedBox(height: 16),
             Text(
               '${achievement.xpReward} XP reward',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: AppColors.xpGold,
@@ -340,7 +340,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                     const SizedBox(width: 8),
                     Text(
                       'Achievement Unlocked!',
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.limeGreen,
                         fontWeight: FontWeight.bold,
                       ),

@@ -72,7 +72,7 @@ class StatsScreen extends StatelessWidget {
                   ),
                   Text(
                     '${user.totalXpEarned} Total XP Earned',
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 14,
                       color: Colors.white.withOpacity(0.8),
                     ),
@@ -122,7 +122,7 @@ class StatsScreen extends StatelessWidget {
         ),
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 12,
             color: Colors.white.withOpacity(0.8),
           ),
@@ -143,7 +143,7 @@ class StatsScreen extends StatelessWidget {
         children: [
           const Text(
             'Level Progress',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -165,7 +165,7 @@ class StatsScreen extends StatelessWidget {
             children: [
               Text(
                 '${user.currentXp} / ${user.xpToNextLevel} XP',
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
                 ),
@@ -219,7 +219,7 @@ class StatsScreen extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               label,
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -236,7 +236,7 @@ class StatsScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           '$current / $max',
-          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -272,7 +272,7 @@ class StatsScreen extends StatelessWidget {
         children: [
           const Text(
             'This Week',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -295,7 +295,7 @@ class StatsScreen extends StatelessWidget {
                     if (value > 0)
                       Text(
                         '$value',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 8,
                           fontWeight: FontWeight.bold,
                           color: isToday ? AppColors.limeGreen : AppColors.textSecondary,
@@ -323,7 +323,7 @@ class StatsScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       weekDays[index],
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 10,
                         fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                         color: isToday ? AppColors.limeGreen : AppColors.textSecondary,
@@ -356,7 +356,7 @@ class StatsScreen extends StatelessWidget {
         children: [
           const Text(
             'Habit Breakdown',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -397,7 +397,7 @@ class StatsScreen extends StatelessWidget {
         children: [
           Text(
             '$count',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: color,
@@ -405,7 +405,7 @@ class StatsScreen extends StatelessWidget {
           ),
           Text(
             label,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
             ),
@@ -413,7 +413,7 @@ class StatsScreen extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '$percentage%',
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 10,
               color: color,
               fontWeight: FontWeight.w600,
@@ -444,7 +444,7 @@ class StatsScreen extends StatelessWidget {
             children: [
               const Text(
                 'Achievements',
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -452,7 +452,7 @@ class StatsScreen extends StatelessWidget {
               ),
               Text(
                 '${unlocked.length} unlocked',
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
                 ),
@@ -474,7 +474,7 @@ class StatsScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       'Complete quests to earn achievements!',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
