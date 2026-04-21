@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
+import '../providers/theme_provider.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
 import 'export_screen.dart';
@@ -81,6 +82,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
               activeColor: AppColors.limeGreen,
             ),
+          ),
+          const SizedBox(height: 24),
+          _buildSectionHeader('Appearance'),
+          Consumer<ThemeProvider>(
+            builder: (context, themeProvider, _) {
+              return _buildSettingTile(
+                icon: themeProvider.isDarkMode ? Icons.dark_mode : Icons.light_mode,
+                title: 'Dark Mode',
+                subtitle: themeProvider.isDarkMode ? 'On' : 'Off',
+                trailing: Switch(
+                  value: themeProvider.isDarkMode,
+                  onChanged: (value) => themeProvider.toggleTheme(),
+                  activeColor: AppColors.limeGreen,
+                ),
+              );
+            },
           ),
           const SizedBox(height: 24),
           _buildSectionHeader('Account'),
