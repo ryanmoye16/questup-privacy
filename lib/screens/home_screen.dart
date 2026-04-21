@@ -482,9 +482,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Increment quests completed
     await userProvider.incrementQuestsCompleted();
 
-    // Show share option after completion
     if (context.mounted) {
-      _showShareOption(context, habit, habitProvider, userProvider);
       // Show XP snackbar
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
