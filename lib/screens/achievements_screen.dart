@@ -30,11 +30,6 @@ class _AchievementsScreenState extends State<AchievementsScreen>
     });
   }
 
-  Future<void> _saveUnlocked() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('achievements_unlocked', _unlockedIds);
-  }
-
   int _getTotalUnlocked() => _unlockedIds.length;
   int _getTotalXpFromAchievements() {
     int total = 0;

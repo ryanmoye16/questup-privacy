@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/habit_template.dart';
-import '../models/models.dart' show HabitType;
 import '../theme/colors.dart';
 
 class TemplatePickerScreen extends StatefulWidget {

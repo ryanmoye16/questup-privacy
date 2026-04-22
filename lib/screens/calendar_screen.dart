@@ -44,8 +44,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -228,8 +226,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   List<Habit> _getCompletionsForDate(List<Habit> habits, DateTime date) {
     return habits.where((h) {
-      if (h.completionHistory == null) return false;
-      return h.completionHistory!.any((d) => 
+      return h.completionHistory.any((d) => 
         d.year == date.year && d.month == date.month && d.day == date.day
       );
     }).toList();

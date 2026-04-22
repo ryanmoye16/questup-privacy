@@ -7,10 +7,8 @@ import '../theme/colors.dart';
 import '../widgets/habit_card.dart';
 import '../widgets/xp_bar.dart';
 import '../widgets/streak_banner.dart';
-import '../widgets/achievement_popup.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
-import '../services/share_service.dart';
 import 'add_habit_screen.dart';
 import 'template_picker_screen.dart';
 
@@ -474,7 +472,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await userProvider.checkAndAwardTimeAchievements();
     
     // Add XP and check for level-up achievements
-    final newAchievements = await userProvider.addXp(xpEarned);
+    await userProvider.addXp(xpEarned);
     soundService.playComplete();
     
     // Update longest streak if needed
@@ -507,57 +505,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // Check if any new achievements were unlocked
       _checkAchievements(context, habitProvider, userProvider);
     }
-  }
-
-  void _showShareOption(BuildContext context, Habit habit, HabitProvider habitProvider, UserProvider userProvider) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Share Your Progress! 🎉',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 20),
-            ListTile(
-              leading: const Icon(Icons.check_circle, color: AppColors.limeGreen),
-              title: const Text('Share Habit Completion'),
-              subtitle: Text('+${habit.xpReward} XP'),
-              onTap: () {
-                Navigator.pop(context);
-                ShareService.shareHabitCompletion(habit);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.bar_chart, color: AppColors.limeGreen),
-              title: const Text('Share Daily Progress'),
-              subtitle: Text("Show today's stats"),
-              onTap: () {
-                Navigator.pop(context);
-                ShareService.shareDailyProgress(
-                  habitProvider: habitProvider,
-                  userProvider: userProvider,
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   void _checkAchievements(BuildContext context, HabitProvider habitProvider, UserProvider userProvider) {

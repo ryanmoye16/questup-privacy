@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../services/cloud_sync_service.dart';
-import '../providers/habit_provider.dart';
-import '../providers/user_provider.dart';
 import '../theme/colors.dart';
 
 class SocialCirclesScreen extends StatefulWidget {

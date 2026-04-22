@@ -3,22 +3,13 @@ import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/habit_provider.dart';
 import '../models/achievements.dart';
-import '../services/sound_service.dart';
 import '../models/avatar.dart';
 import 'achievements_screen.dart';
-import '../models/achievements.dart';
-import '../services/share_service.dart';
-import '../providers/habit_provider.dart';
-import '../providers/user_provider.dart';
 import '../theme/colors.dart';
 import 'settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
-
-  int _getAchievementCount() {
-    return 0;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -393,60 +384,6 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSocialSharing(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Share Your Progress',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _shareDailyProgress(context),
-                  icon: const Icon(Icons.share, size: 18),
-                  label: const Text('Share Today'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Share your progress with friends or on social media',
-            style: TextStyle(
-              fontSize: 12,
-              color: isDark ? Colors.white70 : AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _shareDailyProgress(BuildContext context) {
-    final habitProvider = context.read<HabitProvider>();
-    final userProvider = context.read<UserProvider>();
-    ShareService.shareDailyProgress(
-      habitProvider: habitProvider,
-      userProvider: userProvider,
     );
   }
 

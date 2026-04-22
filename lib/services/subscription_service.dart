@@ -51,14 +51,6 @@ class SubscriptionService extends ChangeNotifier {
     }
   }
   
-  void _updateTierFromPurchaserInfo(Map<String, dynamic> info) {
-    // In production, check entitlement status
-    // final entitlements = info['entitlements'] as Map?;
-    // if (entitlements?['premium']?['isActive'] == true) {
-    //   _tier = PremiumTier.premium;
-    // }
-  }
-  
   /// Purchase monthly subscription
   Future<bool> purchaseMonthly() async {
     _isLoading = true;
