@@ -28,8 +28,8 @@ dependencies:
   # Health integration (Apple Health / Google Fit)
   health: ^11.1.0
   
-  # RevenueCat for subscriptions (monetization)
-  purchases: ^8.2.0
+  # RevenueCat - use purchases_flutter package when ready
+  # purchases: ^8.2.0
   
   # For web version detection
   universal_html: ^2.2.4
