@@ -136,6 +136,16 @@ class UserProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> completeOnboarding() async {
+    if (!_user.onboardingCompleted) {
+      _user = _user.copyWith(onboardingCompleted: true);
+      await _saveUser();
+      notifyListeners();
+    }
+  }
+
+  bool get hasCompletedOnboarding => _user.onboardingCompleted;
+
   Future<List<String>> addAchievement(String achievementId) async {
     if (!_user.achievements.contains(achievementId)) {
       final achievement = AchievementDefinitions.getAchievementById(achievementId);

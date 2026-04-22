@@ -72,6 +72,45 @@ class HabitProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> addSampleHabitsIfEmpty() async {
+    if (_habits.isNotEmpty) return;
+    
+    // Add 3 sample habits to help new users get started
+    final now = DateTime.now();
+    final sampleHabits = [
+      Habit(
+        name: 'Morning Walk',
+        description: 'Take a 10-minute walk to start your day',
+        type: HabitType.daily,
+        xpReward: 15,
+        createdAt: now,
+        tags: ['health', 'morning'],
+      ),
+      Habit(
+        name: 'Read 10 Pages',
+        description: 'Read any book for at least 10 minutes',
+        type: HabitType.daily,
+        xpReward: 20,
+        createdAt: now,
+        tags: ['learning', 'evening'],
+      ),
+      Habit(
+        name: 'Drink Water',
+        description: 'Drink at least 8 glasses of water today',
+        type: HabitType.daily,
+        xpReward: 10,
+        createdAt: now,
+        tags: ['health', 'hydration'],
+      ),
+    ];
+    
+    for (final habit in sampleHabits) {
+      _habits.add(habit);
+    }
+    await _saveHabits();
+    notifyListeners();
+  }
+
   Future<void> updateHabit(Habit habit) async {
     final index = _habits.indexWhere((h) => h.id == habit.id);
     if (index != -1) {

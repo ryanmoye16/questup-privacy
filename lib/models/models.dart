@@ -288,6 +288,7 @@ class UserProfile {
   final int totalQuestsCompleted;
   final int longestStreak;
   final DateTime createdAt;
+  final bool onboardingCompleted;
   final List<String> achievements;
   final Map<String, int> stats;
 
@@ -305,6 +306,7 @@ class UserProfile {
     this.totalQuestsCompleted = 0,
     this.longestStreak = 0,
     DateTime? createdAt,
+    this.onboardingCompleted = false,
     List<String>? achievements,
     Map<String, int>? stats,
   })  : id = id ?? const Uuid().v4(),
@@ -326,6 +328,7 @@ class UserProfile {
     int? maxMana,
     int? totalQuestsCompleted,
     int? longestStreak,
+    bool? onboardingCompleted,
     List<String>? achievements,
     Map<String, int>? stats,
   }) {
@@ -343,6 +346,7 @@ class UserProfile {
       totalQuestsCompleted: totalQuestsCompleted ?? this.totalQuestsCompleted,
       longestStreak: longestStreak ?? this.longestStreak,
       createdAt: createdAt,
+      onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       achievements: achievements ?? this.achievements,
       stats: stats ?? this.stats,
     );
@@ -363,6 +367,7 @@ class UserProfile {
       'totalQuestsCompleted': totalQuestsCompleted,
       'longestStreak': longestStreak,
       'createdAt': createdAt.toIso8601String(),
+      'onboardingCompleted': onboardingCompleted,
       'achievements': achievements,
       'stats': stats,
     };
@@ -383,6 +388,7 @@ class UserProfile {
       totalQuestsCompleted: json['totalQuestsCompleted'] ?? 0,
       longestStreak: json['longestStreak'] ?? 0,
       createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : DateTime.now(),
+      onboardingCompleted: json['onboardingCompleted'] ?? false,
       achievements: List<String>.from(json['achievements'] ?? []),
       stats: Map<String, int>.from(json['stats'] ?? {}),
     );

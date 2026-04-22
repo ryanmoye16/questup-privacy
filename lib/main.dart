@@ -26,13 +26,17 @@ void main() async {
   final notificationService = NotificationService();
   await notificationService.initialize();
 
+  // Initialize ThemeProvider and load saved preferences
+  final themeProvider = ThemeProvider();
+  await themeProvider.init();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => HabitProvider()),
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => QuestChainProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider.value(value: themeProvider),
       ],
       child: const QuestUpApp(),
     ),
@@ -46,13 +50,22 @@ class QuestUpApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, _) {
-        return MaterialApp(
-          title: 'QuestUp',
-          debugShowCheckedModeBanner: false,
-          theme: themeProvider.lightTheme,
-          darkTheme: themeProvider.darkTheme,
-          themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-          home: const OnboardingScreen(),
+        return Consumer<UserProvider>(
+          builder: (context, userProvider, _) {
+            // Show onboarding only if user hasn't completed it
+            final showOnboarding = !userProvider.hasCompletedOnboarding;
+            
+            return MaterialApp(
+              title: 'QuestUp',
+              debugShowCheckedModeBanner: false,
+              theme: themeProvider.lightTheme,
+              darkTheme: themeProvider.darkTheme,
+              themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+              home: showOnboarding 
+                  ? const OnboardingScreen() 
+                  : const MainNavigation(),
+            );
+          },
         );
       },
     );

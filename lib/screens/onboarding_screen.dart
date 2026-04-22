@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../theme/colors.dart';
 import '../main_navigation.dart';
@@ -301,13 +302,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  void _finishOnboarding() {
+  void _finishOnboarding() async {
     if (_nameController.text.isNotEmpty) {
       context.read<UserProvider>().updateDisplayName(_nameController.text);
     }
-
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MainNavigation()),
-    );
+    await context.read<UserProvider>().completeOnboarding();
+    // Add sample habits for new users
+    await context.read<HabitProvider>().addSampleHabitsIfEmpty();
+    if (mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const MainNavigation()),
+      );
+    }
   }
 }
