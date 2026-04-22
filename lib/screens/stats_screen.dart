@@ -30,6 +30,8 @@ class StatsScreen extends StatelessWidget {
               const SizedBox(height: 16),
               _buildWeeklyChart(context, habitProvider),
               const SizedBox(height: 16),
+              _buildProductivityInsights(context, habitProvider),
+              const SizedBox(height: 16),
               _buildHabitBreakdown(context, habitProvider),
               const SizedBox(height: 16),
               _buildAchievementsPreview(context, user),
@@ -524,5 +526,158 @@ class StatsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+
+  Widget _buildProductivityInsights(BuildContext context, HabitProvider provider) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
+    // Calculate insights from habit data
+    final weekly = provider.getWeeklySummary();
+    final completionRates = weekly.map((w) => w['rate'] as int).toList();
+    final avgRate = completionRates.isEmpty ? 0 : completionRates.reduce((a, b) => a + b) ~/ completionRates.length;
+    
+    // Best day
+    int bestDayIndex = 0;
+    int bestDayValue = 0;
+    for (int i = 0; i < completionRates.length; i++) {
+      if (completionRates[i] > bestDayValue) {
+        bestDayValue = completionRates[i];
+        bestDayIndex = i;
+      }
+    }
+    const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    
+    // Current streaks
+    final longestStreak = provider.getLongestStreak();
+    final totalCompletions = provider.getTotalCompletions();
+    
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isDark
+              ? [AppColors.limeGreen.withOpacity(0.15), AppColors.limeGreen.withOpacity(0.05)]
+              : [AppColors.limeGreen.withOpacity(0.1), Colors.white],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.limeGreen.withOpacity(0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.insights, color: AppColors.limeGreen, size: 20),
+              const SizedBox(width: 8),
+              const Text(
+                'Productivity Insights',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: _buildInsightItem(
+                  icon: Icons.calendar_today,
+                  value: '${avgRate}%',
+                  label: 'Avg. Completion',
+                  color: _getInsightColor(avgRate),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildInsightItem(
+                  icon: Icons.star,
+                  value: dayNames[bestDayIndex],
+                  label: 'Most Productive',
+                  color: AppColors.xpGold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _buildInsightItem(
+                  icon: Icons.local_fire_department,
+                  value: '$longestStreak days',
+                  label: 'Best Streak',
+                  color: Colors.orange,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildInsightItem(
+                  icon: Icons.check_circle,
+                  value: '$totalCompletions',
+                  label: 'All-Time Done',
+                  color: AppColors.cyan,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInsightItem({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: color,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getInsightColor(int rate) {
+    if (rate >= 80) return AppColors.limeGreen;
+    if (rate >= 50) return AppColors.xpGold;
+    if (rate >= 25) return Colors.orange;
+    return AppColors.healthRed;
   }
 }

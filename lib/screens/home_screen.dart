@@ -8,6 +8,7 @@ import '../widgets/habit_card.dart';
 import '../widgets/xp_bar.dart';
 import '../widgets/streak_banner.dart';
 import '../widgets/achievement_popup.dart';
+import '../widgets/pomodoro_widget.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
 import '../services/share_service.dart';
@@ -23,6 +24,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _notifRequested = false;
+  bool _showPomodoro = false;
 
   @override
   void initState() {
@@ -40,7 +42,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      // Refresh data when app resumes
       setState(() {});
     }
   }
@@ -48,260 +49,249 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _requestNotificationPermissions() async {
     if (_notifRequested) return;
     _notifRequested = true;
-    await NotificationService().requestPermissions();
+
+    try {
+      final notificationService = NotificationService();
+      await notificationService.requestPermissions();
+    } catch (e) {
+      debugPrint('Notification permission error: $e');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            setState(() {});
-          },
-          color: AppColors.limeGreen,
-          child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeader(context),
-                      const SizedBox(height: 20),
-                      const XpBar(),
-                      const SizedBox(height: 16),
-                      const StreakBanner(),
-                      const SizedBox(height: 24),
-                      _buildQuickStats(context),
-                    ],
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _buildSectionHeader('Today\'s Quests', context),
-                ),
-              ),
-              Consumer<HabitProvider>(
-                builder: (context, habitProvider, _) {
-                  final habits = habitProvider.dailyHabits;
-                  
-                  if (habits.isEmpty) {
-                    return SliverToBoxAdapter(
-                      child: _buildEmptyState(context),
-                    );
-                  }
-                  
-                  return SliverPadding(
-                    padding: const EdgeInsets.all(20),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final habit = habits[index];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: HabitCard(
-                              habit: habit,
-                              onComplete: () => _completeHabit(context, habit),
-                              onTap: () => _editHabit(context, habit),
-                            ),
-                          );
-                        },
-                        childCount: habits.length,
-                      ),
-                    ),
-                  );
-                },
-              ),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 100),
-              ),
-            ],
-          ),
-        ),
-      ),
-      floatingActionButton: _buildFab(context),
-    );
-  }
+    final habitProvider = context.watch<HabitProvider>();
+    final userProvider = context.watch<UserProvider>();
+    final user = userProvider.user;
+    final habitsForToday = habitProvider.habitsForToday;
+    final completionRate = habitProvider.getCompletionRate();
 
-  Widget _buildHeader(BuildContext context) {
-    final user = context.watch<UserProvider>().user;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _getGreeting(),
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
+    return Scaffold(
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            // App Bar
+            SliverAppBar(
+              floating: true,
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+              elevation: 0,
+              title: Row(
+                children: [
+                  Text(
+                    'QuestUp',
+                    style: TextStyle(
+                      color: AppColors.limeGreen,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 24,
+                    ),
+                  ),
+                  const Spacer(),
+                  // Pomodoro toggle
+                  IconButton(
+                    icon: Icon(
+                      _showPomodoro ? Icons.timer : Icons.timer_outlined,
+                      color: _showPomodoro ? AppColors.limeGreen : null,
+                    ),
+                    onPressed: () => setState(() => _showPomodoro = !_showPomodoro),
+                    tooltip: 'Pomodoro Timer',
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              user.displayName,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+
+            // Main Content
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  const SizedBox(height: 8),
+
+                  // XP Bar
+                  XpBar(user: user),
+                  const SizedBox(height: 12),
+
+                  // Streak Banner
+                  StreakBanner(streak: habitProvider.getTotalStreak()),
+                  const SizedBox(height: 16),
+
+                  // Pomodoro Widget (collapsible)
+                  if (_showPomodoro) ...[
+                    const PomodoroWidget(),
+                    const SizedBox(height: 16),
+                  ],
+
+                  // Today's Progress
+                  _buildProgressCard(completionRate, habitsForToday.length),
+                  const SizedBox(height: 16),
+
+                  // Habits Section
+                  _buildHabitsSection(habitProvider, habitsForToday),
+
+                  const SizedBox(height: 100),
+                ]),
               ),
             ),
           ],
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            gradient: AppColors.primaryGradient,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.star, color: Colors.white, size: 20),
-              const SizedBox(width: 4),
-              Text(
-                'Lv.${user.level}',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  String _getGreeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
-  }
-
-  Widget _buildQuickStats(BuildContext context) {
-    final habitProvider = context.watch<HabitProvider>();
-    final rate = habitProvider.getCompletionRate();
-    final longestStreak = habitProvider.getTotalStreak();
-
-    return Row(
-      children: [
-        Expanded(
-          child: _buildStatCard(
-            icon: Icons.check_circle_outline,
-            value: '$rate%',
-            label: 'Today',
-            color: AppColors.limeGreen,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildStatCard(
-            icon: Icons.local_fire_department,
-            value: '$longestStreak',
-            label: 'Best Streak',
-            color: AppColors.streakFire,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildStatCard(
-            icon: Icons.task_alt,
-            value: '${habitProvider.dailyHabits.length}',
-            label: 'Active',
-            color: AppColors.cyan,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatCard({
-    required IconData icon,
-    required String value,
-    required String label,
-    required Color color,
-  }) {
+  Widget _buildProgressCard(int rate, int totalHabits) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? color.withOpacity(0.15) : color.withOpacity(0.1),
+        gradient: LinearGradient(
+          colors: isDark
+              ? [Colors.purple.shade900.withOpacity(0.5), Colors.purple.shade700.withOpacity(0.3)]
+              : [AppColors.levelPurple.withOpacity(0.1), AppColors.levelPurple.withOpacity(0.05)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? color.withOpacity(0.4) : color.withOpacity(0.3)),
+        border: Border.all(color: AppColors.levelPurple.withOpacity(0.2)),
       ),
-      child: Column(
+      child: Row(
         children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: color,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Today\'s Progress',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$rate%',
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: _getProgressColor(rate),
+                  ),
+                ),
+                Text(
+                  '$totalHabits habits scheduled',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                width: 60,
+                height: 60,
+                child: CircularProgressIndicator(
+                  value: rate / 100,
+                  strokeWidth: 6,
+                  backgroundColor: AppColors.textSecondary.withOpacity(0.2),
+                  valueColor: AlwaysStoppedAnimation(_getProgressColor(rate)),
+                ),
+              ),
+              Icon(
+                rate >= 100 ? Icons.check_circle : Icons.schedule,
+                color: _getProgressColor(rate),
+                size: 24,
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSectionHeader(String title, BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Color _getProgressColor(int rate) {
+    if (rate >= 80) return AppColors.limeGreen;
+    if (rate >= 50) return AppColors.xpGold;
+    if (rate >= 25) return Colors.orange;
+    return AppColors.healthRed;
+  }
+
+  Widget _buildHabitsSection(HabitProvider provider, List<Habit> habits) {
+    if (habits.isEmpty) {
+      return _buildEmptyState();
+    }
+
+    final incompleteHabits = habits.where((h) => !provider.isCompletedToday(h.id)).toList();
+    final completedHabits = habits.where((h) => provider.isCompletedToday(h.id)).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+        if (incompleteHabits.isNotEmpty) ...[
+          Text(
+            'To Do Today (${incompleteHabits.length})',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
           ),
-        ),
-        TextButton(
-          onPressed: () {},
-          child: const Text('See All'),
-        ),
+          const SizedBox(height: 12),
+          ...incompleteHabits.map((habit) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: HabitCard(
+              habit: habit,
+              onComplete: () => _completeHabit(habit.id),
+              onTap: () => _editHabit(habit),
+            ),
+          )),
+        ],
+
+        if (completedHabits.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            'Completed (${completedHabits.length})',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...completedHabits.map((habit) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Opacity(
+              opacity: 0.6,
+              child: HabitCard(
+                habit: habit,
+                onComplete: null,
+                onTap: () => _editHabit(habit),
+              ),
+            ),
+          )),
+        ],
       ],
     );
   }
 
-  Widget _buildEmptyState(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(40),
+  Widget _buildEmptyState() {
+    return Container(
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.textSecondary.withOpacity(0.1)),
+      ),
       child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Theme.of(context).brightness == Brightness.dark
-            ? AppColors.limeGreen.withOpacity(0.05)
-            : AppColors.limeGreen.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.add_task,
-              size: 48,
-              color: AppColors.limeGreen,
-            ),
+          Icon(
+            Icons.emoji_events_outlined,
+            size: 64,
+            color: AppColors.limeGreen.withOpacity(0.5),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'No quests yet',
+          Text(
+            'No habits for today',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -310,11 +300,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
           const SizedBox(height: 8),
           Text(
-            'Start your journey by adding your first quest!',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
+            'Add a habit to start your quest!',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: _addHabit,
+            icon: const Icon(Icons.add),
+            label: const Text('Add Habit'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.limeGreen,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
           ),
         ],
@@ -322,255 +319,59 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildFab(BuildContext context) {
-    return FloatingActionButton.extended(
-        heroTag: "home_fab",
-      onPressed: () => _showAddOptions(context),
-      backgroundColor: AppColors.limeGreen,
-      foregroundColor: AppColors.textPrimary,
-      icon: const Icon(Icons.add),
-      label: const Text('New Quest'),
-    );
-  }
-
-  void _showAddOptions(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Theme.of(context).cardColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.textSecondary.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Add New Quest',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              _buildOptionTile(
-                icon: Icons.edit,
-                title: 'Create Custom Quest',
-                subtitle: 'Design your own quest from scratch',
-                color: AppColors.limeGreen,
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const AddHabitScreen()),
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-              _buildOptionTile(
-                icon: Icons.auto_awesome,
-                title: 'Choose Template',
-                subtitle: 'Start with a proven habit template',
-                color: AppColors.levelPurple,
-                onTap: () async {
-                  Navigator.pop(context);
-                  final template = await Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => TemplatePickerScreen()),
-                  );
-                  if (template != null && context.mounted) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => AddHabitScreen(template: template),
-                      ),
-                    );
-                  }
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOptionTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          border: Border.all(color: color.withOpacity(0.3)),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: color),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right, color: AppColors.textSecondary),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _completeHabit(BuildContext context, Habit habit) async {
+  Future<void> _completeHabit(String habitId) async {
     final habitProvider = context.read<HabitProvider>();
     final userProvider = context.read<UserProvider>();
-    final soundService = SoundService();
-    
-    final previousLongest = habitProvider.getLongestStreak();
-    final xpEarned = await habitProvider.completeHabit(habit.id);
-    
-    // Check for time-based achievements
-    await userProvider.checkAndAwardTimeAchievements();
-    
-    // Add XP and check for level-up achievements
-    final newAchievements = await userProvider.addXp(xpEarned);
-    soundService.playComplete();
-    
-    // Update longest streak if needed
-    final newLongest = habitProvider.getLongestStreak();
-    if (newLongest > previousLongest) {
-      await userProvider.updateLongestStreak(newLongest);
-    }
-    
-    // Increment quests completed
-    await userProvider.incrementQuestsCompleted();
 
-    if (context.mounted) {
-      // Show XP snackbar
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const Icon(Icons.star, color: AppColors.xpGold),
-              const SizedBox(width: 8),
-              Text('+$xpEarned XP earned!'),
-            ],
-          ),
-          backgroundColor: const Color(0xFF1E1E1E),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-      
-      // Check if any new achievements were unlocked
-      _checkAchievements(context, habitProvider, userProvider);
+    final xpGained = await habitProvider.completeHabit(habitId);
+    if (xpGained > 0) {
+      await userProvider.addXp(xpGained);
+      _showCompletionFeedback(xpGained);
     }
   }
 
-  void _showShareOption(BuildContext context, Habit habit, HabitProvider habitProvider, UserProvider userProvider) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+  void _showCompletionFeedback(int xp) {
+    final userProvider = context.read<UserProvider>();
+    final levelUp = userProvider.checkLevelUp();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
           children: [
-            Text(
-              'Share Your Progress! 🎉',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 20),
-            ListTile(
-              leading: const Icon(Icons.check_circle, color: AppColors.limeGreen),
-              title: const Text('Share Habit Completion'),
-              subtitle: Text('+${habit.xpReward} XP'),
-              onTap: () {
-                Navigator.pop(context);
-                ShareService.shareHabitCompletion(habit);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.bar_chart, color: AppColors.limeGreen),
-              title: const Text('Share Daily Progress'),
-              subtitle: Text("Show today's stats"),
-              onTap: () {
-                Navigator.pop(context);
-                ShareService.shareDailyProgress(
-                  habitProvider: habitProvider,
-                  userProvider: userProvider,
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
+            const Icon(Icons.star, color: AppColors.xpGold),
+            const SizedBox(width: 8),
+            Text('+$xp XP' + (levelUp ? ' 🎉 LEVEL UP!' : '')),
           ],
         ),
+        backgroundColor: AppColors.levelPurple,
+        duration: Duration(milliseconds: 1500 + (levelUp ? 1000 : 0)),
+        behavior: SnackBarBehavior.floating,
       ),
+    );
+
+    if (levelUp) {
+      showDialog(
+        context: context,
+        builder: (context) => AchievementPopup(
+          title: 'Level Up!',
+          message: 'You reached level ${userProvider.user.level}!',
+          icon: Icons.arrow_upward,
+        ),
+      );
+    }
+  }
+
+  void _addHabit() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AddHabitScreen()),
     );
   }
 
-  void _checkAchievements(BuildContext context, HabitProvider habitProvider, UserProvider userProvider) {
-    // This would check recent achievements and show popup
-    // Implementation depends on tracking previously seen achievements
-  }
-
-  void _editHabit(BuildContext context, Habit habit) {
+  void _editHabit(Habit habit) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => AddHabitScreen(habit: habit),
-      ),
+      MaterialPageRoute(builder: (context) => AddHabitScreen(habit: habit)),
     );
   }
 }
