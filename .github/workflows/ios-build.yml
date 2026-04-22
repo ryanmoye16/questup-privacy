@@ -1,0 +1,27 @@
+name: Build iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Flutter
+        uses: flutter-actions/setup-flutter@v3
+      
+      - name: Install dependencies
+        run: flutter pub get
+      
+      - name: Build iOS simulator
+        run: flutter build ios --simulator --no-codesign
+      
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build
+          path: build/ios/iphonesimulator/
