@@ -1,32 +1,33 @@
-import 'package:uuid/uuid.dart';
 import 'package:flutter/material.dart';
 
 class HabitCategory {
   final String id;
   final String name;
   final String icon;
-  final Color color;
+  final int colorValue;
   final int order;
 
+  Color get color => Color(colorValue);
+
   const HabitCategory({
-    String? id,
+    required this.id,
     required this.name,
     required this.icon,
-    required this.color,
+    required this.colorValue,
     this.order = 0,
-  }) : id = id ?? const Uuid().v4();
+  });
 
   HabitCategory copyWith({
     String? name,
     String? icon,
-    Color? color,
+    int? colorValue,
     int? order,
   }) {
     return HabitCategory(
       id: id,
       name: name ?? this.name,
       icon: icon ?? this.icon,
-      color: color ?? this.color,
+      colorValue: colorValue ?? this.colorValue,
       order: order ?? this.order,
     );
   }
@@ -35,7 +36,7 @@ class HabitCategory {
     'id': id,
     'name': name,
     'icon': icon,
-    'color': color.value,
+    'color': colorValue,
     'order': order,
   };
 
@@ -43,7 +44,7 @@ class HabitCategory {
     id: json['id'],
     name: json['name'],
     icon: json['icon'],
-    color: Color(json['color']),
+    colorValue: json['color'],
     order: json['order'] ?? 0,
   );
 }
@@ -53,7 +54,7 @@ class DefaultCategories {
     id: 'health',
     name: 'Health',
     icon: '❤️',
-    color: Color(0xFFEF4444),
+    colorValue: 0xFFEF4444,
     order: 0,
   );
 
@@ -61,7 +62,7 @@ class DefaultCategories {
     id: 'fitness',
     name: 'Fitness',
     icon: '💪',
-    color: Color(0xFF10B981),
+    colorValue: 0xFF10B981,
     order: 1,
   );
 
@@ -69,7 +70,7 @@ class DefaultCategories {
     id: 'mindfulness',
     name: 'Mindfulness',
     icon: '🧘',
-    color: Color(0xFF8B5CF6),
+    colorValue: 0xFF8B5CF6,
     order: 2,
   );
 
@@ -77,7 +78,7 @@ class DefaultCategories {
     id: 'productivity',
     name: 'Productivity',
     icon: '🎯',
-    color: Color(0xFFF59E0B),
+    colorValue: 0xFFF59E0B,
     order: 3,
   );
 
@@ -85,7 +86,7 @@ class DefaultCategories {
     id: 'learning',
     name: 'Learning',
     icon: '📚',
-    color: Color(0xFF3B82F6),
+    colorValue: 0xFF3B82F6,
     order: 4,
   );
 
@@ -93,7 +94,7 @@ class DefaultCategories {
     id: 'social',
     name: 'Social',
     icon: '👥',
-    color: Color(0xFFEC4899),
+    colorValue: 0xFFEC4899,
     order: 5,
   );
 
@@ -101,7 +102,7 @@ class DefaultCategories {
     id: 'finance',
     name: 'Finance',
     icon: '💰',
-    color: Color(0xFF14B8A6),
+    colorValue: 0xFF14B8A6,
     order: 6,
   );
 
@@ -109,7 +110,7 @@ class DefaultCategories {
     id: 'home',
     name: 'Home',
     icon: '🏠',
-    color: Color(0xFFF97316),
+    colorValue: 0xFFF97316,
     order: 7,
   );
 
@@ -117,7 +118,7 @@ class DefaultCategories {
     id: 'creative',
     name: 'Creative',
     icon: '🎨',
-    color: Color(0xFF6366F1),
+    colorValue: 0xFF6366F1,
     order: 8,
   );
 
@@ -125,7 +126,7 @@ class DefaultCategories {
     id: 'other',
     name: 'Other',
     icon: '✨',
-    color: Color(0xFF6B7280),
+    colorValue: 0xFF6B7280,
     order: 9,
   );
 

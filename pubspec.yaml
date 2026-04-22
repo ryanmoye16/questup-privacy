@@ -25,8 +25,8 @@ dependencies:
   cloud_firestore: ^5.4.0
   google_sign_in: ^6.2.0
   
-  # Health integration (Apple Health / Google Fit)
-  health: ^11.1.0
+  # Health integration - requires additional setup (Apple Health / Google Fit)
+  # health: ^11.1.0
   
   # RevenueCat - use purchases_flutter package when ready
   # purchases: ^8.2.0

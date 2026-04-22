@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum class PremiumTier { free, premium }
+enum PremiumTier { free, premium }
 
 class AccountabilityService extends ChangeNotifier {
   // Mock buddies list - in production this would connect to Firebase
