@@ -10,14 +10,21 @@ class HabitProvider extends ChangeNotifier {
 
   List<Habit> get habits => _habits;
   
-  List<Habit> get dailyHabits => 
-      _habits.where((h) => h.type == HabitType.daily && !h.isArchived).toList();
+  /// Habits that should show today based on schedule
+  List<Habit> get habitsForToday =>
+      _habits.where((h) => h.shouldShowToday()).toList();
   
-  List<Habit> get weeklyHabits => 
-      _habits.where((h) => h.type == HabitType.weekly && !h.isArchived).toList();
+  /// Daily habits (type=daily, not archived) that should show today
+  List<Habit> get dailyHabits =>
+      habitsForToday.where((h) => h.type == HabitType.daily).toList();
   
-  List<Habit> get todos => 
-      _habits.where((h) => h.type == HabitType.todo && !h.isArchived).toList();
+  /// Weekly habits that should show today
+  List<Habit> get weeklyHabits =>
+      habitsForToday.where((h) => h.type == HabitType.weekly).toList();
+  
+  /// Todo items that should show today
+  List<Habit> get todos =>
+      habitsForToday.where((h) => h.type == HabitType.todo).toList();
 
   HabitProvider() {
     _loadHabits();
@@ -86,20 +93,21 @@ class HabitProvider extends ChangeNotifier {
       final habit = _habits[index];
       final now = DateTime.now();
       
-      int newStreak;
-      if (_isSameDay(habit.lastCompleted, now)) {
-        // Already completed today - no streak change
-        newStreak = habit.streak;
-      } else if (_isYesterday(habit.lastCompleted, now)) {
-        // Completed yesterday, streak continues
-        newStreak = habit.streak + 1;
-      } else if (habit.lastCompleted == null) {
-        // First completion ever
-        newStreak = 1;
-      } else {
-        // Missed days, streak restarts
-        newStreak = 1;
+      // Check if this completion is valid for the schedule
+      if (!habit.schedule.isValidCompletion(now)) {
+        // Still allow completion, but don't reward XP or streak for invalid days
+        // This is a soft fail - user is doing the habit but on a non-scheduled day
+        return 0;
       }
+      
+      // Check if already completed today (on same scheduled day type)
+      if (_isSameDay(habit.lastCompleted, now)) {
+        // Already completed today - no streak change, but still grant XP for engagement
+        return habit.xpReward ~/ 2;
+      }
+      
+      // Calculate new streak based on flexible scheduling
+      int newStreak = _calculateStreak(habit, now);
       
       final updatedHabit = habit.copyWith(
         streak: newStreak,
@@ -113,6 +121,60 @@ class HabitProvider extends ChangeNotifier {
       return habit.xpReward;
     }
     return 0;
+  }
+
+  int _calculateStreak(Habit habit, DateTime now) {
+    if (habit.lastCompleted == null) {
+      return 1;
+    }
+    
+    // For everyday habits, use traditional streak logic
+    if (habit.schedule.type == HabitScheduleType.everyday) {
+      if (_isYesterday(habit.lastCompleted, now)) {
+        return habit.streak + 1;
+      } else if (_isSameDay(habit.lastCompleted, now)) {
+        return habit.streak;
+      } else {
+        return 1; // Streak broken
+      }
+    }
+    
+    // For flexible schedules, track based on schedule-specific logic
+    final thisWeek = habit.getCompletionsThisWeek();
+    
+    if (habit.schedule.type == HabitScheduleType.severalDaysPerWeek) {
+      // Check if we completed the target days this week
+      final target = habit.schedule.targetDaysPerWeek ?? 3;
+      // If we hit target yesterday, streak continues
+      if (thisWeek.length >= target) {
+        return habit.streak + 1;
+      }
+      return habit.streak; // Still building
+    }
+    
+    if (habit.schedule.type == HabitScheduleType.specificDays) {
+      // Check if all scheduled days up to today were completed
+      final today = DateTime.now();
+      int scheduledDaysUpToToday = 0;
+      int completedDaysUpToToday = 0;
+      
+      for (final weekday in habit.schedule.specificWeekdays ?? []) {
+        if (weekday > today.weekday) continue;
+        scheduledDaysUpToToday++;
+        if (thisWeek.any((d) => d.weekday == weekday)) {
+          completedDaysUpToToday++;
+        }
+      }
+      
+      // If we've completed all scheduled days up to today, streak continues
+      if (scheduledDaysUpToToday > 0 && 
+          scheduledDaysUpToToday == completedDaysUpToToday) {
+        return habit.streak + 1;
+      }
+      return habit.streak;
+    }
+    
+    return 1;
   }
 
   bool _isSameDay(DateTime? a, DateTime? b) {
@@ -130,11 +192,39 @@ class HabitProvider extends ChangeNotifier {
     final habit = _habits.firstWhere((h) => h.id == habitId);
     return _isSameDay(habit.lastCompleted, DateTime.now());
   }
+  
+  /// Check if habit is on track for flexible schedule this week
+  bool isHabitOnTrack(String habitId) {
+    final habit = _habits.firstWhere((h) => h.id == habitId);
+    return habit.isOnTrack();
+  }
 
   int getCompletionRate() {
     if (dailyHabits.isEmpty) return 0;
     final completedToday = dailyHabits.where((h) => isCompletedToday(h.id)).length;
     return ((completedToday / dailyHabits.length) * 100).round();
+  }
+  
+  /// Get overall progress for today considering flexible schedules
+  /// Returns percentage of scheduled completions done today
+  int getTodayProgress() {
+    final todayHabits = habitsForToday.where((h) => h.type == HabitType.daily).toList();
+    if (todayHabits.isEmpty) return 0;
+    
+    int completed = 0;
+    int scheduled = 0;
+    
+    for (final habit in todayHabits) {
+      if (habit.schedule.shouldDoToday(DateTime.now())) {
+        scheduled++;
+        if (isCompletedToday(habit.id)) {
+          completed++;
+        }
+      }
+    }
+    
+    if (scheduled == 0) return 100; // No habits scheduled today
+    return ((completed / scheduled) * 100).round();
   }
 
   int getTotalStreak() {
@@ -174,5 +264,30 @@ class HabitProvider extends ChangeNotifier {
     final now = DateTime.now();
     final daysSince = now.difference(habit.lastCompleted!).inDays;
     return daysSince > 0 ? daysSince - 1 : 0;
+  }
+  
+  /// Get habit completion stats for a specific day
+  Map<String, dynamic> getDayStats(DateTime day) {
+    final habitsForDay = _habits.where((h) => h.schedule.shouldDoToday(day)).toList();
+    final completions = habitsForDay.where((h) {
+      return h.completionHistory.any((d) => _isSameDay(d, day));
+    }).length;
+    
+    return {
+      'total': habitsForDay.length,
+      'completed': completions,
+      'rate': habitsForDay.isEmpty ? 100 : ((completions / habitsForDay.length) * 100).round(),
+    };
+  }
+  
+  /// Get weekly summary with completion rates per day
+  List<Map<String, dynamic>> getWeeklySummary() {
+    final now = DateTime.now();
+    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
+    
+    return List.generate(7, (index) {
+      final day = startOfWeek.add(Duration(days: index));
+      return getDayStats(day);
+    });
   }
 }

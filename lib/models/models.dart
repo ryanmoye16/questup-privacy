@@ -6,6 +6,108 @@ enum HabitPriority { low, medium, high }
 
 enum HabitStatus { active, completed, failed }
 
+/// When a habit should be performed
+enum HabitScheduleType {
+  /// Every day (default behavior)
+  everyday,
+  /// Specific days per week (e.g., 3 times a week)
+  severalDaysPerWeek,
+  /// Exactly these days (Mon, Wed, Fri)
+  specificDays,
+}
+
+class HabitSchedule {
+  final HabitScheduleType type;
+  /// For severalDaysPerWeek: how many days per week (1-7)
+  final int? targetDaysPerWeek;
+  /// For specificDays: list of weekdays (1=Monday, 7=Sunday)
+  final List<int>? specificWeekdays;
+
+  const HabitSchedule({
+    this.type = HabitScheduleType.everyday,
+    this.targetDaysPerWeek,
+    this.specificWeekdays,
+  });
+
+  /// Check if habit should be done today based on schedule
+  bool shouldDoToday(DateTime today) {
+    switch (type) {
+      case HabitScheduleType.everyday:
+        return true;
+      case HabitScheduleType.severalDaysPerWeek:
+        // For "several days" type, always return true - completion logic handles streak
+        return true;
+      case HabitScheduleType.specificDays:
+        if (specificWeekdays == null || specificWeekdays!.isEmpty) {
+          return true;
+        }
+        // DateTime.weekday: 1=Monday, 7=Sunday
+        return specificWeekdays!.contains(today.weekday);
+    }
+  }
+
+  /// Check if a completion on given date is valid for this schedule
+  bool isValidCompletion(DateTime completionDate) {
+    switch (type) {
+      case HabitScheduleType.everyday:
+        return true;
+      case HabitScheduleType.severalDaysPerWeek:
+        return true;
+      case HabitScheduleType.specificDays:
+        if (specificWeekdays == null || specificWeekdays!.isEmpty) {
+          return true;
+        }
+        return specificWeekdays!.contains(completionDate.weekday);
+    }
+  }
+
+  String get description {
+    switch (type) {
+      case HabitScheduleType.everyday:
+        return 'Every day';
+      case HabitScheduleType.severalDaysPerWeek:
+        return 'Several days a week';
+      case HabitScheduleType.specificDays:
+        if (specificWeekdays == null || specificWeekdays!.isEmpty) {
+          return 'Some days';
+        }
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        final days = specificWeekdays!.map((d) => dayNames[d - 1]).join(', ');
+        return days;
+    }
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type.index,
+      'targetDaysPerWeek': targetDaysPerWeek,
+      'specificWeekdays': specificWeekdays,
+    };
+  }
+
+  factory HabitSchedule.fromJson(Map<String, dynamic> json) {
+    return HabitSchedule(
+      type: HabitScheduleType.values[json['type'] ?? 0],
+      targetDaysPerWeek: json['targetDaysPerWeek'],
+      specificWeekdays: json['specificWeekdays'] != null 
+          ? List<int>.from(json['specificWeekdays']) 
+          : null,
+    );
+  }
+
+  HabitSchedule copyWith({
+    HabitScheduleType? type,
+    int? targetDaysPerWeek,
+    List<int>? specificWeekdays,
+  }) {
+    return HabitSchedule(
+      type: type ?? this.type,
+      targetDaysPerWeek: targetDaysPerWeek ?? this.targetDaysPerWeek,
+      specificWeekdays: specificWeekdays ?? this.specificWeekdays,
+    );
+  }
+}
+
 class Habit {
   final String id;
   final String name;
@@ -21,6 +123,8 @@ class Habit {
   final List<String> tags;
   final bool isArchived;
   final String? categoryId;
+  /// Flexible scheduling for habits
+  final HabitSchedule schedule;
 
   Habit({
     String? id,
@@ -37,10 +141,12 @@ class Habit {
     List<String>? tags,
     this.isArchived = false,
     this.categoryId,
+    HabitSchedule? schedule,
   })  : id = id ?? const Uuid().v4(),
         createdAt = createdAt ?? DateTime.now(),
         completionHistory = completionHistory ?? [],
-        tags = tags ?? [];
+        tags = tags ?? [],
+        schedule = schedule ?? const HabitSchedule();
 
   Habit copyWith({
     String? name,
@@ -55,6 +161,7 @@ class Habit {
     List<String>? tags,
     bool? isArchived,
     String? categoryId,
+    HabitSchedule? schedule,
   }) {
     return Habit(
       id: id,
@@ -71,6 +178,7 @@ class Habit {
       tags: tags ?? this.tags,
       isArchived: isArchived ?? this.isArchived,
       categoryId: categoryId ?? this.categoryId,
+      schedule: schedule ?? this.schedule,
     );
   }
 
@@ -90,6 +198,7 @@ class Habit {
       'tags': tags,
       'isArchived': isArchived,
       'categoryId': categoryId,
+      'schedule': schedule.toJson(),
     };
   }
 
@@ -97,6 +206,49 @@ class Habit {
     final now = DateTime.now();
     return completionHistory.any((d) =>
       d.year == now.year && d.month == now.month && d.day == now.day);
+  }
+
+  /// Check if habit should be shown today (considering schedule)
+  bool shouldShowToday() {
+    if (isArchived) return false;
+    final now = DateTime.now();
+    return schedule.shouldDoToday(now);
+  }
+
+  /// Get completions for current week (for flexible scheduling)
+  List<DateTime> getCompletionsThisWeek() {
+    final now = DateTime.now();
+    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
+    final startDate = DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day);
+    
+    return completionHistory.where((d) => d.isAfter(startDate) || d.isAtSameMomentAs(startDate)).toList();
+  }
+
+  /// Check if habit is "on track" for flexible schedule
+  bool isOnTrack() {
+    if (schedule.type == HabitScheduleType.everyday) {
+      return isCompletedToday();
+    }
+    
+    final thisWeek = getCompletionsThisWeek();
+    
+    if (schedule.type == HabitScheduleType.severalDaysPerWeek) {
+      final target = schedule.targetDaysPerWeek ?? 3;
+      return thisWeek.length >= target;
+    }
+    
+    if (schedule.type == HabitScheduleType.specificDays) {
+      // Check if all scheduled days this week have been completed
+      final today = DateTime.now();
+      for (final weekday in schedule.specificWeekdays ?? []) {
+        if (weekday > today.weekday) continue; // Future days don't count
+        final dayCompletion = thisWeek.any((d) => d.weekday == weekday);
+        if (!dayCompletion) return false;
+      }
+      return true;
+    }
+    
+    return isCompletedToday();
   }
 
   factory Habit.fromJson(Map<String, dynamic> json) {
@@ -115,6 +267,9 @@ class Habit {
       tags: List<String>.from(json['tags'] ?? []),
       isArchived: json['isArchived'] ?? false,
       categoryId: json['categoryId'],
+      schedule: json['schedule'] != null 
+          ? HabitSchedule.fromJson(json['schedule']) 
+          : const HabitSchedule(),
     );
   }
 }
