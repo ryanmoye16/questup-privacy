@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'providers/habit_provider.dart';
@@ -8,14 +7,8 @@ import 'providers/quest_chain_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/notification_service.dart';
 import 'services/cloud_sync_service.dart';
-import 'screens/home_screen.dart';
-import 'screens/quest_screen.dart';
-import 'screens/stats_screen.dart';
-import 'screens/profile_screen.dart';
 import 'screens/onboarding_screen.dart';
-import 'screens/settings_screen.dart';
 import 'main_navigation.dart';
-import 'theme/colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

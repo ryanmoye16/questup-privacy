@@ -34,13 +34,13 @@ class UserProvider extends ChangeNotifier {
     int newTotalXp = _user.totalXpEarned + amount;
     int newLevel = _user.level;
     int xpToNext = _user.xpToNextLevel;
-    bool leveledUp = false;
+    bool _leveledUp = false;
 
     while (newXp >= xpToNext) {
       newXp -= xpToNext;
       newLevel++;
       xpToNext = _calculateXpForLevel(newLevel);
-      leveledUp = true;
+      _leveledUp = true;
     }
 
     final previousLevel = _user.level;

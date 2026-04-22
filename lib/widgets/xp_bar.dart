@@ -13,7 +13,7 @@ class XpBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.forCard(context),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -48,17 +48,17 @@ class XpBar extends StatelessWidget {
                     children: [
                       Text(
                         'Level ${user.level}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: AppColors.textPrimary,
+                          color: AppColors.forTextPrimary(context),
                         ),
                       ),
                       Text(
                         '${user.currentXp} / ${user.xpToNextLevel} XP',
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: AppColors.forTextSecondary(context),
                         ),
                       ),
                     ],

@@ -10,7 +10,6 @@ class StreakBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final habitProvider = context.watch<HabitProvider>();
-    final userProvider = context.watch<UserProvider>();
     final longestStreak = habitProvider.getTotalStreak();
     final currentStreak = longestStreak;
 
@@ -63,7 +62,7 @@ class StreakBanner extends StatelessWidget {
                       : 'Complete a quest to start a streak!',
                   style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: AppColors.forTextSecondary(context),
                   ),
                 ),
               ],

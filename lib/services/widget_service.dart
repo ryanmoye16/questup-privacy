@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
-import 'dart:convert';
-import '../models/models.dart';
 import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 
