@@ -81,7 +81,7 @@ class QuestUpWidget extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF10B981).withOpacity(0.8),
+            const Color(0xFF10B981).withValues(alpha: 0.8),
             const Color(0xFF059669),
           ],
           begin: Alignment.topLeft,
@@ -107,7 +107,7 @@ class QuestUpWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -149,12 +149,12 @@ class QuestUpWidget extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: Colors.white.withOpacity(0.9), size: 16),
+        Icon(icon, color: Colors.white.withValues(alpha: 0.9), size: 16),
         const SizedBox(width: 4),
         Text(
           value,
           style: TextStyle(
-            color: Colors.white.withOpacity(0.9),
+            color: Colors.white.withValues(alpha: 0.9),
             fontSize: 12,
           ),
         ),

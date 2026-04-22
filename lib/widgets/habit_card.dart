@@ -28,18 +28,18 @@ class HabitCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isCompletedToday
-              ? AppColors.limeGreen.withOpacity(0.1)
+              ? AppColors.limeGreen.withValues(alpha: 0.1)
               : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isCompletedToday
-                ? AppColors.limeGreen.withOpacity(0.5)
+                ? AppColors.limeGreen.withValues(alpha: 0.5)
                 : Colors.transparent,
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -128,7 +128,7 @@ class HabitCard extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_right,
-              color: AppColors.textSecondary.withOpacity(0.5),
+              color: AppColors.textSecondary.withValues(alpha: 0.5),
             ),
           ],
         ),
@@ -147,7 +147,7 @@ class HabitCard extends StatelessWidget {
           color: isCompleted ? AppColors.limeGreen : Colors.transparent,
           shape: BoxShape.circle,
           border: Border.all(
-            color: isCompleted ? AppColors.limeGreen : AppColors.textSecondary.withOpacity(0.4),
+            color: isCompleted ? AppColors.limeGreen : AppColors.textSecondary.withValues(alpha: 0.4),
             width: 2,
           ),
         ),
@@ -184,7 +184,7 @@ class HabitCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -202,7 +202,7 @@ class HabitCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(

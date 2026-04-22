@@ -56,7 +56,7 @@ class QuestChainDetailScreen extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.levelPurple, AppColors.levelPurple.withOpacity(0.7)],
+          colors: [AppColors.levelPurple, AppColors.levelPurple.withValues(alpha: 0.7)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -86,7 +86,7 @@ class QuestChainDetailScreen extends StatelessWidget {
                       quest.description,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.white.withOpacity(0.8),
+                        color: Colors.white.withValues(alpha: 0.8),
                       ),
                     ),
                   ],
@@ -109,7 +109,7 @@ class QuestChainDetailScreen extends StatelessWidget {
             child: LinearProgressIndicator(
               value: quest.progress,
               minHeight: 8,
-              backgroundColor: Colors.white.withOpacity(0.1),
+              backgroundColor: Colors.white.withValues(alpha: 0.1),
               valueColor: const AlwaysStoppedAnimation(AppColors.xpGold),
             ),
           ),
@@ -118,7 +118,7 @@ class QuestChainDetailScreen extends StatelessWidget {
             '${(quest.progress * 100).round()}% Complete',
             style: TextStyle(
               fontSize: 12,
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
             ),
           ),
         ],
@@ -143,7 +143,7 @@ class QuestChainDetailScreen extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 11,
-            color: Colors.white.withOpacity(0.8),
+            color: Colors.white.withValues(alpha: 0.8),
           ),
         ),
       ],
@@ -220,7 +220,7 @@ class QuestChainDetailScreen extends StatelessWidget {
                         : isSkipped
                             ? AppColors.textSecondary
                             : isCurrent
-                                ? AppColors.limeGreen.withOpacity(0.2)
+                                ? AppColors.limeGreen.withValues(alpha: 0.2)
                                 : AppColors.cardBackground,
                     shape: BoxShape.circle,
                     border: isCurrent

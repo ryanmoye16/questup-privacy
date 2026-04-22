@@ -199,7 +199,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: AppColors.limeGreen.withOpacity(0.2),
+            backgroundColor: AppColors.limeGreen.withValues(alpha: 0.2),
             child: Text(
               (friend['displayName'] as String? ?? '?')[0].toUpperCase(),
               style: TextStyle(
@@ -233,7 +233,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.limeGreen.withOpacity(0.1),
+              color: AppColors.limeGreen.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(

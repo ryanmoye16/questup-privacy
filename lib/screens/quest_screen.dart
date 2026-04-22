@@ -91,7 +91,7 @@ class _QuestScreenState extends State<QuestScreen> with SingleTickerProviderStat
                 Icon(
                   Icons.inbox_outlined,
                   size: 64,
-                  color: AppColors.textSecondary.withOpacity(0.5),
+                  color: AppColors.textSecondary.withValues(alpha: 0.5),
                 ),
                 const SizedBox(height: 16),
                 Text(

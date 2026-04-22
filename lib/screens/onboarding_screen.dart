@@ -65,7 +65,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.limeGreen.withOpacity(0.4),
+                  color: AppColors.limeGreen.withValues(alpha: 0.4),
                   blurRadius: 40,
                   spreadRadius: 10,
                 ),
@@ -111,7 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: AppColors.levelPurple.withOpacity(0.1),
+              color: AppColors.levelPurple.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -151,7 +151,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               hintText: 'Your name',
               hintStyle: TextStyle(
                 fontWeight: FontWeight.normal,
-                color: AppColors.textSecondary.withOpacity(0.5),
+                color: AppColors.textSecondary.withValues(alpha: 0.5),
               ),
             ),
           ),
@@ -216,7 +216,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.limeGreen.withOpacity(0.1),
+              color: AppColors.limeGreen.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, color: AppColors.limeGreen, size: 20),
@@ -246,7 +246,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           decoration: BoxDecoration(
             color: _currentPage == index
                 ? AppColors.limeGreen
-                : AppColors.textSecondary.withOpacity(0.3),
+                : AppColors.textSecondary.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(4),
           ),
         );
@@ -306,9 +306,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_nameController.text.isNotEmpty) {
       context.read<UserProvider>().updateDisplayName(_nameController.text);
     }
-    await context.read<UserProvider>().completeOnboarding();
+    final userProvider = context.read<UserProvider>();
+    final habitProvider = context.read<HabitProvider>();
+    await userProvider.completeOnboarding();
     // Add sample habits for new users
-    await context.read<HabitProvider>().addSampleHabitsIfEmpty();
+    await habitProvider.addSampleHabitsIfEmpty();
     if (mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const MainNavigation()),

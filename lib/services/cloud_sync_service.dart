@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -22,7 +23,7 @@ class CloudSyncService {
       _instance._firestore = FirebaseFirestore.instance;
       _instance._isInitialized = true;
     } catch (e) {
-      print('Firebase init failed: $e');
+      debugPrint('Firebase init failed: $e');
       // Firebase not configured - app works locally only
     }
   }
@@ -35,7 +36,7 @@ class CloudSyncService {
       final result = await _instance._auth?.signInAnonymously();
       return result?.user;
     } catch (e) {
-      print('Anonymous sign in failed: $e');
+      debugPrint('Anonymous sign in failed: $e');
       return null;
     }
   }
@@ -57,7 +58,7 @@ class CloudSyncService {
           .doc(_instance._auth?.currentUser?.uid)
           .set(user.toJson(), SetOptions(merge: true));
     } catch (e) {
-      print('Failed to save user data: $e');
+      debugPrint('Failed to save user data: $e');
     }
   }
 
@@ -73,7 +74,7 @@ class CloudSyncService {
         return UserProfile.fromJson(doc!.data()!);
       }
     } catch (e) {
-      print('Failed to load user data: $e');
+      debugPrint('Failed to load user data: $e');
     }
     return null;
   }
@@ -90,7 +91,7 @@ class CloudSyncService {
           .doc('all_habits')
           .set({'habits': habitsData});
     } catch (e) {
-      print('Failed to save habits: $e');
+      debugPrint('Failed to save habits: $e');
     }
   }
 
@@ -109,7 +110,7 @@ class CloudSyncService {
         return habitsList.map((h) => Habit.fromJson(h)).toList();
       }
     } catch (e) {
-      print('Failed to load habits: $e');
+      debugPrint('Failed to load habits: $e');
     }
     return [];
   }
@@ -145,7 +146,7 @@ class CloudSyncService {
       
       return true;
     } catch (e) {
-      print('Failed to add friend: $e');
+      debugPrint('Failed to add friend: $e');
       return false;
     }
   }
@@ -177,7 +178,7 @@ class CloudSyncService {
       }
       return friends;
     } catch (e) {
-      print('Failed to get friends: $e');
+      debugPrint('Failed to get friends: $e');
       return [];
     }
   }

@@ -57,7 +57,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   await NotificationService().cancelAllNotifications();
                 }
               },
-              activeColor: AppColors.limeGreen,
+              activeThumbColor: AppColors.limeGreen,
             ),
           ),
           if (_notificationsEnabled) ...[
@@ -80,7 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 setState(() => _soundEnabled = value);
                 SoundService().setSoundEnabled(value);
               },
-              activeColor: AppColors.limeGreen,
+              activeThumbColor: AppColors.limeGreen,
             ),
           ),
           const SizedBox(height: 24),
@@ -94,7 +94,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 trailing: Switch(
                   value: themeProvider.isDarkMode,
                   onChanged: (value) => themeProvider.toggleTheme(),
-                  activeColor: AppColors.limeGreen,
+                  activeThumbColor: AppColors.limeGreen,
                 ),
               );
             },
@@ -182,7 +182,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: (isDestructive ? AppColors.healthRed : AppColors.limeGreen).withOpacity(0.1),
+            color: (isDestructive ? AppColors.healthRed : AppColors.limeGreen).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
@@ -305,15 +305,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           ElevatedButton(
             onPressed: () async {
+              final userProvider = context.read<UserProvider>();
               await NotificationService().cancelAllNotifications();
-              await context.read<UserProvider>().resetUser();
+              await userProvider.resetUser();
               if (context.mounted) {
                 Navigator.pop(context); // Close dialog
                 Navigator.pop(context); // Close settings
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Progress reset. Start fresh!'),
-                    backgroundColor: const Color(0xFF1E1E1E),
+                    backgroundColor: Color(0xFF1E1E1E),
                   ),
                 );
               }

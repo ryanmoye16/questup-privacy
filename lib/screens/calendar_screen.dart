@@ -191,7 +191,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           color: isSelected 
               ? AppColors.limeGreen 
               : isToday 
-                  ? AppColors.limeGreen.withOpacity(isDark ? 0.3 : 0.1)
+                  ? AppColors.limeGreen.withValues(alpha: isDark ? 0.3 : 0.1)
                   : (isDark ? const Color(0xFF2D2D44) : null),
           borderRadius: BorderRadius.circular(8),
           border: isToday && !isSelected 
@@ -238,7 +238,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final incompleteHabits = habits.where((h) => 
       !completedHabits.any((c) => c.id == h.id) &&
       !h.isArchived &&
-      (h.type == 0 || h.type == 1)
+      (h.type == HabitType.daily || h.type == HabitType.weekly)
     ).toList();
 
     return Padding(
@@ -279,7 +279,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: AppColors.limeGreen.withOpacity(0.1),
+            color: AppColors.limeGreen.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(

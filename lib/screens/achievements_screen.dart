@@ -124,7 +124,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.limeGreen.withOpacity(0.1),
+                  color: AppColors.limeGreen.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Text(
@@ -142,7 +142,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: progress,
-              backgroundColor: AppColors.limeGreen.withOpacity(0.2),
+              backgroundColor: AppColors.limeGreen.withValues(alpha: 0.2),
               valueColor: AlwaysStoppedAnimation(AppColors.limeGreen),
               minHeight: 8,
             ),
@@ -180,10 +180,10 @@ class _AchievementsScreenState extends State<AchievementsScreen>
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isDark
-              ? (isUnlocked ? const Color(0xFF2A2A2A) : const Color(0xFF2A2A2A).withOpacity(0.5))
+              ? (isUnlocked ? const Color(0xFF2A2A2A) : const Color(0xFF2A2A2A).withValues(alpha: 0.5))
               : (isUnlocked
                   ? AppColors.cardBackground
-                  : AppColors.cardBackground.withOpacity(0.5)),
+                  : AppColors.cardBackground.withValues(alpha: 0.5)),
           borderRadius: BorderRadius.circular(16),
           border: isUnlocked
               ? Border.all(color: rarityColor, width: 2)
@@ -191,7 +191,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
           boxShadow: isUnlocked
               ? [
                   BoxShadow(
-                    color: rarityColor.withOpacity(0.2),
+                    color: rarityColor.withValues(alpha: 0.2),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -238,7 +238,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: rarityColor.withOpacity(0.1),
+                  color: rarityColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -274,8 +274,8 @@ class _AchievementsScreenState extends State<AchievementsScreen>
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: isUnlocked
-                    ? rarityColor.withOpacity(0.1)
-                    : Colors.grey.withOpacity(0.1),
+                    ? rarityColor.withValues(alpha: 0.1)
+                    : Colors.grey.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Text(
@@ -295,7 +295,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
-                color: rarityColor.withOpacity(0.1),
+                color: rarityColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
@@ -330,7 +330,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.limeGreen.withOpacity(0.1),
+                  color: AppColors.limeGreen.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(

@@ -40,7 +40,7 @@ class _MainNavigationState extends State<MainNavigation> {
             : AppColors.cardBackground,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 20,
               offset: const Offset(0, -5),
             ),
@@ -75,9 +75,9 @@ class _MainNavigationState extends State<MainNavigation> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
-                ? AppColors.limeGreen.withOpacity(0.15)
+                ? AppColors.limeGreen.withValues(alpha: 0.15)
                 : (Theme.of(context).brightness == Brightness.dark
-                    ? Colors.white.withOpacity(0.05)
+                    ? Colors.white.withValues(alpha: 0.05)
                     : Colors.transparent),
           borderRadius: BorderRadius.circular(12),
         ),

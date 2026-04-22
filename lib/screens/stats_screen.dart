@@ -52,7 +52,7 @@ class StatsScreen extends StatelessWidget {
         gradient: LinearGradient(
           colors: isDark
               ? [Colors.purple.shade900, Colors.purple.shade700]
-              : [AppColors.levelPurple, AppColors.levelPurple.withOpacity(0.7)],
+              : [AppColors.levelPurple, AppColors.levelPurple.withValues(alpha: 0.7)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -79,7 +79,7 @@ class StatsScreen extends StatelessWidget {
                     '${user.totalXpEarned} Total XP Earned',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.white.withOpacity(0.8),
+                      color: Colors.white.withValues(alpha: 0.8),
                     ),
                   ),
                 ],
@@ -87,7 +87,7 @@ class StatsScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -130,7 +130,7 @@ class StatsScreen extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 12,
-            color: Colors.white.withOpacity(0.8),
+            color: Colors.white.withValues(alpha: 0.8),
           ),
         ),
       ],
@@ -162,7 +162,7 @@ class StatsScreen extends StatelessWidget {
             child: LinearProgressIndicator(
               value: user.xpProgress / 100,
               minHeight: 12,
-              backgroundColor: AppColors.limeGreen.withOpacity(0.2),
+              backgroundColor: AppColors.limeGreen.withValues(alpha: 0.2),
               valueColor: const AlwaysStoppedAnimation(AppColors.limeGreen),
             ),
           ),
@@ -236,7 +236,7 @@ class StatsScreen extends StatelessWidget {
           child: LinearProgressIndicator(
             value: current / max,
             minHeight: 8,
-            backgroundColor: color.withOpacity(0.2),
+            backgroundColor: color.withValues(alpha: 0.2),
             valueColor: AlwaysStoppedAnimation(color),
           ),
         ),
@@ -319,8 +319,8 @@ class StatsScreen extends StatelessWidget {
                             ? AppColors.primaryGradient
                             : LinearGradient(
                                 colors: [
-                                  AppColors.limeGreen.withOpacity(0.5),
-                                  AppColors.limeGreen.withOpacity(0.3),
+                                  AppColors.limeGreen.withValues(alpha: 0.5),
+                                  AppColors.limeGreen.withValues(alpha: 0.3),
                                 ],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
@@ -398,9 +398,9 @@ class StatsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -479,7 +479,7 @@ class StatsScreen extends StatelessWidget {
                     Icon(
                       Icons.emoji_events_outlined,
                       size: 48,
-                      color: AppColors.textSecondary.withOpacity(0.3),
+                      color: AppColors.textSecondary.withValues(alpha: 0.3),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -506,7 +506,7 @@ class StatsScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.xpGold, AppColors.xpGold.withOpacity(0.8)],
+          colors: [AppColors.xpGold, AppColors.xpGold.withValues(alpha: 0.8)],
         ),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -557,13 +557,13 @@ class StatsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isDark
-              ? [AppColors.limeGreen.withOpacity(0.15), AppColors.limeGreen.withOpacity(0.05)]
-              : [AppColors.limeGreen.withOpacity(0.1), Colors.white],
+              ? [AppColors.limeGreen.withValues(alpha: 0.15), AppColors.limeGreen.withValues(alpha: 0.05)]
+              : [AppColors.limeGreen.withValues(alpha: 0.1), Colors.white],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.limeGreen.withOpacity(0.2)),
+        border: Border.all(color: AppColors.limeGreen.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,7 +588,7 @@ class StatsScreen extends StatelessWidget {
               Expanded(
                 child: _buildInsightItem(
                   icon: Icons.calendar_today,
-                  value: '${avgRate}%',
+                  value: '$avgRate%',
                   label: 'Avg. Completion',
                   color: _getInsightColor(avgRate),
                 ),
@@ -640,7 +640,7 @@ class StatsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

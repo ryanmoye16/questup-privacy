@@ -218,7 +218,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? color.withOpacity(0.15) : AppColors.cardBackground,
+          color: isSelected ? color.withValues(alpha: 0.15) : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? color : Colors.transparent,
@@ -303,7 +303,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? color.withOpacity(0.15) : AppColors.cardBackground,
+          color: isSelected ? color.withValues(alpha: 0.15) : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? color : Colors.transparent,
@@ -342,7 +342,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.xpGold.withOpacity(0.15),
+                color: AppColors.xpGold.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -366,9 +366,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             activeTrackColor: AppColors.limeGreen,
-            inactiveTrackColor: AppColors.limeGreen.withOpacity(0.2),
+            inactiveTrackColor: AppColors.limeGreen.withValues(alpha: 0.2),
             thumbColor: AppColors.limeGreen,
-            overlayColor: AppColors.limeGreen.withOpacity(0.2),
+            overlayColor: AppColors.limeGreen.withValues(alpha: 0.2),
           ),
           child: Slider(
             value: _xpReward.toDouble(),

@@ -22,7 +22,7 @@ class AchievementPopup extends StatelessWidget {
           gradient: LinearGradient(
             colors: [
               AppColors.levelPurple,
-              AppColors.levelPurple.withOpacity(0.9),
+              AppColors.levelPurple.withValues(alpha: 0.9),
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -30,7 +30,7 @@ class AchievementPopup extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: AppColors.levelPurple.withOpacity(0.5),
+              color: AppColors.levelPurple.withValues(alpha: 0.5),
               blurRadius: 30,
               spreadRadius: 5,
             ),
@@ -42,7 +42,7 @@ class AchievementPopup extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
               child: Text(
@@ -75,7 +75,7 @@ class AchievementPopup extends StatelessWidget {
               achievement.description,
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.white.withOpacity(0.8),
+                color: Colors.white.withValues(alpha: 0.8),
               ),
               textAlign: TextAlign.center,
             ),
@@ -83,7 +83,7 @@ class AchievementPopup extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.xpGold.withOpacity(0.3),
+                color: AppColors.xpGold.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(

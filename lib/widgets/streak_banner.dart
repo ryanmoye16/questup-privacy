@@ -17,15 +17,15 @@ class StreakBanner extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppColors.streakFire.withOpacity(0.15),
-            AppColors.streakFire.withOpacity(0.05),
+            AppColors.streakFire.withValues(alpha: 0.15),
+            AppColors.streakFire.withValues(alpha: 0.05),
           ],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.streakFire.withOpacity(0.3),
+          color: AppColors.streakFire.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -33,7 +33,7 @@ class StreakBanner extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.streakFire.withOpacity(0.2),
+              color: AppColors.streakFire.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
@@ -71,7 +71,7 @@ class StreakBanner extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.xpGold.withOpacity(0.2),
+                color: AppColors.xpGold.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(

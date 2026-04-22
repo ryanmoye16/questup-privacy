@@ -77,7 +77,7 @@ class QuestChainListScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: AppColors.limeGreen.withOpacity(0.2),
+            color: AppColors.limeGreen.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
@@ -106,7 +106,7 @@ class QuestChainListScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.limeGreen.withOpacity(0.3)),
+          border: Border.all(color: AppColors.limeGreen.withValues(alpha: 0.3)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,7 +146,7 @@ class QuestChainListScreen extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: quest.progress,
                 minHeight: 6,
-                backgroundColor: AppColors.limeGreen.withOpacity(0.2),
+                backgroundColor: AppColors.limeGreen.withValues(alpha: 0.2),
                 valueColor: const AlwaysStoppedAnimation(AppColors.limeGreen),
               ),
             ),
@@ -258,7 +258,7 @@ class QuestChainListScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: (isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground).withOpacity(0.5),
+        color: (isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground).withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(

@@ -6,9 +6,9 @@ import '../providers/user_provider.dart';
 class ShareService {
   /// Share a single habit completion
   static Future<void> shareHabitCompletion(Habit habit) async {
-    final message = 'Quest Completed!\n\n' +
-        habit.name + '\n' +
-        '+' + habit.xpReward.toString() + ' XP\n\n' +
+    final message = 'Quest Completed!\n\n'
+        '${habit.name}\n'
+        '+${habit.xpReward} XP\n\n'
         'QuestUp #habits #productivity';
 
     await Share.share(message);
@@ -29,10 +29,10 @@ class ShareService {
         ? ((completedToday / totalHabits) * 100).toInt()
         : 0;
 
-    final message = 'My QuestUp Daily Progress\n\n' +
-        'Completed: ' + completedToday.toString() + '/' + totalHabits.toString() + ' (' + percentComplete.toString() + '%)\n' +
-        'Streak: ' + streak.toString() + ' days\n' +
-        'Level: ' + user.level.toString() + '\n\n' +
+    final message = 'My QuestUp Daily Progress\n\n'
+        'Completed: $completedToday/$totalHabits ($percentComplete%)\n'
+        'Streak: $streak days\n'
+        'Level: ${user.level}\n\n'
         'Keep pushing! QuestUp #habits #productivity';
 
     await Share.share(message);
@@ -44,9 +44,9 @@ class ShareService {
     required String achievementIcon,
     required int xpEarned,
   }) async {
-    final message = 'Achievement Unlocked!\n\n' +
-        achievementIcon + ' ' + achievementName + '\n' +
-        '+' + xpEarned.toString() + ' XP\n\n' +
+    final message = 'Achievement Unlocked!\n\n'
+        '$achievementIcon $achievementName\n'
+        '+$xpEarned XP\n\n'
         'QuestUp Achievement';
 
     await Share.share(message);
@@ -61,11 +61,11 @@ class ShareService {
     final habits = habitProvider.habits;
     final totalCompleted = habits.fold(0, (sum, h) => sum + h.totalCompletions);
 
-    final message = streakDays.toString() + ' Day Streak Milestone!\n\n' +
-        streakDays.toString() + ' days of consistent quests!\n' +
-        totalCompleted.toString() + ' total completions\n' +
-        'Level ' + userProvider.user.level.toString() + '\n\n' +
-        'Don\'t break the chain! QuestUp #streak #habits';
+    final message = '$streakDays Day Streak Milestone!\n\n'
+        '$streakDays days of consistent quests!\n'
+        '$totalCompleted total completions\n'
+        'Level ${userProvider.user.level}\n\n'
+        "Don't break the chain! QuestUp #streak #habits";
 
     await Share.share(message);
   }
@@ -76,9 +76,9 @@ class ShareService {
     required int totalXp,
     required int stepCount,
   }) async {
-    final message = 'Quest Chain Complete!\n\n' +
-        chainName + '\n' +
-        stepCount.toString() + ' steps | +' + totalXp.toString() + ' XP total\n\n' +
+    final message = 'Quest Chain Complete!\n\n'
+        '$chainName\n'
+        '$stepCount steps | +$totalXp XP total\n\n'
         'Another adventure conquered! QuestUp #questchain';
 
     await Share.share(message);
@@ -95,9 +95,9 @@ class ShareService {
         ? ((completedToday / totalHabits) * 100).toInt()
         : 0;
 
-    return 'My daily accountability update:\n\n' +
-        'Completed: ' + completedToday.toString() + '/' + totalHabits.toString() + ' (' + percentComplete.toString() + '%)\n' +
-        'Streak: ' + streak.toString() + ' days\n' +
-        'Level: ' + level.toString();
+    return 'My daily accountability update:\n\n'
+        'Completed: $completedToday/$totalHabits ($percentComplete%)\n'
+        'Streak: $streak days\n'
+        'Level: $level';
   }
 }

@@ -146,7 +146,7 @@ class _ExportScreenState extends State<ExportScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.limeGreen.withOpacity(0.1),
+              color: AppColors.limeGreen.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -198,7 +198,7 @@ class _ExportScreenState extends State<ExportScreen> {
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: AppColors.limeGreen.withOpacity(0.1),
+            color: AppColors.limeGreen.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: AppColors.limeGreen),
@@ -220,7 +220,7 @@ class _ExportScreenState extends State<ExportScreen> {
         'questup_habits_${DateFormat('yyyyMMdd').format(DateTime.now())}.csv',
       );
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Export failed: $e')),
         );
@@ -237,7 +237,7 @@ class _ExportScreenState extends State<ExportScreen> {
         'questup_profile_${DateFormat('yyyyMMdd').format(DateTime.now())}.csv',
       );
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Export failed: $e')),
         );
@@ -260,7 +260,7 @@ class _ExportScreenState extends State<ExportScreen> {
         'questup_full_backup_${DateFormat('yyyyMMdd').format(DateTime.now())}.csv',
       );
     } catch (e) {
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Export failed: $e')),
         );

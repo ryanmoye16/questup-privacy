@@ -84,7 +84,7 @@ class ProfileScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: AppColors.levelPurple.withOpacity(0.1),
+            color: AppColors.levelPurple.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -117,7 +117,7 @@ class ProfileScreen extends StatelessWidget {
         gradient: LinearGradient(
           colors: isDark
               ? [Colors.purple.shade900, Colors.purple.shade700]
-              : [AppColors.levelPurple, AppColors.levelPurple.withOpacity(0.8)],
+              : [AppColors.levelPurple, AppColors.levelPurple.withValues(alpha: 0.8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -144,7 +144,7 @@ class ProfileScreen extends StatelessWidget {
                     '${user.totalXpEarned} Total XP',
                     style: TextStyle(
                       fontSize: 14,
-                      color: isDark ? Colors.white.withOpacity(0.9) : Colors.white.withOpacity(0.8),
+                      color: isDark ? Colors.white.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.8),
                     ),
                   ),
                 ],
@@ -152,7 +152,7 @@ class ProfileScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withOpacity(0.15) : Colors.white.withOpacity(0.2),
+                  color: isDark ? Colors.white.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -194,7 +194,7 @@ class ProfileScreen extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 12,
-            color: Colors.white.withOpacity(0.8),
+            color: Colors.white.withValues(alpha: 0.8),
           ),
         ),
       ],
@@ -346,7 +346,7 @@ class ProfileScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -369,7 +369,7 @@ class ProfileScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: max > 0 ? current / max : 0,
-              backgroundColor: color.withOpacity(0.2),
+              backgroundColor: color.withValues(alpha: 0.2),
               valueColor: AlwaysStoppedAnimation(color),
               minHeight: 8,
             ),
@@ -420,7 +420,7 @@ class ProfileScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.xpGold.withOpacity(0.2),
+                  color: AppColors.xpGold.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -483,9 +483,9 @@ class ProfileScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.xpGold.withOpacity(0.2),
+          color: AppColors.xpGold.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.xpGold.withOpacity(0.5)),
+          border: Border.all(color: AppColors.xpGold.withValues(alpha: 0.5)),
         ),
         child: Text(
           achievement.icon,
@@ -501,7 +501,7 @@ class ProfileScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.textSecondary.withOpacity(0.1),
+          color: AppColors.textSecondary.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(

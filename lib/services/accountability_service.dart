@@ -18,7 +18,7 @@ class AccountabilityService extends ChangeNotifier {
   }
 
   Future<void> addBuddy(String name, String userId) async {
-    if (!_isPremium && _buddies.length >= 1) {
+    if (!_isPremium && _buddies.isNotEmpty) {
       throw Exception('Add more buddies with Premium!');
     }
     _buddies.add(AccountabilityBuddy(

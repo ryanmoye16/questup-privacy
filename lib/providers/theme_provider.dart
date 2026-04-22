@@ -89,7 +89,7 @@ class ThemeProvider extends ChangeNotifier {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.lightSurface,
-      indicatorColor: AppColors.limeGreen.withOpacity(0.15),
+      indicatorColor: AppColors.limeGreen.withValues(alpha: 0.15),
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
           return const TextStyle(
@@ -202,7 +202,7 @@ class ThemeProvider extends ChangeNotifier {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.darkSurface,
-      indicatorColor: AppColors.limeGreenDark.withOpacity(0.15),
+      indicatorColor: AppColors.limeGreenDark.withValues(alpha: 0.15),
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
           return const TextStyle(
@@ -234,7 +234,7 @@ class ThemeProvider extends ChangeNotifier {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.limeGreenDark,
-        side: BorderSide(color: AppColors.limeGreenDark.withOpacity(0.6), width: 1.5),
+        side: BorderSide(color: AppColors.limeGreenDark.withValues(alpha: 0.6), width: 1.5),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         textStyle: const TextStyle(

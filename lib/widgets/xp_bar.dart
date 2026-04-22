@@ -17,7 +17,7 @@ class XpBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -81,7 +81,7 @@ class XpBar extends StatelessWidget {
             child: LinearProgressIndicator(
               value: user.xpProgress / 100,
               minHeight: 8,
-              backgroundColor: AppColors.limeGreen.withOpacity(0.2),
+              backgroundColor: AppColors.limeGreen.withValues(alpha: 0.2),
               valueColor: const AlwaysStoppedAnimation(AppColors.limeGreen),
             ),
           ),

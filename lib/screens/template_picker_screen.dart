@@ -90,7 +90,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
           Container(
             width: 1,
             height: 24,
-            color: AppColors.textSecondary.withOpacity(0.2),
+            color: AppColors.textSecondary.withValues(alpha: 0.2),
           ),
           const SizedBox(width: 8),
           _buildTagFilterChip('Morning', 'morning'),
@@ -120,7 +120,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
           color: isSelected ? AppColors.limeGreen : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.limeGreen : AppColors.textSecondary.withOpacity(0.2),
+            color: isSelected ? AppColors.limeGreen : AppColors.textSecondary.withValues(alpha: 0.2),
           ),
         ),
         child: Text(
@@ -147,7 +147,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
           color: isSelected ? AppColors.levelPurple : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.levelPurple : AppColors.textSecondary.withOpacity(0.2),
+            color: isSelected ? AppColors.levelPurple : AppColors.textSecondary.withValues(alpha: 0.2),
           ),
         ),
         child: Text(
@@ -169,7 +169,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
           Icon(
             Icons.search_off,
             size: 64,
-            color: AppColors.textSecondary.withOpacity(0.3),
+            color: AppColors.textSecondary.withValues(alpha: 0.3),
           ),
           const SizedBox(height: 16),
           Text(
@@ -209,7 +209,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
           color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: AppColors.limeGreen.withOpacity(0.2),
+            color: AppColors.limeGreen.withValues(alpha: 0.2),
           ),
         ),
         child: Column(
@@ -225,7 +225,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getTypeColor(template.typeIndex).withOpacity(0.2),
+                    color: _getTypeColor(template.typeIndex).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -268,7 +268,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
               children: template.tags.take(2).map((tag) => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.levelPurple.withOpacity(0.1),
+                  color: AppColors.levelPurple.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(

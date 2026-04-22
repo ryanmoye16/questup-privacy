@@ -101,14 +101,14 @@ class AvatarDisplay extends StatelessWidget {
             gradient: LinearGradient(
               colors: [
                 avatar.primaryColor,
-                avatar.primaryColor.withOpacity(0.6),
+                avatar.primaryColor.withValues(alpha: 0.6),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             boxShadow: [
               BoxShadow(
-                color: avatar.primaryColor.withOpacity(0.4),
+                color: avatar.primaryColor.withValues(alpha: 0.4),
                 blurRadius: 20,
                 spreadRadius: 2,
               ),
@@ -125,9 +125,9 @@ class AvatarDisplay extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(
-            color: avatar.primaryColor.withOpacity(0.2),
+            color: avatar.primaryColor.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: avatar.primaryColor.withOpacity(0.5)),
+            border: Border.all(color: avatar.primaryColor.withValues(alpha: 0.5)),
           ),
           child: Text(
             avatar.title,
@@ -176,8 +176,8 @@ class AvatarEvolutionPreview extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isUnlocked
-                        ? avatar.primaryColor.withOpacity(0.2)
-                        : Colors.grey.withOpacity(0.2),
+                        ? avatar.primaryColor.withValues(alpha: 0.2)
+                        : Colors.grey.withValues(alpha: 0.2),
                     border: Border.all(
                       color: isUnlocked ? avatar.primaryColor : Colors.grey,
                       width: 2,
