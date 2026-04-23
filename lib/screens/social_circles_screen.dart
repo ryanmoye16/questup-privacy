@@ -52,6 +52,13 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
       scaffoldMessenger.showSnackBar(
         SnackBar(content: Text(result!['error'])),
       );
+    } else if (result?['invite_sent'] == true) {
+      _emailController.clear();
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text(
+          'Invite sent! ${result!['email']} will be added as your buddy when they join QuestUp.',
+        )),
+      );
     } else {
       _emailController.clear();
       scaffoldMessenger.showSnackBar(

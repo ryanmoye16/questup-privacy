@@ -69,7 +69,12 @@ class AccountabilityService extends ChangeNotifier {
       // Look up user by email
       final doc = await _fs.collection('users_by_email').doc(normalized).get();
       if (doc.data() == null) {
-        return {'error': 'No QuestUp user found with that email'};
+        // No existing user — send a pending invite instead
+        final saved = await _addBuddyInvite(normalized);
+        if (saved) {
+          return {'invite_sent': true, 'email': normalized};
+        }
+        return {'error': 'Failed to send invite. Try again.'};
       }
       final buddyUid = doc.data()!['uid'] as String;
       if (buddyUid == uid) {
@@ -147,6 +152,23 @@ class AccountabilityService extends ChangeNotifier {
   // Legacy signature kept for backwards compatibility
   Future<void> addBuddy(String name, String userId) async {
     // no-op for legacy callers — use addBuddyByEmail instead
+  }
+
+  Future<bool> _addBuddyInvite(String email) async {
+    final uid = _uid;
+    if (uid == null) return false;
+    try {
+      await _fs.collection('pending_buddy_invites').doc(email).set({
+        'invitedEmail': email,
+        'invitedByUid': uid,
+        'sentAt': FieldValue.serverTimestamp(),
+        'resolved': false,
+      }, SetOptions(merge: true));
+      return true;
+    } catch (e) {
+      debugPrint('Failed to send buddy invite: $e');
+      return false;
+    }
   }
 }
 

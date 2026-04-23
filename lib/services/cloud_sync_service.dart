@@ -104,6 +104,8 @@ class CloudSyncService {
         // Create user document in Firestore
         await _instance._createUserDocument(result.user!,
             displayName: displayName);
+        // Resolve any pending buddy invites for this email
+        await resolveBuddyInvites(email);
         return AuthResult(
             success: true, message: 'Success', user: result.user);
       }
@@ -142,6 +144,10 @@ class CloudSyncService {
           await _instance._auth?.currentUser?.linkWithCredential(credential);
       if (result?.user != null) {
         await result!.user!.updateDisplayName(displayName);
+        // Ensure Firestore user doc exists with email (for buddy lookup)
+        await _instance._createUserDocument(result.user!, displayName: displayName);
+        // Resolve any pending buddy invites for this email
+        await resolveBuddyInvites(email);
         // Merge any anonymous data with the new permanent account
         await _instance._mergeAnonymousData(result.user!);
         return AuthResult(
@@ -352,6 +358,64 @@ class CloudSyncService {
     } catch (e) {
       debugPrint('Failed to find user by email: $e');
       return null;
+    }
+  }
+
+
+  /// Save a pending buddy invite for an email that doesn't have a QuestUp account yet.
+  /// When the user signs up, resolveBuddyInvites() is called to auto-link them.
+  static Future<bool> sendBuddyInvite(String inviteeEmail) async {
+    final uid = _instance._uid;
+    if (!_instance._isInitialized || uid == null) return false;
+    final normalized = inviteeEmail.trim().toLowerCase();
+    if (normalized.isEmpty) return false;
+    try {
+      await _instance._firestore!.collection('pending_buddy_invites')
+          .doc(normalized).set({
+        'invitedEmail': normalized,
+        'invitedByUid': uid,
+        'sentAt': FieldValue.serverTimestamp(),
+        'resolved': false,
+      }, SetOptions(merge: true));
+      return true;
+    } catch (e) {
+      debugPrint('Failed to send buddy invite: $e');
+      return false;
+    }
+  }
+
+  /// Called on sign-up / account creation. Resolves any pending invites by auto-adding
+  /// the new user as a buddy to the inviter.
+  static Future<void> resolveBuddyInvites(String newUserEmail) async {
+    if (!_instance._isInitialized || _instance._uid == null) return;
+    final normalized = newUserEmail.trim().toLowerCase();
+    if (normalized.isEmpty) return;
+    try {
+      final inviteDoc = await _instance._firestore!
+          .collection('pending_buddy_invites').doc(normalized).get();
+      if (inviteDoc.data() == null || inviteDoc.data()!['resolved'] == true) return;
+
+      final inviterUid = inviteDoc.data()!['invitedByUid'] as String;
+      final [inviterDoc, newUserDoc] = await Future.wait([
+        _instance._firestore!.collection('users').doc(inviterUid).get(),
+        _instance._firestore!.collection('users').doc(_instance._uid).get(),
+      ]);
+      final newUser = newUserDoc.data() ?? {};
+
+      // Add new user to inviter's buddy list
+      await _instance._firestore!
+          .collection('users').doc(inviterUid)
+          .collection('buddies').doc(_instance._uid!).set({
+        'uid': _instance._uid,
+        'displayName': newUser['displayName'] ?? 'Unknown',
+        'addedAt': FieldValue.serverTimestamp(),
+        'level': newUser['level'] ?? 1,
+        'streak': newUser['longestStreak'] ?? 0,
+      });
+      // Mark invite resolved
+      await inviteDoc.reference.update({'resolved': true});
+    } catch (e) {
+      debugPrint('Failed to resolve buddy invites: $e');
     }
   }
 }
