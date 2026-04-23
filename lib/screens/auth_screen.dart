@@ -26,18 +26,20 @@ class _AuthScreenState extends State<AuthScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
+  bool _nameControllerReady = false;
   late final TextEditingController _nameController;
 
   @override
   void initState() {
     super.initState();
-    _nameController.text = widget.getDisplayName();
+    _nameController = TextEditingController(text: widget.getDisplayName());
+    _nameControllerReady = true;
   }
 
   @override
   void didUpdateWidget(AuthScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Keep name field in sync when name page value changes
+    if (!_nameControllerReady) return;
     final newName = widget.getDisplayName();
     if (newName.isNotEmpty && _nameController.text != newName) {
       _nameController.text = newName;
