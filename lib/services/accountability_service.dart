@@ -100,12 +100,37 @@ class AccountabilityService extends ChangeNotifier {
         'streak': profile['longestStreak'] ?? 0,
       });
 
+      // Fetch buddy's habits for today's completion count
+      final habitsSnap = await _fs.collection('users').doc(buddyUid).collection('habits').doc('all_habits').get();
+      int completedToday = 0;
+      int totalHabits = 0;
+      final now = DateTime.now();
+      if (habitsSnap.data() != null) {
+        final habitsData = habitsSnap.data()!['habits'] as List? ?? [];
+        for (final h in habitsData) {
+          totalHabits++;
+          final history = (h['completionHistory'] as List?)?.cast<String>() ?? [];
+          if (history.any((dateStr) {
+            try {
+              final d = DateTime.parse(dateStr);
+              return d.year == now.year && d.month == now.month && d.day == now.day;
+            } catch (e) {
+              return false;
+            }
+          })) {
+            completedToday++;
+          }
+        }
+      }
+
       _buddies.add(AccountabilityBuddy(
         id: buddyUid,
         name: profile['displayName'] ?? 'Unknown',
         addedAt: DateTime.now(),
         level: profile['level'] ?? 1,
         streakDays: profile['longestStreak'] ?? 0,
+        completedToday: completedToday,
+        totalHabits: totalHabits,
       ));
       notifyListeners();
       return {'success': true};
@@ -121,15 +146,37 @@ class AccountabilityService extends ChangeNotifier {
     try {
       for (int i = 0; i < _buddies.length; i++) {
         final buddy = _buddies[i];
-        final doc = await _fs.collection('users').doc(buddy.id).get();
-        final d = doc.data();
-        if (d != null) {
-          _buddies[i] = buddy.copyWith(
-            name: d['displayName'] ?? buddy.name,
-            level: d['level'] ?? buddy.level,
-            streakDays: d['longestStreak'] ?? buddy.streakDays,
-          );
+        final [userDoc, habitsSnap] = await Future.wait([
+          _fs.collection('users').doc(buddy.id).get(),
+          _fs.collection('users').doc(buddy.id).collection('habits').doc('all_habits').get(),
+        ]);
+        final d = userDoc.data();
+        final habitsData = habitsSnap.data()?['habits'] as List?;
+        int completedToday = 0;
+        int totalHabits = 0;
+        if (habitsData != null) {
+          final now = DateTime.now();
+          for (final h in habitsData) {
+            final history = (h['completionHistory'] as List?)?.cast<String>() ?? [];
+            final isToday = history.any((dateStr) {
+              try {
+                final d = DateTime.parse(dateStr);
+                return d.year == now.year && d.month == now.month && d.day == now.day;
+              } catch (e) {
+                return false;
+              }
+            });
+            if (isToday) completedToday++;
+            totalHabits++;
+          }
         }
+        _buddies[i] = buddy.copyWith(
+          name: d?['displayName'] ?? buddy.name,
+          level: d?['level'] ?? buddy.level,
+          streakDays: d?['longestStreak'] ?? buddy.streakDays,
+          completedToday: completedToday,
+          totalHabits: totalHabits,
+        );
       }
       notifyListeners();
     } catch (e) {
@@ -179,6 +226,8 @@ class AccountabilityBuddy {
   final String? avatarUrl;
   final int level;
   final int streakDays;
+  final int completedToday;
+  final int totalHabits;
 
   AccountabilityBuddy({
     required this.id,
@@ -187,6 +236,8 @@ class AccountabilityBuddy {
     this.avatarUrl,
     this.level = 1,
     this.streakDays = 0,
+    this.completedToday = 0,
+    this.totalHabits = 0,
   });
 
   AccountabilityBuddy copyWith({
@@ -196,6 +247,8 @@ class AccountabilityBuddy {
     String? avatarUrl,
     int? level,
     int? streakDays,
+    int? completedToday,
+    int? totalHabits,
   }) {
     return AccountabilityBuddy(
       id: id ?? this.id,
@@ -204,6 +257,8 @@ class AccountabilityBuddy {
       avatarUrl: avatarUrl ?? this.avatarUrl,
       level: level ?? this.level,
       streakDays: streakDays ?? this.streakDays,
+      completedToday: completedToday ?? this.completedToday,
+      totalHabits: totalHabits ?? this.totalHabits,
     );
   }
 }

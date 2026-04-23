@@ -351,7 +351,11 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
   }
 
   Widget _buildCheckInProgress(AccountabilityBuddy buddy, bool isDark) {
-    // TODO: wire to real completion data from buddy's habits
+    final completed = buddy.completedToday;
+    final total = buddy.totalHabits;
+    final percent = total > 0 ? ((completed / total) * 100).round() : 0;
+    final isDone = completed >= total && total > 0;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -364,22 +368,38 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Buddy Progress',
+                "Today's Progress",
                 style: TextStyle(
                   fontSize: 12,
                   color: isDark ? Colors.white70 : AppColors.textSecondary,
                 ),
               ),
               Text(
-                'Live data coming soon',
+                total > 0 ? '$completed/$total completed' : 'No habits yet',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white70 : AppColors.textSecondary,
+                  color: isDone
+                      ? AppColors.limeGreen
+                      : (isDark ? Colors.white70 : AppColors.textSecondary),
                 ),
               ),
             ],
           ),
+          if (total > 0) ...[
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: percent / 100,
+                minHeight: 6,
+                backgroundColor: AppColors.textSecondary.withValues(alpha: 0.2),
+                valueColor: AlwaysStoppedAnimation(
+                  isDone ? AppColors.limeGreen : AppColors.levelPurple,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
