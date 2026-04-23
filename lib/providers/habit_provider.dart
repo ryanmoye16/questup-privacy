@@ -435,4 +435,20 @@ class HabitProvider extends ChangeNotifier {
       return getDayStats(day);
     });
   }
+
+  /// Count total habit completions within a date range (for season tracking).
+  int getSeasonCompletionCount(DateTime seasonStart, DateTime seasonEnd) {
+    int count = 0;
+    final now = DateTime.now();
+    for (final habit in _habits) {
+      for (final completed in habit.completionHistory) {
+        if ((completed.isAfter(seasonStart) || completed.isAtSameMomentAs(seasonStart)) &&
+            (completed.isBefore(seasonEnd) || completed.isAtSameMomentAs(seasonEnd)) &&
+            completed.isBefore(now)) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
 }

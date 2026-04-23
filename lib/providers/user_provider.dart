@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 import '../models/achievements.dart';
+import '../models/season.dart';
 import '../services/cloud_sync_service.dart';
 
 class UserProvider extends ChangeNotifier {
@@ -217,18 +218,14 @@ class UserProvider extends ChangeNotifier {
     
     for (final achievement in allAchievements) {
       if (!_user.achievements.contains(achievement.id)) {
-        // Check if this achievement should be awarded
         bool shouldAward = false;
         
-        // Check streak-based achievements
         if (achievement.type == AchievementType.streak) {
-          final streak = _user.longestStreak;
-          if (streak >= achievement.requirement) {
+          if (_user.longestStreak >= achievement.requirement) {
             shouldAward = true;
           }
         }
         
-        // Check level-based achievements
         if (achievement.type == AchievementType.level) {
           if (_user.level >= achievement.requirement) {
             shouldAward = true;
@@ -250,6 +247,81 @@ class UserProvider extends ChangeNotifier {
       notifyListeners();
     }
     
+    return newAchievements;
+  }
+
+  /// Check and award season achievements based on current completion count.
+  Future<List<String>> checkSeasonAchievements(int seasonCompletions, String seasonId) async {
+    if (seasonCompletions == 0) return [];
+    final newAchievements = <String>[];
+    final season = SeasonDefinitions.currentSeason();
+    if (season.id != seasonId) return [];
+
+    for (final achId in season.seasonAchievements) {
+      if (_user.achievements.contains(achId)) continue;
+      final ach = AchievementDefinitions.getById(achId);
+      if (ach != null && seasonCompletions >= ach.requirement) {
+        _user = _user.copyWith(
+          achievements: [..._user.achievements, achId],
+        );
+        await addXp(ach.xpReward);
+        newAchievements.add(achId);
+      }
+    }
+
+    if (newAchievements.isNotEmpty) {
+      await _saveUser();
+      notifyListeners();
+    }
+    return newAchievements;
+  }
+
+  /// Check perfect day / week achievements given current habits and today completions.
+  Future<List<String>> checkPerfectDayAchievements(
+      List<Habit> allHabits, int completedToday) async {
+    final newAchievements = <String>[];
+    final now = DateTime.now();
+    final todayStr = '${now.year}-${now.month}-${now.day}';
+
+    // Only check if all habits for today are done
+    final scheduledToday = allHabits
+        .where((h) => !h.isArchived && h.shouldShowToday())
+        .length;
+
+    if (scheduledToday > 0 && completedToday >= scheduledToday) {
+      // Perfect day earned!
+      final perfDayAch = AchievementDefinitions.getById('perfect_day');
+      if (perfDayAch != null && !_user.achievements.contains('perfect_day')) {
+        _user = _user.copyWith(
+          achievements: [..._user.achievements, 'perfect_day'],
+        );
+        await addXp(perfDayAch.xpReward);
+        newAchievements.add('perfect_day');
+      }
+
+      // Week of perfection: count how many perfect days we have now
+      // Track via stats map
+      final currentPerfectDays = _user.stats['perfectDays'] ?? 0;
+      final newPerfectCount = currentPerfectDays + 1;
+      _user = _user.copyWith(
+        stats: {..._user.stats, 'perfectDays': newPerfectCount},
+      );
+      await _saveUser();
+
+      // Check week_perfect
+      final weekAch = AchievementDefinitions.getById('week_perfect');
+      if (weekAch != null && !_user.achievements.contains('week_perfect')) {
+        if (newPerfectCount >= weekAch.requirement) {
+          _user = _user.copyWith(
+            achievements: [..._user.achievements, 'week_perfect'],
+          );
+          await addXp(weekAch.xpReward);
+          newAchievements.add('week_perfect');
+        }
+      }
+      notifyListeners();
+    }
+
     return newAchievements;
   }
 

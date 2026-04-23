@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../models/models.dart';
+import '../models/achievements.dart';
+import '../models/season.dart';
 import '../theme/colors.dart';
 import '../widgets/habit_card.dart';
 import '../widgets/xp_bar.dart';
@@ -537,6 +539,68 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     
     // Increment quests completed
     await userProvider.incrementQuestsCompleted();
+
+    // Check season achievements
+    final season = SeasonDefinitions.currentSeason();
+    final seasonCompletions = habitProvider.getSeasonCompletionCount(
+        season.startDate, season.endDate);
+    final newSeasonAchs =
+        await userProvider.checkSeasonAchievements(seasonCompletions, season.id);
+    for (final achId in newSeasonAchs) {
+      final ach = AchievementDefinitions.getById(achId);
+      if (ach != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                Text(ach.icon, style: const TextStyle(fontSize: 20)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Season achievement: ${ach.name}!',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.limeGreen,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+
+    // Check perfect day achievements
+    final allHabits = habitProvider.habits
+        .where((h) => !h.isArchived && h.shouldShowToday())
+        .toList();
+    final completedToday =
+        allHabits.where((h) => habitProvider.isCompletedToday(h.id)).length;
+    final newPerfectAchs = await userProvider
+        .checkPerfectDayAchievements(habitProvider.habits, completedToday);
+    for (final achId in newPerfectAchs) {
+      final ach = AchievementDefinitions.getById(achId);
+      if (ach != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                Text(ach.icon, style: const TextStyle(fontSize: 20)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Achievement unlocked: ${ach.name}!',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.limeGreen,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
 
     if (context.mounted) {
       // Show XP snackbar
