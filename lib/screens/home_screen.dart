@@ -11,6 +11,7 @@ import '../services/notification_service.dart';
 import '../services/sound_service.dart';
 import 'add_habit_screen.dart';
 import 'template_picker_screen.dart';
+import 'pomodoro_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -395,6 +396,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                     );
                   }
+                },
+              ),
+              const SizedBox(height: 12),
+              _buildOptionTile(
+                icon: Icons.timer,
+                title: 'Pomodoro Timer',
+                subtitle: 'Start a focus session',
+                color: AppColors.healthRed,
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PomodoroScreen()),
+                  );
                 },
               ),
             ],
