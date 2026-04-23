@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/habit_provider.dart';
+import '../services/premium_service.dart';
 import '../models/achievements.dart';
 import '../models/avatar.dart';
 import 'achievements_screen.dart';
+import 'premium_screen.dart';
 import '../theme/colors.dart';
 import 'settings_screen.dart';
 
@@ -45,6 +47,84 @@ class ProfileScreen extends StatelessWidget {
             _buildHealthManaBar(context, user),
             const SizedBox(height: 16),
             _buildAvatarEvolution(context, user),
+            const SizedBox(height: 16),
+            _buildPremiumCard(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPremiumCard(BuildContext context) {
+    final premium = context.watch<PremiumService>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const PremiumScreen()),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: premium.isPremium
+                ? [AppColors.xpGold.withValues(alpha: 0.3), AppColors.xpGold.withValues(alpha: 0.1)]
+                : [AppColors.levelPurple.withValues(alpha: 0.2), AppColors.levelPurple.withValues(alpha: 0.05)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: premium.isPremium 
+                ? AppColors.xpGold.withValues(alpha: 0.5) 
+                : AppColors.levelPurple.withValues(alpha: 0.3),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: (premium.isPremium ? AppColors.xpGold : AppColors.levelPurple)
+                    .withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                premium.isPremium ? Icons.star : Icons.star_border,
+                color: premium.isPremium ? AppColors.xpGold : AppColors.levelPurple,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    premium.isPremium ? '⭐ Premium Active' : 'Upgrade to Premium',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    premium.isPremium
+                        ? 'You have premium access'
+                        : 'Unlock all premium features',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? Colors.white70 : AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              color: premium.isPremium ? AppColors.xpGold : AppColors.levelPurple,
+            ),
           ],
         ),
       ),

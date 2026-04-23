@@ -8,6 +8,7 @@ import 'providers/quest_chain_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/notification_service.dart';
 import 'services/cloud_sync_service.dart';
+import 'services/premium_service.dart';
 import 'screens/onboarding_screen.dart';
 import 'main_navigation.dart';
 
@@ -39,6 +40,10 @@ void main() async {
   final themeProvider = ThemeProvider();
   await themeProvider.init();
 
+  // Initialize PremiumService
+  final premiumService = PremiumService();
+  await premiumService.init();
+
   runApp(
     MultiProvider(
       providers: [
@@ -46,6 +51,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => QuestChainProvider()),
         ChangeNotifierProvider.value(value: themeProvider),
+        ChangeNotifierProvider.value(value: premiumService),
       ],
       child: const QuestUpApp(),
     ),
