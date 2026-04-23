@@ -600,6 +600,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
   }
 
   Widget _buildTipCard(bool isDark, String title, String message) {
+    // Extract emoji prefix (handles multi-char emoji properly)
+    final emojiEnd = _getEmojiEndIndex(message);
+    final emoji = message.substring(0, emojiEnd).trim();
+    final rest = message.substring(emojiEnd).trim();
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -611,8 +616,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(message.substring(0, 2), style: const TextStyle(fontSize: 20)),
-          const SizedBox(width: 12),
+          if (emoji.isNotEmpty) ...[
+            Text(emoji, style: const TextStyle(fontSize: 20)),
+            const SizedBox(width: 12),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -627,7 +634,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  message.substring(3),
+                  rest,
                   style: TextStyle(
                     fontSize: 13,
                     color: isDark ? Colors.white70 : AppColors.textSecondary,
@@ -639,5 +646,26 @@ class _InsightsScreenState extends State<InsightsScreen> {
         ],
       ),
     );
+  }
+
+  int _getEmojiEndIndex(String text) {
+    // Find where the emoji prefix ends and text begins
+    // Emoji are Unicode categories So (Symbol, other) or similar
+    // Simple approach: scan until we hit a non-emoji char (letters, numbers, punctuation)
+    int end = 0;
+    for (int i = 0; i < text.length; i++) {
+      final c = text.codeUnitAt(i);
+      // If it's a regular letter, number, or common punctuation, stop
+      if ((c >= 0x0041 && c <= 0x005A) || // A-Z
+          (c >= 0x0061 && c <= 0x007A) || // a-z
+          (c >= 0x0030 && c <= 0x0039) || // 0-9
+          c == 0x0020 || // space
+          c == 0x0027 || // apostrophe
+          c == 0x0022) { // quote
+        break;
+      }
+      end = i + 1;
+    }
+    return end;
   }
 }

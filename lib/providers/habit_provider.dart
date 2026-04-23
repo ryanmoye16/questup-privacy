@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
+import 'package:timezone/data/latest.dart' as tz_data;
 import '../models/models.dart';
 
 class HabitProvider extends ChangeNotifier {
@@ -66,9 +69,78 @@ class HabitProvider extends ChangeNotifier {
     await _prefs?.setString(_habitsKey, habitsJson);
   }
 
+  static final FlutterLocalNotificationsPlugin _notifPlugin =
+      FlutterLocalNotificationsPlugin();
+
+  static bool _notifInitialized = false;
+
+  static Future<void> _ensureNotifInitialized() async {
+    if (_notifInitialized) return;
+    tz_data.initializeTimeZones();
+    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const ios = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
+    await _notifPlugin.initialize(const InitializationSettings(
+      android: android,
+      iOS: ios,
+    ));
+    _notifInitialized = true;
+  }
+
+  /// Reschedule all habit reminders (call on app startup)
+  static Future<void> rescheduleAllReminders(List<Habit> habits) async {
+    await _ensureNotifInitialized();
+    for (final h in habits) {
+      if (h.reminderEnabled && !h.isArchived) {
+        await _scheduleHabitReminder(h);
+      }
+    }
+  }
+
+  static Future<void> _scheduleHabitReminder(Habit h) async {
+    final now = tz.TZDateTime.now(tz.local);
+    var scheduled = tz.TZDateTime(
+      tz.local, now.year, now.month, now.day, h.reminderHour, h.reminderMinute);
+    if (scheduled.isBefore(now)) {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+    await _notifPlugin.cancel(h.id.hashCode);
+    await _notifPlugin.zonedSchedule(
+      h.id.hashCode,
+      'QuestUp Reminder',
+      'Time to complete: ${h.name}',
+      scheduled,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'habit_reminders', 'Habit Reminders',
+          channelDescription: 'Daily reminders for your habits',
+          importance: Importance.high, priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true, presentBadge: true, presentSound: true,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+    );
+  }
+
+  static Future<void> _cancelHabitReminder(String habitId) async {
+    await _notifPlugin.cancel(habitId.hashCode);
+  }
+
   Future<void> addHabit(Habit habit) async {
     _habits.add(habit);
     await _saveHabits();
+    if (habit.reminderEnabled) {
+      await _scheduleHabitReminder(habit);
+    }
     notifyListeners();
   }
 
@@ -116,11 +188,17 @@ class HabitProvider extends ChangeNotifier {
     if (index != -1) {
       _habits[index] = habit;
       await _saveHabits();
+      if (habit.reminderEnabled) {
+        await _scheduleHabitReminder(habit);
+      } else {
+        await _cancelHabitReminder(habit.id);
+      }
       notifyListeners();
     }
   }
 
   Future<void> deleteHabit(String id) async {
+    await _cancelHabitReminder(id);
     _habits.removeWhere((h) => h.id == id);
     await _saveHabits();
     notifyListeners();

@@ -125,6 +125,10 @@ class Habit {
   final String? categoryId;
   /// Flexible scheduling for habits
   final HabitSchedule schedule;
+  /// Daily reminder time
+  final bool reminderEnabled;
+  final int reminderHour;
+  final int reminderMinute;
 
   Habit({
     String? id,
@@ -142,6 +146,9 @@ class Habit {
     this.isArchived = false,
     this.categoryId,
     HabitSchedule? schedule,
+    this.reminderEnabled = false,
+    this.reminderHour = 9,
+    this.reminderMinute = 0,
   })  : id = id ?? const Uuid().v4(),
         createdAt = createdAt ?? DateTime.now(),
         completionHistory = completionHistory ?? [],
@@ -162,6 +169,9 @@ class Habit {
     bool? isArchived,
     String? categoryId,
     HabitSchedule? schedule,
+    bool? reminderEnabled,
+    int? reminderHour,
+    int? reminderMinute,
   }) {
     return Habit(
       id: id,
@@ -179,6 +189,9 @@ class Habit {
       isArchived: isArchived ?? this.isArchived,
       categoryId: categoryId ?? this.categoryId,
       schedule: schedule ?? this.schedule,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderHour: reminderHour ?? this.reminderHour,
+      reminderMinute: reminderMinute ?? this.reminderMinute,
     );
   }
 
@@ -199,6 +212,9 @@ class Habit {
       'isArchived': isArchived,
       'categoryId': categoryId,
       'schedule': schedule.toJson(),
+      'reminderEnabled': reminderEnabled,
+      'reminderHour': reminderHour,
+      'reminderMinute': reminderMinute,
     };
   }
 
@@ -267,9 +283,12 @@ class Habit {
       tags: List<String>.from(json['tags'] ?? []),
       isArchived: json['isArchived'] ?? false,
       categoryId: json['categoryId'],
-      schedule: json['schedule'] != null 
-          ? HabitSchedule.fromJson(json['schedule']) 
+      schedule: json['schedule'] != null
+          ? HabitSchedule.fromJson(json['schedule'])
           : const HabitSchedule(),
+      reminderEnabled: json['reminderEnabled'] ?? false,
+      reminderHour: json['reminderHour'] ?? 9,
+      reminderMinute: json['reminderMinute'] ?? 0,
     );
   }
 }

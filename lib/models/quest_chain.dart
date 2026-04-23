@@ -156,41 +156,44 @@ class QuestChain {
 class QuestChains {
   static final example21DayChallenge = QuestChain(
     id: '21_day_challenge',
-    title: '21-Day Challenge',
-    description: 'Build a new habit by completing it every day for 21 days',
+    title: '21-Day New Habit',
+    description: ' cement any habit by completing it every single day for 3 weeks',
     icon: '🔥',
     steps: [
-      QuestStep(title: 'Day 1: Start Small', description: 'Complete your habit for just 5 minutes', dayOffset: 0, xpReward: 5),
-      QuestStep(title: 'Day 2-3: Build Momentum', dayOffset: 1, xpReward: 10),
-      QuestStep(title: 'Day 4-7: First Week', description: 'You are building a routine', dayOffset: 3, xpReward: 25),
-      QuestStep(title: 'Day 8-14: Second Week', description: 'Getting easier now', dayOffset: 7, xpReward: 35),
-      QuestStep(title: 'Day 15-21: Final Push', description: 'Almost there!', dayOffset: 14, xpReward: 50),
+      QuestStep(title: 'Complete Day 1', description: 'Do the habit at least once, no matter how small', dayOffset: 0, xpReward: 10),
+      QuestStep(title: '3 Days Done', description: '3 days in a row — it\'s becoming a pattern', dayOffset: 2, xpReward: 20),
+      QuestStep(title: 'First Week Done', description: '7 days straight — you\'ve officially started', dayOffset: 6, xpReward: 35),
+      QuestStep(title: 'Halfway There', description: '10+ days — your brain is starting to expect it', dayOffset: 10, xpReward: 40),
+      QuestStep(title: '14-Day Streak', description: 'Two full weeks. The habit is taking hold.', dayOffset: 13, xpReward: 50),
+      QuestStep(title: '21 Days Complete', description: 'You did it. This is now just part of who you are.', dayOffset: 20, xpReward: 75),
     ],
   );
 
   static final example30DayFitness = QuestChain(
     id: '30_day_fitness',
-    title: '30-Day Fitness Journey',
-    description: 'A month-long fitness quest with progressive difficulty',
+    title: '30-Day Fitness Foundations',
+    description: 'Build a consistent workout habit with progressive training',
     icon: '💪',
     steps: [
-      QuestStep(title: 'Week 1: Foundation', description: 'Light exercise, focus on form', dayOffset: 0, xpReward: 30),
-      QuestStep(title: 'Week 2: Increase Intensity', description: 'Step it up a notch', dayOffset: 7, xpReward: 40),
-      QuestStep(title: 'Week 3: Push Through', description: 'This is where most people quit', dayOffset: 14, xpReward: 50),
-      QuestStep(title: 'Week 4: Finish Strong', description: 'Show yourself what you are made of', dayOffset: 21, xpReward: 60),
+      QuestStep(title: '3 Workouts Done', description: 'Complete 3 sessions this week — any type of movement counts', dayOffset: 0, xpReward: 30),
+      QuestStep(title: '1 Week Streak', description: 'Work out 4+ times. You\'re building the habit.', dayOffset: 6, xpReward: 45),
+      QuestStep(title: '10 Sessions Done', description: '10 total workouts — you\'re ahead of most people', dayOffset: 14, xpReward: 55),
+      QuestStep(title: '3-Week Streak', description: '21 days of movement. You show up consistently.', dayOffset: 20, xpReward: 65),
+      QuestStep(title: '30 Days Complete', description: 'Full month. You have a workout habit.', dayOffset: 29, xpReward: 80),
     ],
   );
 
   static final morningRoutineQuest = QuestChain(
     id: 'morning_routine_mastery',
-    title: 'Morning Routine Mastery',
-    description: 'Build the perfect morning routine step by step',
+    title: 'Morning Routine Builder',
+    description: 'Build a morning routine that actually sticks',
     icon: '🌅',
     steps: [
-      QuestStep(title: 'Add One Thing', description: 'Start with just one morning habit', dayOffset: 0, xpReward: 15),
-      QuestStep(title: 'Stack Two', description: 'Add a second habit to your routine', dayOffset: 3, xpReward: 20),
-      QuestStep(title: 'Stack Three', description: 'Your routine is taking shape', dayOffset: 7, xpReward: 25),
-      QuestStep(title: 'Optimize', description: 'Find your ideal timing', dayOffset: 14, xpReward: 30),
+      QuestStep(title: 'Wake Up on Time 5 Days', description: 'Set an alarm and actually get up. 5 out of 7 days.', dayOffset: 0, xpReward: 20),
+      QuestStep(title: 'First Habit Stacked', description: 'Attach one new habit to your wake-up time (e.g., make bed, drink water)', dayOffset: 4, xpReward: 25),
+      QuestStep(title: 'Routine 3 Deep', description: 'You now have 3 habits tied to your morning. Write them down.', dayOffset: 10, xpReward: 35),
+      QuestStep(title: 'No Phone First Hour', description: 'Don\'t touch your phone for the first 60 minutes after waking', dayOffset: 14, xpReward: 40),
+      QuestStep(title: '14-Day Morning Streak', description: 'Your morning routine ran without missing a beat for 2 weeks', dayOffset: 20, xpReward: 50),
     ],
   );
 

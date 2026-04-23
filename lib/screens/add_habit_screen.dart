@@ -22,6 +22,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   late HabitType _selectedType;
   late HabitPriority _selectedPriority;
   late int _xpReward;
+  late bool _reminderEnabled;
+  late int _reminderHour;
+  late int _reminderMinute;
 
   bool get isEditing => widget.habit != null;
 
@@ -37,6 +40,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     _selectedType = widget.habit?.type ?? (widget.template != null ? HabitType.values[widget.template!.typeIndex] : HabitType.daily);
     _selectedPriority = widget.habit?.priority ?? HabitPriority.medium;
     _xpReward = widget.habit?.xpReward ?? 10;
+    _reminderEnabled = widget.habit?.reminderEnabled ?? false;
+    _reminderHour = widget.habit?.reminderHour ?? 9;
+    _reminderMinute = widget.habit?.reminderMinute ?? 0;
   }
 
   @override
@@ -76,6 +82,8 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
               _buildPrioritySelector(),
               const SizedBox(height: 24),
               _buildXpSelector(),
+              const SizedBox(height: 24),
+              _buildReminderSection(context),
               const SizedBox(height: 32),
               _buildSaveButton(context),
             ],
@@ -382,6 +390,77 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     );
   }
 
+  Widget _buildReminderSection(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Daily Reminder',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            Switch(
+              value: _reminderEnabled,
+              activeThumbColor: AppColors.limeGreen,
+              onChanged: (v) => setState(() => _reminderEnabled = v),
+            ),
+          ],
+        ),
+        if (_reminderEnabled) ...[
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: () => _selectReminderTime(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.limeGreen.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.access_time, color: AppColors.limeGreen, size: 20),
+                  const SizedBox(width: 12),
+                  Text(
+                    TimeOfDay(hour: _reminderHour, minute: _reminderMinute).format(context),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(Icons.edit, color: AppColors.textSecondary, size: 18),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _selectReminderTime(BuildContext context) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: _reminderHour, minute: _reminderMinute),
+    );
+    if (picked != null) {
+      setState(() {
+        _reminderHour = picked.hour;
+        _reminderMinute = picked.minute;
+      });
+    }
+  }
+
   Widget _buildSaveButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
@@ -418,6 +497,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         type: _selectedType,
         priority: _selectedPriority,
         xpReward: _xpReward,
+        reminderEnabled: _reminderEnabled,
+        reminderHour: _reminderHour,
+        reminderMinute: _reminderMinute,
       );
       provider.updateHabit(updated);
     } else {
@@ -427,6 +509,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         type: _selectedType,
         priority: _selectedPriority,
         xpReward: _xpReward,
+        reminderEnabled: _reminderEnabled,
+        reminderHour: _reminderHour,
+        reminderMinute: _reminderMinute,
       );
       provider.addHabit(habit);
     }

@@ -44,10 +44,16 @@ void main() async {
   final premiumService = PremiumService();
   await premiumService.init();
 
+  // Initialize HabitProvider and reschedule any active habit reminders
+  final habitProvider = HabitProvider();
+  if (!kIsWeb) {
+    await HabitProvider.rescheduleAllReminders(habitProvider.habits);
+  }
+
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => HabitProvider()),
+        ChangeNotifierProvider.value(value: habitProvider),
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => QuestChainProvider()),
         ChangeNotifierProvider.value(value: themeProvider),
