@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 import '../models/achievements.dart';
+import '../services/cloud_sync_service.dart';
 
 class UserProvider extends ChangeNotifier {
   UserProfile _user = UserProfile();
@@ -27,6 +28,8 @@ class UserProvider extends ChangeNotifier {
   Future<void> _saveUser() async {
     final userJson = jsonEncode(_user.toJson());
     await _prefs?.setString(_userKey, userJson);
+    // Also sync to cloud
+    await CloudSyncService.saveUserProfile(_user);
   }
 
   Future<List<String>> addXp(int amount) async {

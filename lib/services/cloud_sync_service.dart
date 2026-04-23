@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/models.dart';
 
+/// Central cloud sync service for QuestUp
+/// Handles Firebase Auth, Firestore reads/writes, and cloud data merging
 class CloudSyncService {
   static final CloudSyncService _instance = CloudSyncService._();
   factory CloudSyncService() => _instance;
@@ -12,174 +14,300 @@ class CloudSyncService {
   FirebaseAuth? _auth;
   FirebaseFirestore? _firestore;
   bool _isInitialized = false;
+  bool _isSigningIn = false;
 
-  static bool get isConnected => _instance._isInitialized && _instance._auth?.currentUser != null;
+  bool get isInitialized => _isInitialized;
+  bool get isSignedIn => _auth?.currentUser != null;
+  String? get userId => _auth?.currentUser?.uid;
+  User? get currentUser => _auth?.currentUser;
 
-  /// Initialize Firebase - call this in main.dart before runApp
+  /// Initialize Firebase and set up auth state listener
   static Future<void> initialize() async {
     try {
       await Firebase.initializeApp();
       _instance._auth = FirebaseAuth.instance;
       _instance._firestore = FirebaseFirestore.instance;
       _instance._isInitialized = true;
+
+      // Sign in anonymously by default so we have a user ID
+      await _signInAnonymouslyIfNeeded();
+
+      // Listen for auth state changes (handles token refresh, sign-out, etc.)
+      _instance._auth?.authStateChanges().listen(_instance._onAuthStateChanged);
     } catch (e) {
-      debugPrint('Firebase init failed: $e');
-      // Firebase not configured - app works locally only
+      debugPrint('CloudSyncService init failed: $e');
     }
   }
 
-  /// Sign in anonymously (for now - enables local features)
-  static Future<User?> signInAnonymously() async {
-    if (!_instance._isInitialized) return null;
-    
+  static Future<void> _signInAnonymouslyIfNeeded() async {
+    if (_instance._isSigningIn) return;
+    if (_instance._auth?.currentUser != null) return;
+    _instance._isSigningIn = true;
     try {
-      final result = await _instance._auth?.signInAnonymously();
-      return result?.user;
+      await _instance._auth?.signInAnonymously();
     } catch (e) {
-      debugPrint('Anonymous sign in failed: $e');
-      return null;
+      debugPrint('Anonymous sign-in failed: $e');
+    }
+    _instance._isSigningIn = false;
+  }
+
+  void _onAuthStateChanged(User? user) {
+    if (user != null) {
+      debugPrint('CloudSyncService: user signed in ${user.uid}');
     }
   }
 
-  /// Sign out
+  /// Sign in with email and password
+  static Future<AuthResult> signInWithEmail(String email, String password) async {
+    if (!_instance._isInitialized) {
+      return AuthResult(success: false, message: 'Cloud not available');
+    }
+    try {
+      final result = await _instance._auth?.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      if (result?.user != null) {
+        return AuthResult(success: true, message: 'Success', user: result!.user);
+      }
+      return AuthResult(success: false, message: 'Sign in failed');
+    } on FirebaseAuthException catch (e) {
+      return AuthResult(success: false, message: _authErrorMessage(e.code));
+    } catch (e) {
+      return AuthResult(success: false, message: 'Sign in failed: $e');
+    }
+  }
+
+  /// Sign up with email and password
+  static Future<AuthResult> signUpWithEmail(
+    String email,
+    String password,
+    String displayName,
+  ) async {
+    if (!_instance._isInitialized) {
+      return AuthResult(success: false, message: 'Cloud not available');
+    }
+    try {
+      final result = await _instance._auth?.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      if (result?.user != null) {
+        // Update display name
+        await result!.user!.updateDisplayName(displayName);
+        // Create user document in Firestore
+        await _instance._createUserDocument(result.user!, displayName: displayName);
+        return AuthResult(success: true, message: 'Success', user: result.user);
+      }
+      return AuthResult(success: false, message: 'Sign up failed');
+    } on FirebaseAuthException catch (e) {
+      return AuthResult(success: false, message: _authErrorMessage(e.code));
+    } catch (e) {
+      return AuthResult(success: false, message: 'Sign up failed: $e');
+    }
+  }
+
+  /// Sign out and sign in anonymously (keeps local data accessible)
   static Future<void> signOut() async {
-    await _instance._auth?.signOut();
-  }
-
-  /// Get current user
-  static User? get currentUser => _instance._auth?.currentUser;
-
-  /// Save user data to cloud
-  static Future<void> saveUserData(UserProfile user) async {
-    if (!isConnected) return;
-    
     try {
-      await _instance._firestore?.collection('users')
-          .doc(_instance._auth?.currentUser?.uid)
-          .set(user.toJson(), SetOptions(merge: true));
+      await _instance._auth?.signOut();
+      await _signInAnonymouslyIfNeeded();
     } catch (e) {
-      debugPrint('Failed to save user data: $e');
+      debugPrint('Sign out failed: $e');
     }
   }
 
-  /// Load user data from cloud
-  static Future<UserProfile?> loadUserData() async {
-    if (!isConnected) return null;
-    
+  /// Link anonymous account with email/password (keeps existing data)
+  static Future<AuthResult> linkAccount(String email, String password, String displayName) async {
+    if (!_instance._isInitialized) {
+      return AuthResult(success: false, message: 'Cloud not available');
+    }
+    try {
+      final credential = EmailAuthProvider.credential(email: email, password: password);
+      final result = await _instance._auth?.currentUser?.linkWithCredential(credential);
+      if (result?.user != null) {
+        await result!.user!.updateDisplayName(displayName);
+        // Merge any anonymous data with the new permanent account
+        await _instance._mergeAnonymousData(result.user!);
+        return AuthResult(success: true, message: 'Success', user: result.user);
+      }
+      return AuthResult(success: false, message: 'Link failed');
+    } on FirebaseAuthException catch (e) {
+      return AuthResult(success: false, message: _authErrorMessage(e.code));
+    } catch (e) {
+      return AuthResult(success: false, message: 'Link failed: $e');
+    }
+  }
+
+  static String _authErrorMessage(String code) {
+    switch (code) {
+      case 'user-not-found':
+      case 'wrong-password':
+      case 'user-mismatch':
+        return 'Invalid email or password';
+      case 'email-already-in-use':
+        return 'An account with this email already exists';
+      case 'invalid-email':
+        return 'Invalid email address';
+      case 'weak-password':
+        return 'Password should be at least 6 characters';
+      default:
+        return 'Authentication failed (code: $code)';
+    }
+  }
+
+  Future<void> _createUserDocument(User user, {String displayName = 'Adventurer'}) async {
+    if (_firestore == null) return;
+    try {
+      await _firestore!.collection('users').doc(user.uid).set({
+        'displayName': displayName,
+        'email': user.email ?? '',
+        'level': 1,
+        'currentXp': 0,
+        'xpToNextLevel': 100,
+        'totalXpEarned': 0,
+        'health': 100,
+        'maxHealth': 100,
+        'mana': 50,
+        'maxMana': 50,
+        'totalQuestsCompleted': 0,
+        'longestStreak': 0,
+        'createdAt': FieldValue.serverTimestamp(),
+        'premium': false,
+        'premiumPurchaseType': '',
+        'premiumSince': null,
+      }, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint('Failed to create user doc: $e');
+    }
+  }
+
+  Future<void> _mergeAnonymousData(User user) async {
+    // When linking anonymous to permanent account, nothing extra needed
+    // since anonymous already has the same document structure
+    debugPrint('Merged anonymous data for ${user.uid}');
+  }
+
+  // ─── User data ────────────────────────────────────────────────────────────
+
+  static Future<UserProfile?> loadUserProfile() async {
+    if (!_instance._isInitialized || _instance.userId == null) return null;
     try {
       final doc = await _instance._firestore?.collection('users')
-          .doc(_instance._auth?.currentUser?.uid)
+          .doc(_instance.userId)
           .get();
       if (doc?.data() != null) {
         return UserProfile.fromJson(doc!.data()!);
       }
     } catch (e) {
-      debugPrint('Failed to load user data: $e');
+      debugPrint('Failed to load user profile: $e');
     }
     return null;
   }
 
-  /// Save habits to cloud
-  static Future<void> saveHabits(List<Habit> habits) async {
-    if (!isConnected) return;
-    
+  static Future<void> saveUserProfile(UserProfile user) async {
+    if (!_instance._isInitialized || _instance.userId == null) return;
     try {
-      final habitsData = habits.map((h) => h.toJson()).toList();
+      final data = user.toJson();
+      data['updatedAt'] = FieldValue.serverTimestamp();
       await _instance._firestore?.collection('users')
-          .doc(_instance._auth?.currentUser?.uid)
-          .collection('habits')
-          .doc('all_habits')
-          .set({'habits': habitsData});
+          .doc(_instance.userId)
+          .set(data, SetOptions(merge: true));
     } catch (e) {
-      debugPrint('Failed to save habits: $e');
+      debugPrint('Failed to save user profile: $e');
     }
   }
 
-  /// Load habits from cloud
-  static Future<List<Habit>> loadHabits() async {
-    if (!isConnected) return [];
-    
+  // ─── Premium status ───────────────────────────────────────────────────────
+
+  static Future<bool> loadPremiumStatus() async {
+    if (!_instance._isInitialized || _instance.userId == null) return false;
     try {
       final doc = await _instance._firestore?.collection('users')
-          .doc(_instance._auth?.currentUser?.uid)
-          .collection('habits')
-          .doc('all_habits')
+          .doc(_instance.userId)
           .get();
-      if (doc?.data() != null) {
-        final habitsList = doc!.data()!['habits'] as List;
-        return habitsList.map((h) => Habit.fromJson(h)).toList();
-      }
+      return doc?.data()?['premium'] ?? false;
     } catch (e) {
-      debugPrint('Failed to load habits: $e');
-    }
-    return [];
-  }
-
-  /// Add friend by email
-  static Future<bool> addFriend(String email) async {
-    if (!isConnected) return false;
-    
-    try {
-      // Find user by email
-      final users = await _instance._firestore?.collection('users')
-          .where('email', isEqualTo: email)
-          .limit(1)
-          .get();
-      
-      if (users?.docs.isEmpty ?? true) return false;
-      
-      final friendId = users!.docs.first.id;
-      final myId = _instance._auth?.currentUser?.uid;
-      
-      // Add to friends collection for both users
-      await _instance._firestore?.collection('users')
-          .doc(myId)
-          .collection('friends')
-          .doc(friendId)
-          .set({'joinedAt': FieldValue.serverTimestamp()});
-      
-      await _instance._firestore?.collection('users')
-          .doc(friendId)
-          .collection('friends')
-          .doc(myId)
-          .set({'joinedAt': FieldValue.serverTimestamp()});
-      
-      return true;
-    } catch (e) {
-      debugPrint('Failed to add friend: $e');
+      debugPrint('Failed to load premium status: $e');
       return false;
     }
   }
 
-  /// Get friends list
-  static Future<List<Map<String, dynamic>>> getFriends() async {
-    if (!isConnected) return [];
-    
+  static Future<void> savePremiumStatus({
+    required bool isPremium,
+    required String purchaseType,
+    DateTime? since,
+  }) async {
+    if (!_instance._isInitialized || _instance.userId == null) return;
     try {
-      final myId = _instance._auth?.currentUser?.uid;
-      final friendsSnapshot = await _instance._firestore?.collection('users')
-          .doc(myId)
-          .collection('friends')
-          .get();
-      
-      final friends = <Map<String, dynamic>>[];
-      for (final doc in friendsSnapshot?.docs ?? []) {
-        final friendData = await _instance._firestore?.collection('users')
-            .doc(doc.id)
-            .get();
-        if (friendData?.data() != null) {
-          friends.add({
-            'id': doc.id,
-            'displayName': friendData!.data()!['displayName'] ?? 'Unknown',
-            'level': friendData.data()!['level'] ?? 1,
-            'streak': friendData.data()!['longestStreak'] ?? 0,
-          });
-        }
-      }
-      return friends;
+      await _instance._firestore?.collection('users').doc(_instance.userId).set({
+        'premium': isPremium,
+        'premiumPurchaseType': purchaseType,
+        'premiumSince': since?.toIso8601String(),
+        'premiumUpdatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
     } catch (e) {
-      debugPrint('Failed to get friends: $e');
-      return [];
+      debugPrint('Failed to save premium status: $e');
     }
   }
+
+  // ─── Habits ────────────────────────────────────────────────────────────────
+
+  static Future<List<Habit>?> loadHabits() async {
+    if (!_instance._isInitialized || _instance.userId == null) return null;
+    try {
+      final doc = await _instance._firestore?.collection('users')
+          .doc(_instance.userId)
+          .collection('habits')
+          .doc('all_habits')
+          .get();
+      if (doc?.data() != null) {
+        final habitsList = doc!.data()!['habits'] as List?;
+        if (habitsList != null) {
+          return habitsList.map((h) => Habit.fromJson(h)).toList();
+        }
+      }
+    } catch (e) {
+      debugPrint('Failed to load habits from cloud: $e');
+    }
+    return null;
+  }
+
+  static Future<void> saveHabits(List<Habit> habits) async {
+    if (!_instance._isInitialized || _instance.userId == null) return;
+    try {
+      final habitsData = habits.map((h) => h.toJson()).toList();
+      await _instance._firestore?.collection('users')
+          .doc(_instance.userId)
+          .collection('habits')
+          .doc('all_habits')
+          .set({
+        'habits': habitsData,
+        'savedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint('Failed to save habits to cloud: $e');
+    }
+  }
+
+  // ─── Check if user has cloud data (for merge decisions) ───────────────────
+
+  static Future<bool> hasCloudData() async {
+    if (!_instance._isInitialized || _instance.userId == null) return false;
+    try {
+      final doc = await _instance._firestore?.collection('users')
+          .doc(_instance.userId)
+          .get();
+      return doc?.data() != null;
+    } catch (e) {
+      return false;
+    }
+  }
+}
+
+class AuthResult {
+  final bool success;
+  final String message;
+  final User? user;
+  AuthResult({required this.success, required this.message, this.user});
 }

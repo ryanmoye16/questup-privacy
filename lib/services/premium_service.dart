@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'cloud_sync_service.dart';
 
-/// Local premium tier management
-/// Supports both subscription and lifetime (one-time) purchases
-/// Hooks ready for RevenueCat when you're ready to monetize
+/// Premium tier management — backed by Firestore for cloud sync
+/// Falls back to local SharedPreferences if cloud is unavailable
 class PremiumService extends ChangeNotifier {
   static final PremiumService _instance = PremiumService._();
   factory PremiumService() => _instance;
@@ -15,7 +15,6 @@ class PremiumService extends ChangeNotifier {
 
   // Tier: free = 0, premium = 1
   int _tier = 0;
-  // Purchase type: 'subscription' or 'lifetime'
   String _purchaseType = '';
   DateTime? _premiumSince;
   bool _initialized = false;
@@ -35,24 +34,31 @@ class PremiumService extends ChangeNotifier {
     'unlimited_export',
   ];
 
+  /// Initialize from local cache first, then sync from cloud
   Future<void> init() async {
     if (_initialized) return;
+    // Load local cache first (instant, no waiting)
+    await _loadFromCache();
+    // Then refresh from cloud
+    await _syncFromCloud();
+    _initialized = true;
+    notifyListeners();
+  }
+
+  Future<void> _loadFromCache() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       _tier = prefs.getInt(_tierKey) ?? 0;
       _purchaseType = prefs.getString(_purchaseTypeKey) ?? '';
       final sinceStr = prefs.getString(_premiumSinceKey);
-      if (sinceStr != null) {
-        _premiumSince = DateTime.parse(sinceStr);
-      }
+      if (sinceStr != null) _premiumSince = DateTime.parse(sinceStr);
     } catch (e) {
       // Use defaults
     }
-    _initialized = true;
-    notifyListeners();
   }
 
-  Future<void> _save() async {
+  /// Save tier locally (called after cloud save succeeds)
+  Future<void> _saveToCache() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_tierKey, _tier);
@@ -63,11 +69,25 @@ class PremiumService extends ChangeNotifier {
         await prefs.setString(_premiumSinceKey, _premiumSince!.toIso8601String());
       }
     } catch (e) {
-      // Ignore
+      // Ignore cache errors
     }
   }
 
-  /// Activate premium (subscription or lifetime)
+  /// Sync premium status from Firestore (source of truth for purchases)
+  Future<void> _syncFromCloud() async {
+    try {
+      final isPremium = await CloudSyncService.loadPremiumStatus();
+      if (isPremium && _tier == 0) {
+        // Cloud says premium but local doesn't — activate
+        _tier = 1;
+        await _saveToCache();
+      }
+    } catch (e) {
+      // Cloud unavailable — use local cache
+    }
+  }
+
+  /// Activate premium (both local and cloud)
   Future<void> activatePremium({
     required bool isLifetime,
     DateTime? since,
@@ -75,38 +95,50 @@ class PremiumService extends ChangeNotifier {
     _tier = 1;
     _purchaseType = isLifetime ? 'lifetime' : 'subscription';
     _premiumSince = since ?? DateTime.now();
-    await _save();
+
+    // Save to cloud FIRST (source of truth for purchases)
+    await CloudSyncService.savePremiumStatus(
+      isPremium: true,
+      purchaseType: _purchaseType,
+      since: _premiumSince,
+    );
+
+    // Then cache locally
+    await _saveToCache();
     notifyListeners();
   }
 
-  /// Activate lifetime (one-time purchase)
   Future<void> activateLifetime() async {
     await activatePremium(isLifetime: true);
   }
 
-  /// Activate subscription
   Future<void> activateSubscription() async {
     await activatePremium(isLifetime: false);
   }
 
-  /// Restore purchases from app store
+  /// Restore purchases — checks cloud, then falls back to RevenueCat
   Future<bool> restorePurchases() async {
-    // TODO: RevenueCat integration
-    // Would check with the store and call activatePremium if found
+    // First check cloud status
+    final cloudHasPremium = await CloudSyncService.loadPremiumStatus();
+    if (cloudHasPremium) {
+      _tier = 1;
+      await _loadFromCache();
+      notifyListeners();
+      return true;
+    }
+
+    // TODO: RevenueCat restore
     return false;
   }
 
-  /// Check if user has access to a specific feature
   bool hasFeature(String feature) {
     return isPremium || !premiumFeatures.contains(feature);
   }
 
-  /// Check if a specific feature is premium-only and locked
   bool isFeatureLocked(String feature) {
     return !hasFeature(feature);
   }
 
-  /// List all premium features with their lock status
   List<PremiumFeatureInfo> getAllFeatures() {
     return [
       PremiumFeatureInfo(
@@ -153,7 +185,7 @@ class PremiumFeatureInfo {
   final String name;
   final String description;
   final IconData icon;
-  final bool freeAccess; // true = available in free tier
+  final bool freeAccess;
 
   PremiumFeatureInfo({
     required this.key,

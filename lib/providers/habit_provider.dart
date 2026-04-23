@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import '../models/models.dart';
+import '../services/cloud_sync_service.dart';
 
 class HabitProvider extends ChangeNotifier {
   List<Habit> _habits = [];
@@ -67,6 +68,8 @@ class HabitProvider extends ChangeNotifier {
   Future<void> _saveHabits() async {
     final habitsJson = jsonEncode(_habits.map((h) => h.toJson()).toList());
     await _prefs?.setString(_habitsKey, habitsJson);
+    // Also sync to cloud
+    await CloudSyncService.saveHabits(_habits);
   }
 
   static final FlutterLocalNotificationsPlugin _notifPlugin =

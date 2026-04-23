@@ -21,14 +21,8 @@ void main() async {
     statusBarIconBrightness: Brightness.dark,
   ));
 
-  // Initialize Firebase (graceful failure for web/non-configured platforms)
-  if (!kIsWeb) {
-    try {
-      await CloudSyncService.initialize();
-    } catch (e) {
-      debugPrint('Cloud sync not available: $e');
-    }
-  }
+  // Initialize Firebase and cloud sync first
+  CloudSyncService.initialize();
 
   // Initialize notifications (mobile only)
   if (!kIsWeb) {
@@ -40,7 +34,7 @@ void main() async {
   final themeProvider = ThemeProvider();
   await themeProvider.init();
 
-  // Initialize PremiumService
+  // Initialize PremiumService (loads cache, then syncs from cloud)
   final premiumService = PremiumService();
   await premiumService.init();
 
