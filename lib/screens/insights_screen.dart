@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import '../providers/habit_provider.dart';
 import '../services/insights_engine.dart';
 import '../services/prediction_engine.dart';
+import '../services/premium_service.dart';
 import '../theme/colors.dart';
+import 'premium_screen.dart';
 
 class InsightsScreen extends StatefulWidget {
   const InsightsScreen({super.key});
@@ -41,23 +43,36 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final premium = context.watch<PremiumService>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Smart Insights'),
+        title: Text(premium.hasFeature('ai_insights') ? 'Smart Insights' : 'Insights'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadAll,
-            tooltip: 'Refresh insights',
-          ),
+          if (premium.hasFeature('ai_insights'))
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: _loadAll,
+              tooltip: 'Refresh insights',
+            )
+          else
+            IconButton(
+              icon: const Icon(Icons.lock),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PremiumScreen()),
+              ),
+              tooltip: 'Unlock with Premium',
+            ),
         ],
       ),
-      body: _insights.isEmpty && _balance?.status == BalanceStatus.empty
-          ? _buildEmptyState(isDark)
-          : _buildInsightsList(isDark),
+      body: !premium.hasFeature('ai_insights')
+          ? _buildLockedState(isDark)
+          : (_insights.isEmpty && _balance?.status == BalanceStatus.empty
+              ? _buildEmptyState(isDark)
+              : _buildInsightsList(isDark)),
     );
   }
 
@@ -103,6 +118,110 @@ class _InsightsScreenState extends State<InsightsScreen> {
               'Complete at least 5 instances of a habit to start seeing patterns.'),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildLockedState(bool isDark) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: AppColors.levelPurple.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.lock, size: 64, color: AppColors.levelPurple),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Deep AI Insights',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: isDark ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Unlock advanced streak forecasts, pattern analysis, habit clustering, and personalized tips — all powered by on-device AI.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: isDark ? Colors.white70 : AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                children: [
+                  _buildLockedFeature(isDark, 'Streak Risk Forecast', Icons.trending_down),
+                  const Divider(height: 1),
+                  _buildLockedFeature(isDark, 'Habit Pattern Analysis', Icons.psychology),
+                  const Divider(height: 1),
+                  _buildLockedFeature(isDark, 'Habit Clustering', Icons.group_work),
+                  const Divider(height: 1),
+                  _buildLockedFeature(isDark, 'Smart Tips Per Habit', Icons.lightbulb),
+                  const Divider(height: 1),
+                  _buildLockedFeature(isDark, 'Weekly XP Predictions', Icons.bar_chart),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const PremiumScreen()),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.levelPurple,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Unlock with Premium',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLockedFeature(bool isDark, String name, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: AppColors.levelPurple),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              name,
+              style: TextStyle(
+                fontSize: 14,
+                color: isDark ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
+          ),
+          Icon(Icons.lock, size: 16, color: AppColors.textSecondary),
+        ],
       ),
     );
   }

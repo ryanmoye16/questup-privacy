@@ -1,14 +1,11 @@
 import 'package:flutter/foundation.dart';
 
-enum PremiumTier { free, premium }
-
 class AccountabilityService extends ChangeNotifier {
   // Mock buddies list - in production this would connect to Firebase
   final List<AccountabilityBuddy> _buddies = [];
   bool _isPremium = false;
 
   List<AccountabilityBuddy> get buddies => _buddies;
-  PremiumTier get tier => _isPremium ? PremiumTier.premium : PremiumTier.free;
   bool get hasBuddy => _buddies.isNotEmpty;
 
   // In production, this would be set based on RevenueCat entitlement

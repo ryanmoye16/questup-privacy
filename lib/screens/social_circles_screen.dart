@@ -1,6 +1,11 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
+import '../services/premium_service.dart';
 import '../theme/colors.dart';
+import 'premium_screen.dart';
 
 class SocialCirclesScreen extends StatefulWidget {
   const SocialCirclesScreen({super.key});
@@ -12,9 +17,10 @@ class SocialCirclesScreen extends StatefulWidget {
 class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
   final List<Map<String, dynamic>> _buddies = [];
   bool _isLoading = false;
-  bool _isPremium = false;
   final _emailController = TextEditingController();
   final _nameController = TextEditingController();
+
+  static const String _buddiesKey = 'accountability_buddies';
 
   @override
   void initState() {
@@ -23,11 +29,29 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
   }
 
   Future<void> _loadLocalBuddies() async {
-    // Load from local SharedPreferences (mock accountability for demo)
     setState(() => _isLoading = true);
-    // Simulate loading delay for realistic feel
-    await Future.delayed(const Duration(milliseconds: 500));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final buddiesJson = prefs.getString(_buddiesKey);
+      if (buddiesJson != null) {
+        final List<dynamic> decoded = jsonDecode(buddiesJson);
+        _buddies.clear();
+        _buddies.addAll(decoded.cast<Map<String, dynamic>>());
+      }
+    } catch (e) {
+      // Start fresh on error
+      _buddies.clear();
+    }
     setState(() => _isLoading = false);
+  }
+
+  Future<void> _saveBuddies() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_buddiesKey, jsonEncode(_buddies));
+    } catch (e) {
+      // Ignore save errors
+    }
   }
 
   Future<void> _addBuddy() async {
@@ -39,19 +63,17 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
       return;
     }
 
-    final scaffoldMessenger = ScaffoldMessenger.of(context);
-    setState(() => _isLoading = true);
-    // Mock add - in production this would connect to Firebase/RevenueCat
-    await Future.delayed(const Duration(milliseconds: 500));
-    
-    if (!_isPremium && _buddies.isNotEmpty) {
-      setState(() => _isLoading = false);
-      scaffoldMessenger.showSnackBar(
-        const SnackBar(content: Text('Add more buddies with Premium!')),
-      );
+    final premium = context.read<PremiumService>();
+    if (!premium.isPremium && _buddies.isNotEmpty) {
+      // Show upgrade prompt instead of silent failure
+      _showUpgradePrompt();
       return;
     }
-    
+
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    setState(() => _isLoading = true);
+    await Future.delayed(const Duration(milliseconds: 300));
+
     _buddies.add({
       'id': const Uuid().v4(),
       'displayName': name,
@@ -60,52 +82,92 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
       'completedToday': 0,
       'totalHabits': 0,
     });
+    await _saveBuddies();
     _nameController.clear();
     setState(() => _isLoading = false);
-    
+
     scaffoldMessenger.showSnackBar(
       SnackBar(content: Text('$name added to your circle!')),
     );
   }
 
-  Future<void> _removeBuddy(String id) async {
-    setState(() {
-      _buddies.removeWhere((b) => b['id'] == id);
-    });
+  void _showUpgradePrompt() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.lock, color: AppColors.xpGold),
+            SizedBox(width: 8),
+            Text('Premium Required'),
+          ],
+        ),
+        content: const Text(
+          'You\'ve reached your free limit of 1 buddy.\n\n'
+          'Upgrade to Premium for unlimited accountability buddies!',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Not Now'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PremiumScreen()),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.xpGold,
+            ),
+            child: const Text('Upgrade'),
+          ),
+        ],
+      ),
+    );
   }
 
-  Future<void> _togglePremium() async {
-    setState(() => _isPremium = !_isPremium);
+  Future<void> _removeBuddy(String id) async {
+    _buddies.removeWhere((b) => b['id'] == id);
+    await _saveBuddies();
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    final premium = context.watch<PremiumService>();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Accountability Circle'),
         actions: [
           IconButton(
-            icon: Icon(_isPremium ? Icons.star : Icons.star_border),
-            onPressed: _togglePremium,
-            tooltip: _isPremium ? 'Premium Active' : 'Upgrade to Premium',
+            icon: Icon(premium.isPremium ? Icons.star : Icons.star_border),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const PremiumScreen()),
+            ),
+            tooltip: premium.isPremium ? 'Premium Active' : 'Upgrade to Premium',
           ),
         ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : _buildContent(context),
+          : _buildContent(context, premium),
     );
   }
 
-  Widget _buildContent(BuildContext context) {
+  Widget _buildContent(BuildContext context, PremiumService premium) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildHeaderCard(isDark),
+          _buildHeaderCard(isDark, premium),
           const SizedBox(height: 24),
           _buildAddBuddyCard(isDark),
           const SizedBox(height: 24),
@@ -115,12 +177,12 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     );
   }
 
-  Widget _buildHeaderCard(bool isDark) {
+  Widget _buildHeaderCard(bool isDark, PremiumService premium) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: isDark 
+          colors: isDark
               ? [AppColors.levelPurple.withValues(alpha: 0.3), AppColors.levelPurple.withValues(alpha: 0.1)]
               : [AppColors.levelPurple.withValues(alpha: 0.1), AppColors.levelPurple.withValues(alpha: 0.05)],
           begin: Alignment.topLeft,
@@ -131,11 +193,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
       ),
       child: Column(
         children: [
-          Icon(
-            Icons.people,
-            size: 48,
-            color: AppColors.levelPurple,
-          ),
+          Icon(Icons.people, size: 48, color: AppColors.levelPurple),
           const SizedBox(height: 12),
           Text(
             'Stay Accountable Together',
@@ -155,20 +213,35 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: _isPremium 
-                  ? AppColors.xpGold.withValues(alpha: 0.2)
-                  : AppColors.textSecondary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+          GestureDetector(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const PremiumScreen()),
             ),
-            child: Text(
-              _isPremium ? '⭐ Premium - Unlimited Buddies' : 'Free - 1 Buddy',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: _isPremium ? AppColors.xpGold : AppColors.textSecondary,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: premium.isPremium
+                    ? AppColors.xpGold.withValues(alpha: 0.2)
+                    : AppColors.textSecondary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!premium.isPremium) ...[
+                    Icon(Icons.lock, size: 12, color: AppColors.textSecondary),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    premium.isPremium ? '⭐ Premium - Unlimited Buddies' : 'Free - 1 Buddy',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: premium.isPremium ? AppColors.xpGold : AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -239,7 +312,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     if (_buddies.isEmpty) {
       return _buildEmptyState(isDark);
     }
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -286,11 +359,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
       ),
       child: Column(
         children: [
-          Icon(
-            Icons.people_outline,
-            size: 64,
-            color: AppColors.textSecondary,
-          ),
+          Icon(Icons.people_outline, size: 64, color: AppColors.textSecondary),
           const SizedBox(height: 16),
           Text(
             'No Buddies Yet',
@@ -383,11 +452,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
         const SizedBox(width: 4),
         Text(
           text,
-          style: TextStyle(
-            fontSize: 12,
-            color: color,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -397,7 +462,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     final completed = buddy['completedToday'] ?? 0;
     final total = buddy['totalHabits'] ?? 0;
     final percent = total > 0 ? ((completed / total) * 100).round() : 0;
-    
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
