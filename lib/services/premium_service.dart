@@ -1,9 +1,18 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'cloud_sync_service.dart';
+import 'revenuecat_service.dart';
 
-/// Premium tier management — backed by Firestore for cloud sync
-/// Falls back to local SharedPreferences if cloud is unavailable
+/// Premium tier management for QuestUp Pro
+///
+/// Data flows:
+/// - On purchase: RevenueCat → PremiumService → Firestore (cloud sync)
+/// - On restore: RevenueCat → PremiumService → Firestore → local cache
+/// - On fresh start: local cache → Firestore → RevenueCat
+///
+/// PremiumService is the single source of truth for the premium tier in the app.
 class PremiumService extends ChangeNotifier {
   static final PremiumService _instance = PremiumService._();
   factory PremiumService() => _instance;
@@ -34,14 +43,14 @@ class PremiumService extends ChangeNotifier {
     'unlimited_export',
   ];
 
-  /// Initialize from local cache first, then sync from cloud
+  /// Initialize: load local cache → sync from cloud → verify with RevenueCat
   Future<void> init() async {
     if (_initialized) return;
-    // Load local cache first (instant, no waiting)
     await _loadFromCache();
-    // Then refresh from cloud
     await _syncFromCloud();
+    await _syncFromRevenueCat();
     _initialized = true;
+    _startListeningForCustomerUpdates();
     notifyListeners();
   }
 
@@ -57,7 +66,6 @@ class PremiumService extends ChangeNotifier {
     }
   }
 
-  /// Save tier locally (called after cloud save succeeds)
   Future<void> _saveToCache() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -76,34 +84,91 @@ class PremiumService extends ChangeNotifier {
   /// Sync premium status from Firestore (source of truth for purchases)
   Future<void> _syncFromCloud() async {
     try {
-      final isPremium = await CloudSyncService.loadPremiumStatus();
-      if (isPremium && _tier == 0) {
-        // Cloud says premium but local doesn't — activate
+      final cloudHasPremium = await CloudSyncService.loadPremiumStatus();
+      if (cloudHasPremium && _tier == 0) {
         _tier = 1;
         await _saveToCache();
       }
     } catch (e) {
-      // Cloud unavailable — use local cache
+      debugPrint('PremiumService: cloud sync failed, using local cache');
     }
   }
 
-  /// Activate premium (both local and cloud)
+  /// Sync from RevenueCat — real-time check of actual purchase status
+  Future<void> _syncFromRevenueCat() async {
+    if (!RevenueCatService().isInitialized) return;
+    try {
+      final hasPro = await RevenueCatService.hasProEntitlement();
+      if (hasPro && _tier == 0) {
+        _tier = 1;
+        _purchaseType = 'subscription'; // assume sub unless we know otherwise
+        await _saveToCache();
+        // Sync back to cloud so other devices see it
+        await CloudSyncService.savePremiumStatus(
+          isPremium: true,
+          purchaseType: _purchaseType,
+          since: _premiumSince,
+        );
+      }
+    } catch (e) {
+      debugPrint('PremiumService: RevenueCat sync failed: $e');
+    }
+  }
+
+  /// Start listening for RevenueCat customer info updates
+  void _startListeningForCustomerUpdates() {
+    Purchases.addCustomerInfoUpdateListener((CustomerInfo info) async {
+      await _handleCustomerInfoUpdate(info);
+    });
+  }
+
+  Future<void> _handleCustomerInfoUpdate(CustomerInfo info) async {
+    const entitlementId = 'QuestUp Pro';
+    final entitlement = info.entitlements.all[entitlementId];
+    final wasPremium = _tier > 0;
+    final isNowPremium = entitlement?.isActive == true;
+
+    if (isNowPremium && !wasPremium) {
+      // Premium just activated
+      _tier = 1;
+      _purchaseType = entitlement?.productIdentifier.contains('lifetime') == true
+          ? 'lifetime'
+          : 'subscription';
+      _premiumSince = DateTime.now();
+      await _saveToCache();
+      await CloudSyncService.savePremiumStatus(
+        isPremium: true,
+        purchaseType: _purchaseType,
+        since: _premiumSince,
+      );
+      notifyListeners();
+    } else if (!isNowPremium && wasPremium) {
+      // Premium expired or was revoked
+      _tier = 0;
+      _purchaseType = '';
+      _premiumSince = null;
+      await _saveToCache();
+      notifyListeners();
+    }
+  }
+
+  /// Activate premium locally and sync to cloud
+  /// Called by RevenueCatService after a successful purchase
   Future<void> activatePremium({
     required bool isLifetime,
     DateTime? since,
+    CustomerInfo? customerInfo,
   }) async {
     _tier = 1;
     _purchaseType = isLifetime ? 'lifetime' : 'subscription';
     _premiumSince = since ?? DateTime.now();
 
-    // Save to cloud FIRST (source of truth for purchases)
     await CloudSyncService.savePremiumStatus(
       isPremium: true,
       purchaseType: _purchaseType,
       since: _premiumSince,
     );
 
-    // Then cache locally
     await _saveToCache();
     notifyListeners();
   }
@@ -116,9 +181,23 @@ class PremiumService extends ChangeNotifier {
     await activatePremium(isLifetime: false);
   }
 
-  /// Restore purchases — checks cloud, then falls back to RevenueCat
+  /// Restore purchases — tries RevenueCat first, falls back to cloud
   Future<bool> restorePurchases() async {
-    // First check cloud status
+    // Try RevenueCat restore first
+    final result = await RevenueCatService.restorePurchases();
+    if (result.success) {
+      await activatePremium(
+        isLifetime: result.customerInfo?.entitlements.all['QuestUp Pro']
+                ?.productIdentifier
+                .contains('lifetime') ==
+            true,
+        since: DateTime.now(),
+        customerInfo: result.customerInfo,
+      );
+      return true;
+    }
+
+    // Fall back to cloud status
     final cloudHasPremium = await CloudSyncService.loadPremiumStatus();
     if (cloudHasPremium) {
       _tier = 1;
@@ -127,7 +206,6 @@ class PremiumService extends ChangeNotifier {
       return true;
     }
 
-    // TODO: RevenueCat restore
     return false;
   }
 
@@ -144,7 +222,8 @@ class PremiumService extends ChangeNotifier {
       PremiumFeatureInfo(
         key: 'ai_insights',
         name: 'Deep AI Insights',
-        description: 'Streak forecasts, pattern analysis, and smart habit tips powered by on-device AI',
+        description:
+            'Streak forecasts, pattern analysis, and smart habit tips powered by on-device AI',
         icon: Icons.psychology,
         freeAccess: false,
       ),

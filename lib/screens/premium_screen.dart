@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/premium_service.dart';
+import '../services/revenuecat_service.dart';
 import '../theme/colors.dart';
 
 class PremiumScreen extends StatelessWidget {
@@ -470,89 +471,104 @@ class PremiumScreen extends StatelessWidget {
     );
   }
 
-  void _handleLifetimePurchase(BuildContext context) {
+  void _handleLifetimePurchase(BuildContext context) async {
+    // Show loading
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Row(
+      barrierDismissible: false,
+      builder: (ctx) => const AlertDialog(
+        content: Row(
           children: [
-            Icon(Icons.workspace_premium, color: AppColors.xpGold),
-            SizedBox(width: 8),
-            Text('Lifetime Purchase'),
+            SizedBox(
+              width: 20, height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 16),
+            Text('Processing...'),
           ],
         ),
-        content: const Text(
-          'This would process a one-time payment of \$29.99.\n\n'
-          'You\'d get lifetime access to all premium features — no subscription ever.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              // Demo: activate lifetime locally
-              await PremiumService().activateLifetime();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('⭐ Lifetime Pro activated! (Demo mode)'),
-                    backgroundColor: Color(0xFF1E1E1E),
-                  ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.xpGold),
-            child: const Text('Confirm — \$29.99'),
-          ),
-        ],
       ),
     );
+
+    final result = await RevenueCatService.purchaseLifetime();
+
+    if (!context.mounted) return;
+    Navigator.pop(context); // Close loading dialog
+
+    if (result.success) {
+      await PremiumService().activatePremium(
+        isLifetime: true,
+        customerInfo: result.customerInfo,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('⭐ Lifetime Pro activated! Welcome to QuestUp Pro.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result.message),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: AppColors.healthRed,
+          ),
+        );
+      }
+    }
   }
 
-  void _handleSubscription(BuildContext context) {
+  void _handleSubscription(BuildContext context) async {
+    // Show loading
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Row(
+      barrierDismissible: false,
+      builder: (ctx) => const AlertDialog(
+        content: Row(
           children: [
-            Icon(Icons.loop, color: AppColors.levelPurple),
-            SizedBox(width: 8),
-            Text('Start Subscription'),
+            SizedBox(
+              width: 20, height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 16),
+            Text('Processing...'),
           ],
         ),
-        content: const Text(
-          'This would start a 7-day free trial.\n\n'
-          'After the trial, you\'ll be charged \$4.99/month.\n'
-          'Cancel anytime from your account settings.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Not Now'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              // Demo: activate subscription locally
-              await PremiumService().activateSubscription();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('⭐ Premium activated! (Demo mode)'),
-                    backgroundColor: Color(0xFF1E1E1E),
-                  ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.levelPurple),
-            child: const Text('Start Free Trial'),
-          ),
-        ],
       ),
     );
+
+    final result = await RevenueCatService.purchaseMonthly();
+
+    if (!context.mounted) return;
+    Navigator.pop(context); // Close loading dialog
+
+    if (result.success) {
+      await PremiumService().activatePremium(
+        isLifetime: false,
+        customerInfo: result.customerInfo,
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('⭐ QuestUp Pro activated! Welcome aboard.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result.message),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: AppColors.healthRed,
+          ),
+        );
+      }
+    }
   }
 
   String _formatDate(DateTime? date) {

@@ -9,6 +9,7 @@ import 'providers/theme_provider.dart';
 import 'services/notification_service.dart';
 import 'services/cloud_sync_service.dart';
 import 'services/premium_service.dart';
+import 'services/revenuecat_service.dart';
 import 'screens/onboarding_screen.dart';
 import 'main_navigation.dart';
 
@@ -23,6 +24,9 @@ void main() async {
 
   // Initialize Firebase and cloud sync first
   CloudSyncService.initialize();
+
+  // Initialize RevenueCat (IAP) — after Firebase so we have a user ID to associate purchases with
+  await RevenueCatService.initialize();
 
   // Initialize notifications (mobile only)
   if (!kIsWeb) {

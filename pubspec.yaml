@@ -33,6 +33,8 @@ dependencies:
   
   # For web version detection
   universal_html: ^2.2.4
+  purchases_flutter: ^10.0.1
+  purchases_ui_flutter: ^10.0.1
 
 dev_dependencies:
   flutter_test:
