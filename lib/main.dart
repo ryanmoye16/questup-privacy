@@ -7,6 +7,7 @@ import 'providers/user_provider.dart';
 import 'providers/quest_chain_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/notification_service.dart';
+import 'services/accountability_service.dart';
 import 'services/cloud_sync_service.dart';
 import 'services/premium_service.dart';
 import 'services/revenuecat_service.dart';
@@ -48,6 +49,10 @@ void main() async {
     await HabitProvider.rescheduleAllReminders(habitProvider.habits);
   }
 
+  // Initialize AccountabilityService and wire it to premium status
+  final accountabilityService = AccountabilityService();
+  accountabilityService.watchPremium(premiumService);
+
   runApp(
     MultiProvider(
       providers: [
@@ -56,6 +61,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => QuestChainProvider()),
         ChangeNotifierProvider.value(value: themeProvider),
         ChangeNotifierProvider.value(value: premiumService),
+        ChangeNotifierProvider.value(value: accountabilityService),
       ],
       child: const QuestUpApp(),
     ),

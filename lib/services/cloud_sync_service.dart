@@ -195,6 +195,14 @@ class CloudSyncService {
         'premiumPurchaseType': '',
         'premiumSince': null,
       }, SetOptions(merge: true));
+      // Index email for buddy lookup
+      final email = user.email?.trim().toLowerCase();
+      if (email != null && email.isNotEmpty) {
+        await _firestore!.collection('users_by_email').doc(email).set({
+          'uid': user.uid,
+          'displayName': displayName,
+        }, SetOptions(merge: true));
+      }
     } catch (e) {
       debugPrint('Failed to create user doc: $e');
     }
@@ -317,6 +325,33 @@ class CloudSyncService {
       return doc?.data() != null;
     } catch (e) {
       return false;
+    }
+  }
+
+  static Future<Map<String, dynamic>?> findUserByEmail(String email) async {
+    if (!_instance._isInitialized) return null;
+    final normalized = email.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+    try {
+      final doc = await _instance._firestore?.collection('users_by_email')
+          .doc(normalized)
+          .get();
+      if (doc?.data() == null) return null;
+      final uid = doc!.data()!['uid'] as String;
+      final userDoc = await _instance._firestore?.collection('users')
+          .doc(uid)
+          .get();
+      if (userDoc?.data() == null) return null;
+      return {
+        'uid': uid,
+        'displayName': userDoc!.data()!['displayName'] ?? 'Unknown',
+        'level': userDoc.data()!['level'] ?? 1,
+        'streak': userDoc.data()!['longestStreak'] ?? 0,
+        'email': normalized,
+      };
+    } catch (e) {
+      debugPrint('Failed to find user by email: $e');
+      return null;
     }
   }
 }
