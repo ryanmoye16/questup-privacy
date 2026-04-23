@@ -25,6 +25,28 @@ class UserProvider extends ChangeNotifier {
     }
   }
 
+  /// Load user profile from cloud and persist to local storage.
+  /// Call this right after sign-in/sign-up so the new account's data
+  /// (especially displayName) overwrites any stale anonymous data.
+  Future<void> loadFromCloud() async {
+    final cloudUser = await CloudSyncService.loadUserProfile();
+    if (cloudUser != null) {
+      _user = cloudUser;
+      await _saveUser();
+      notifyListeners();
+    }
+  }
+
+  /// Overwrite the current user profile with cloud data. Use after
+  /// account creation so the real displayName replaces 'Adventurer'.
+  Future<void> overwriteWithCloudProfile() async {
+    final cloudUser = await CloudSyncService.loadUserProfile();
+    if (cloudUser != null) {
+      _user = cloudUser;
+      notifyListeners();
+    }
+  }
+
   Future<void> _saveUser() async {
     final userJson = jsonEncode(_user.toJson());
     await _prefs?.setString(_userKey, userJson);

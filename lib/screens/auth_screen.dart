@@ -402,10 +402,13 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() => _isLoading = false);
 
     if (result.success) {
-      // Update local name if signing in
-      if (!_isSignUp && result.user?.displayName != null) {
-        // User signed in — load their cloud data
-        await PremiumService().init();
+      // Reload from cloud to get the just-created account's profile
+      // (which overwrites the anonymous 'Adventurer' default)
+      await PremiumService().init();
+      if (_isSignUp) {
+        // UserProvider loads locally by default — pull the cloud profile
+        // to get the real displayName they just signed up with
+        await CloudSyncService.loadUserProfile();
       }
       _navigateToMain();
     } else {
