@@ -123,104 +123,176 @@ class _InsightsScreenState extends State<InsightsScreen> {
   }
 
   Widget _buildLockedState(bool isDark) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: AppColors.levelPurple.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.lock, size: 64, color: AppColors.levelPurple),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Deep AI Insights',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Unlock advanced streak forecasts, pattern analysis, habit clustering, and personalized tips — all powered by on-device AI.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: isDark ? Colors.white70 : AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                children: [
-                  _buildLockedFeature(isDark, 'Streak Risk Forecast', Icons.trending_down),
-                  const Divider(height: 1),
-                  _buildLockedFeature(isDark, 'Habit Pattern Analysis', Icons.psychology),
-                  const Divider(height: 1),
-                  _buildLockedFeature(isDark, 'Habit Clustering', Icons.group_work),
-                  const Divider(height: 1),
-                  _buildLockedFeature(isDark, 'Smart Tips Per Habit', Icons.lightbulb),
-                  const Divider(height: 1),
-                  _buildLockedFeature(isDark, 'Weekly XP Predictions', Icons.bar_chart),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const PremiumScreen()),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.levelPurple,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
-                  'Unlock with Premium',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-          ],
-        ),
+    final habitProvider = context.read<HabitProvider>();
+    final habits = habitProvider.habits.where((h) => !h.isArchived).toList();
+    final todayCompleted = habits.where((h) => h.isCompletedToday()).length;
+    final todayTotal = habits.length;
+    final totalCompletions = habitProvider.getTotalCompletions();
+    final longestStreak = habitProvider.getLongestStreak();
+    final completionRate = habitProvider.getCompletionRate();
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionHeader('Today\'s Progress', isDark),
+          const SizedBox(height: 12),
+          _buildTodayProgressCard(isDark, todayCompleted, todayTotal),
+          const SizedBox(height: 24),
+          _buildSectionHeader('Your Stats', isDark),
+          const SizedBox(height: 12),
+          _buildFreeStatsRow(isDark, totalCompletions, longestStreak, completionRate),
+          const SizedBox(height: 24),
+          _buildSectionHeader('This Week', isDark),
+          const SizedBox(height: 12),
+          _buildWeeklyOverview(isDark, habitProvider),
+          const SizedBox(height: 24),
+          _buildPremiumUpsell(isDark),
+        ],
       ),
     );
   }
 
-  Widget _buildLockedFeature(bool isDark, String name, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
+  Widget _buildFreeStatsRow(bool isDark, int totalCompletions, int longestStreak, int rate) {
+    return Row(
+      children: [
+        Expanded(child: _buildStatBox(isDark, 'Total Done', '$totalCompletions', Icons.check_circle, AppColors.limeGreen)),
+        const SizedBox(width: 8),
+        Expanded(child: _buildStatBox(isDark, 'Best Streak', '$longestStreak days', Icons.local_fire_department, AppColors.streakFire)),
+        const SizedBox(width: 8),
+        Expanded(child: _buildStatBox(isDark, 'Today', '$rate%', Icons.today, AppColors.cyan)),
+      ],
+    );
+  }
+
+  Widget _buildStatBox(bool isDark, String label, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+      ),
+      child: Column(
         children: [
-          Icon(icon, size: 20, color: AppColors.levelPurple),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              name,
-              style: TextStyle(
-                fontSize: 14,
-                color: isDark ? Colors.white : AppColors.textPrimary,
-              ),
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 4),
+          Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: isDark ? Colors.white : AppColors.textPrimary)),
+          Text(label, style: TextStyle(fontSize: 10, color: isDark ? Colors.white70 : AppColors.textSecondary)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTodayProgressCard(bool isDark, int completed, int total) {
+    final percent = total > 0 ? ((completed / total) * 100).round() : 0;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.limeGreen.withValues(alpha: 0.15), AppColors.limeGreen.withValues(alpha: 0.05)],
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.limeGreen.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('$completed / $total quests done today', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: isDark ? Colors.white : AppColors.textPrimary)),
+              Text('$percent%', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.limeGreen)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(value: total > 0 ? completed / total : 0, minHeight: 8,
+              backgroundColor: AppColors.textSecondary.withValues(alpha: 0.2),
+              valueColor: const AlwaysStoppedAnimation(AppColors.limeGreen)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWeeklyOverview(bool isDark, HabitProvider habitProvider) {
+    final summary = habitProvider.getWeeklySummary();
+    final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: List.generate(7, (i) {
+              final stats = i < summary.length ? summary[i] : {'total': 0, 'completed': 0};
+              final total = stats['total'] ?? 0;
+              final completed = stats['completed'] ?? 0;
+              final done = total > 0 && completed == total;
+              return Column(
+                children: [
+                  Text(days[i], style: TextStyle(fontSize: 10, color: isDark ? Colors.white70 : AppColors.textSecondary)),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: 28, height: 28,
+                    decoration: BoxDecoration(
+                      color: done ? AppColors.limeGreen.withValues(alpha: 0.2) : (isDark ? Colors.white10 : Colors.grey.withValues(alpha: 0.1)),
+                      shape: BoxShape.circle,
+                      border: done ? Border.all(color: AppColors.limeGreen) : null,
+                    ),
+                    child: Center(
+                      child: done ? const Icon(Icons.check, size: 14, color: AppColors.limeGreen) : null,
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPremiumUpsell(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.levelPurple.withValues(alpha: 0.2), AppColors.levelPurple.withValues(alpha: 0.05)],
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.levelPurple.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.psychology, color: AppColors.levelPurple, size: 24),
+              const SizedBox(width: 8),
+              Text('Deep AI Insights', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: isDark ? Colors.white : AppColors.textPrimary)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text('Unlock streak forecasts, pattern analysis, habit clustering, and personalized tips powered by on-device AI.', style: TextStyle(fontSize: 13, color: isDark ? Colors.white70 : AppColors.textSecondary)),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumScreen())),
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.levelPurple, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              child: const Text('Unlock with Premium', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
-          Icon(Icons.lock, size: 16, color: AppColors.textSecondary),
         ],
       ),
     );
