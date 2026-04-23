@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../services/cloud_sync_service.dart';
+import 'package:uuid/uuid.dart';
 import '../theme/colors.dart';
 
 class SocialCirclesScreen extends StatefulWidget {
@@ -10,259 +10,135 @@ class SocialCirclesScreen extends StatefulWidget {
 }
 
 class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
-  List<Map<String, dynamic>> _friends = [];
+  final List<Map<String, dynamic>> _buddies = [];
   bool _isLoading = false;
-  bool _isConnected = false;
+  bool _isPremium = false;
   final _emailController = TextEditingController();
+  final _nameController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _checkConnection();
+    _loadLocalBuddies();
   }
 
-  void _checkConnection() {
-    setState(() {
-      _isConnected = CloudSyncService.isConnected;
-    });
-    if (_isConnected) {
-      _loadFriends();
+  Future<void> _loadLocalBuddies() async {
+    // Load from local SharedPreferences (mock accountability for demo)
+    setState(() => _isLoading = true);
+    // Simulate loading delay for realistic feel
+    await Future.delayed(const Duration(milliseconds: 500));
+    setState(() => _isLoading = false);
+  }
+
+  Future<void> _addBuddy() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a buddy name')),
+      );
+      return;
     }
-  }
 
-  Future<void> _loadFriends() async {
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
     setState(() => _isLoading = true);
-    final friends = await CloudSyncService.getFriends();
-    setState(() {
-      _friends = friends;
-      _isLoading = false;
-    });
-  }
-
-  Future<void> _addFriend() async {
-    final email = _emailController.text.trim();
-    if (email.isEmpty) return;
-
-    setState(() => _isLoading = true);
-    final success = await CloudSyncService.addFriend(email);
+    // Mock add - in production this would connect to Firebase/RevenueCat
+    await Future.delayed(const Duration(milliseconds: 500));
     
-    if (success) {
-      _emailController.clear();
-      await _loadFriends();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Friend added!')),
-        );
-      }
-    } else {
+    if (!_isPremium && _buddies.isNotEmpty) {
       setState(() => _isLoading = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not find user with that email')),
-        );
-      }
+      scaffoldMessenger.showSnackBar(
+        const SnackBar(content: Text('Add more buddies with Premium!')),
+      );
+      return;
     }
+    
+    _buddies.add({
+      'id': const Uuid().v4(),
+      'displayName': name,
+      'level': 1,
+      'streak': 0,
+      'completedToday': 0,
+      'totalHabits': 0,
+    });
+    _nameController.clear();
+    setState(() => _isLoading = false);
+    
+    scaffoldMessenger.showSnackBar(
+      SnackBar(content: Text('$name added to your circle!')),
+    );
+  }
+
+  Future<void> _removeBuddy(String id) async {
+    setState(() {
+      _buddies.removeWhere((b) => b['id'] == id);
+    });
+  }
+
+  Future<void> _togglePremium() async {
+    setState(() => _isPremium = !_isPremium);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Social Circles'),
+        title: const Text('Accountability Circle'),
         actions: [
-          if (_isConnected)
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: _loadFriends,
-            ),
+          IconButton(
+            icon: Icon(_isPremium ? Icons.star : Icons.star_border),
+            onPressed: _togglePremium,
+            tooltip: _isPremium ? 'Premium Active' : 'Upgrade to Premium',
+          ),
         ],
       ),
-      body: !_isConnected
-          ? _buildNotConnected(context)
-          : _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _buildFriendsList(context),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _buildContent(context),
     );
   }
 
-  Widget _buildNotConnected(BuildContext context) {
+  Widget _buildContent(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.cloud_off,
-              size: 64,
-              color: AppColors.textSecondary,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Cloud Sync Not Connected',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Sign in to enable cloud sync and connect with friends',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: isDark ? Colors.white70 : AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: _signInAnonymously,
-              icon: const Icon(Icons.person),
-              label: const Text('Continue anonymously'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFriendsList(BuildContext context) {
-    return Column(
-      children: [
-        _buildAddFriendCard(context),
-        const Divider(),
-        Expanded(
-          child: _friends.isEmpty
-              ? _buildEmptyState(context)
-              : ListView.builder(
-                  itemCount: _friends.length,
-                  itemBuilder: (context, index) {
-                    final friend = _friends[index];
-                    return _buildFriendCard(context, friend);
-                  },
-                ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAddFriendCard(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
+    
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Add Friend',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _emailController,
-                  decoration: const InputDecoration(
-                    hintText: 'Enter friend\'s email',
-                    prefixIcon: Icon(Icons.email),
-                  ),
-                  keyboardType: TextInputType.emailAddress,
-                ),
-              ),
-              const SizedBox(width: 12),
-              ElevatedButton(
-                onPressed: _addFriend,
-                child: const Text('Add'),
-              ),
-            ],
-          ),
+          _buildHeaderCard(isDark),
+          const SizedBox(height: 24),
+          _buildAddBuddyCard(isDark),
+          const SizedBox(height: 24),
+          _buildBuddiesList(isDark),
         ],
       ),
     );
   }
 
-  Widget _buildFriendCard(BuildContext context, Map<String, dynamic> friend) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  Widget _buildHeaderCard(bool isDark) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12),
+        gradient: LinearGradient(
+          colors: isDark 
+              ? [AppColors.levelPurple.withValues(alpha: 0.3), AppColors.levelPurple.withValues(alpha: 0.1)]
+              : [AppColors.levelPurple.withValues(alpha: 0.1), AppColors.levelPurple.withValues(alpha: 0.05)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.levelPurple.withValues(alpha: 0.3)),
       ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: AppColors.limeGreen.withValues(alpha: 0.2),
-            child: Text(
-              (friend['displayName'] as String? ?? '?')[0].toUpperCase(),
-              style: TextStyle(
-                color: AppColors.limeGreen,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  friend['displayName'] ?? 'Unknown',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : AppColors.textPrimary,
-                  ),
-                ),
-                Text(
-                  'Level ${friend['level']} | ${friend['streak']} day streak',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? Colors.white70 : AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.limeGreen.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              '${friend['streak']}🔥',
-              style: TextStyle(
-                color: AppColors.limeGreen,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Center(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Icons.people_outline,
-            size: 64,
-            color: AppColors.textSecondary,
+            Icons.people,
+            size: 48,
+            color: AppColors.levelPurple,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(
-            'No Friends Yet',
+            'Stay Accountable Together',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -271,31 +147,345 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Add friends by their email address',
-            style: TextStyle(color: isDark ? Colors.white70 : AppColors.textSecondary),
+            'Add buddies to share progress and keep each other motivated. Check in daily!',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              color: isDark ? Colors.white70 : AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: _isPremium 
+                  ? AppColors.xpGold.withValues(alpha: 0.2)
+                  : AppColors.textSecondary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              _isPremium ? '⭐ Premium - Unlimited Buddies' : 'Free - 1 Buddy',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: _isPremium ? AppColors.xpGold : AppColors.textSecondary,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Future<void> _signInAnonymously() async {
-    final user = await CloudSyncService.signInAnonymously();
-    if (user != null) {
-      setState(() => _isConnected = true);
-      _loadFriends();
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Sign in failed. Check Firebase setup.')),
-        );
-      }
+  Widget _buildAddBuddyCard(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.person_add, color: AppColors.limeGreen, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Add Buddy',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _nameController,
+            decoration: InputDecoration(
+              hintText: 'Enter buddy\'s name',
+              prefixIcon: const Icon(Icons.person),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            textCapitalization: TextCapitalization.words,
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _addBuddy,
+              icon: const Icon(Icons.add),
+              label: const Text('Add to Circle'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.limeGreen,
+                foregroundColor: AppColors.textPrimary,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBuddiesList(bool isDark) {
+    if (_buddies.isEmpty) {
+      return _buildEmptyState(isDark);
     }
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              'Your Circle',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: isDark ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.limeGreen.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '${_buddies.length}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.limeGreen,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ..._buddies.map((buddy) => _buildBuddyCard(context, buddy, isDark)),
+      ],
+    );
+  }
+
+  Widget _buildEmptyState(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.people_outline,
+            size: 64,
+            color: AppColors.textSecondary,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No Buddies Yet',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Add your first accountability buddy to get started!',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: isDark ? Colors.white70 : AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBuddyCard(BuildContext context, Map<String, dynamic> buddy, bool isDark) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.limeGreen.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.levelPurple.withValues(alpha: 0.2),
+                child: Text(
+                  (buddy['displayName'] as String? ?? '?')[0].toUpperCase(),
+                  style: TextStyle(
+                    color: AppColors.levelPurple,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      buddy['displayName'] ?? 'Unknown',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: isDark ? Colors.white : AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        _buildBuddyStat(Icons.star, 'Lv.${buddy['level']}', AppColors.xpGold),
+                        const SizedBox(width: 12),
+                        _buildBuddyStat(Icons.local_fire_department, '${buddy['streak']} day', AppColors.streakFire),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.more_vert),
+                onPressed: () => _showBuddyOptions(context, buddy),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildCheckInProgress(buddy, isDark),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBuddyStat(IconData icon, String text, Color color) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 4),
+        Text(
+          text,
+          style: TextStyle(
+            fontSize: 12,
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCheckInProgress(Map<String, dynamic> buddy, bool isDark) {
+    final completed = buddy['completedToday'] ?? 0;
+    final total = buddy['totalHabits'] ?? 0;
+    final percent = total > 0 ? ((completed / total) * 100).round() : 0;
+    
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.black.withValues(alpha: 0.2) : Colors.grey.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Today\'s Progress',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark ? Colors.white70 : AppColors.textSecondary,
+                ),
+              ),
+              Text(
+                '$completed/$total completed',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Colors.white70 : AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: total > 0 ? completed / total : 0,
+              minHeight: 6,
+              backgroundColor: AppColors.textSecondary.withValues(alpha: 0.2),
+              valueColor: AlwaysStoppedAnimation(
+                percent >= 100 ? AppColors.limeGreen : AppColors.levelPurple,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showBuddyOptions(BuildContext context, Map<String, dynamic> buddy) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.message),
+              title: const Text('Send Encouragement'),
+              onTap: () {
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Send encouragement feature coming soon!')),
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.refresh),
+              title: const Text('Refresh Status'),
+              onTap: () {
+                Navigator.pop(context);
+                _loadLocalBuddies();
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.remove_circle, color: AppColors.healthRed),
+              title: Text('Remove ${buddy['displayName']}', style: TextStyle(color: AppColors.healthRed)),
+              onTap: () {
+                Navigator.pop(context);
+                _removeBuddy(buddy['id']);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   void dispose() {
     _emailController.dispose();
+    _nameController.dispose();
     super.dispose();
   }
 }

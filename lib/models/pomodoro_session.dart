@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 
 enum PomodoroState { idle, working, onBreak, paused }
 
@@ -17,6 +19,8 @@ class PomodoroSession {
   final void Function()? onComplete;
   final void Function(int seconds)? onTick;
   
+  static const String _prefsKey = 'pomodoro_stats';
+  
   PomodoroSession({
     this.workDuration = 25,
     this.shortBreakDuration = 5,
@@ -24,7 +28,35 @@ class PomodoroSession {
     this.sessionsBeforeLongBreak = 4,
     this.onComplete,
     this.onTick,
-  });
+  }) {
+    _loadStats();
+  }
+  
+  Future<void> _loadStats() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final data = prefs.getString(_prefsKey);
+      if (data != null) {
+        final json = jsonDecode(data);
+        completedSessions = json['completedSessions'] ?? 0;
+        totalFocusMinutes = json['totalFocusMinutes'] ?? 0;
+      }
+    } catch (e) {
+      // Ignore - use defaults
+    }
+  }
+  
+  Future<void> _saveStats() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefsKey, jsonEncode({
+        'completedSessions': completedSessions,
+        'totalFocusMinutes': totalFocusMinutes,
+      }));
+    } catch (e) {
+      // Ignore save failures
+    }
+  }
   
   void startWork() {
     _timer?.cancel();
@@ -66,6 +98,7 @@ class PomodoroSession {
     if (state == PomodoroState.working) {
       completedSessions++;
       totalFocusMinutes += workDuration;
+      _saveStats();
       startBreak();
     } else if (state == PomodoroState.onBreak) {
       startWork();
@@ -88,6 +121,7 @@ class PomodoroSession {
     if (state == PomodoroState.working) {
       completedSessions++;
       totalFocusMinutes += workDuration;
+      _saveStats();
       startBreak();
     } else if (state == PomodoroState.onBreak) {
       startWork();

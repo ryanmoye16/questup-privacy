@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -19,12 +20,20 @@ void main() async {
     statusBarIconBrightness: Brightness.dark,
   ));
 
-  // Initialize Firebase
-  await CloudSyncService.initialize();
+  // Initialize Firebase (graceful failure for web/non-configured platforms)
+  if (!kIsWeb) {
+    try {
+      await CloudSyncService.initialize();
+    } catch (e) {
+      debugPrint('Cloud sync not available: $e');
+    }
+  }
 
-  // Initialize notifications
-  final notificationService = NotificationService();
-  await notificationService.initialize();
+  // Initialize notifications (mobile only)
+  if (!kIsWeb) {
+    final notificationService = NotificationService();
+    await notificationService.initialize();
+  }
 
   // Initialize ThemeProvider and load saved preferences
   final themeProvider = ThemeProvider();

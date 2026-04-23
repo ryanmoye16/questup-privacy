@@ -139,7 +139,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               Icon(Icons.link, color: AppColors.limeGreen, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Link to Habit',
+                'Link to Habit (earn bonus XP)',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: isDark ? Colors.white : AppColors.textPrimary,
@@ -161,25 +161,70 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               runSpacing: 8,
               children: dailyHabits.map((habit) {
                 final isSelected = _linkedHabitId == habit.id;
-                return ChoiceChip(
-                  label: Text(habit.name),
-                  selected: isSelected,
-                  onSelected: (selected) {
+                final isCompleted = context.watch<HabitProvider>().isCompletedToday(habit.id);
+                return GestureDetector(
+                  onTap: () {
                     setState(() {
-                      _linkedToHabit = selected;
-                      _linkedHabitId = selected ? habit.id : null;
+                      _linkedToHabit = !isSelected;
+                      _linkedHabitId = !isSelected ? habit.id : null;
                     });
                   },
-                  selectedColor: AppColors.limeGreen.withValues(alpha: 0.3),
-                  backgroundColor: isDark ? const Color(0xFF3A3A3A) : Colors.grey[200],
-                  labelStyle: TextStyle(
-                    color: isSelected 
-                        ? AppColors.limeGreen 
-                        : (isDark ? Colors.white : AppColors.textPrimary),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isSelected 
+                          ? AppColors.limeGreen.withValues(alpha: 0.3)
+                          : (isDark ? const Color(0xFF3A3A3A) : Colors.grey[200]),
+                      borderRadius: BorderRadius.circular(20),
+                      border: isSelected 
+                          ? Border.all(color: AppColors.limeGreen, width: 2)
+                          : null,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isCompleted)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Icon(Icons.check_circle, size: 14, color: AppColors.limeGreen),
+                          ),
+                        Text(
+                          habit.name,
+                          style: TextStyle(
+                            color: isSelected 
+                                ? AppColors.limeGreen 
+                                : (isDark ? Colors.white : AppColors.textPrimary),
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               }).toList(),
             ),
+          if (_linkedHabitId != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.xpGold.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.star, size: 12, color: AppColors.xpGold),
+                  const SizedBox(width: 4),
+                  Text(
+                    '+5 XP bonus on completion',
+                    style: TextStyle(fontSize: 10, color: AppColors.xpGold),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
