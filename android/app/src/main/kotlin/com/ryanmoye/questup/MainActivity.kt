@@ -1,4 +1,4 @@
-package com.example.questup
+package com.ryanmoye.questup
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.questup"
+    namespace = "com.ryanmoye.questup"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.questup"
+        applicationId = "com.ryanmoye.questup"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
