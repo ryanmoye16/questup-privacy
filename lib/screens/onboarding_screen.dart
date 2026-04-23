@@ -4,6 +4,8 @@ import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../theme/colors.dart';
 import '../main_navigation.dart';
+import '../services/premium_service.dart';
+import 'auth_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -35,9 +37,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: PageView(
                 controller: _pageController,
                 onPageChanged: (index) => setState(() => _currentPage = index),
+                physics: const ClampingScrollPhysics(),
                 children: [
                   _buildWelcomePage(),
                   _buildNamePage(),
+                  _buildAuthPage(),
                   _buildReadyPage(),
                 ],
               ),
@@ -160,6 +164,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  Widget _buildAuthPage() {
+    return AuthScreen(
+      getDisplayName: () => _nameController.text,
+      onSkip: () {
+        // Skip to ready page
+        _pageController.nextPage(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      },
+    );
+  }
+
   Widget _buildReadyPage() {
     return Padding(
       padding: const EdgeInsets.all(32),
@@ -180,7 +197,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 48),
           const Text(
-            'You\'re all set!',
+            "You're all set!",
             style: TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.bold,
@@ -190,7 +207,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Create your first quest and start your journey. Don\'t worry — we\'ll help you build great habits step by step.',
+            'Create your first quest and start your journey. '
+            "Don't worry — we'll help you build great habits step by step.",
             style: TextStyle(
               fontSize: 16,
               color: AppColors.textSecondary,
@@ -237,7 +255,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buildIndicators() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(3, (index) {
+      children: List.generate(4, (index) {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -255,6 +273,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildButtons() {
+    // Auth page has its own buttons — hide the nav buttons there
+    if (_currentPage == 2) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Row(
@@ -276,7 +298,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             flex: _currentPage == 0 ? 1 : 1,
             child: ElevatedButton(
               onPressed: () {
-                if (_currentPage < 2) {
+                if (_currentPage < 3) {
                   if (_currentPage == 1 && _nameController.text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
@@ -294,7 +316,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   _finishOnboarding();
                 }
               },
-              child: Text(_currentPage == 2 ? 'Start Questing!' : 'Next'),
+              child: Text(_currentPage == 3 ? 'Start Questing!' : 'Next'),
             ),
           ),
         ],
@@ -309,8 +331,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final userProvider = context.read<UserProvider>();
     final habitProvider = context.read<HabitProvider>();
     await userProvider.completeOnboarding();
-    // Add sample habits for new users
     await habitProvider.addSampleHabitsIfEmpty();
+    await PremiumService().init();
     if (mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const MainNavigation()),
