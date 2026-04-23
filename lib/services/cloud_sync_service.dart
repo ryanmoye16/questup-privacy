@@ -17,9 +17,12 @@ class CloudSyncService {
   bool _isSigningIn = false;
 
   bool get isInitialized => _isInitialized;
-  bool get isSignedIn => _auth?.currentUser != null;
-  String? get userId => _auth?.currentUser?.uid;
-  User? get currentUser => _auth?.currentUser;
+  String? get _uid => _auth?.currentUser?.uid;
+  User? get _user => _auth?.currentUser;
+  static String? get userId => _instance._uid;
+  static User? get currentUser => _instance._user;
+  static bool get isSignedIn =>
+      _instance._isInitialized && _instance._auth?.currentUser != null;
 
   /// Initialize Firebase and set up auth state listener
   static Future<void> initialize() async {
@@ -58,7 +61,8 @@ class CloudSyncService {
   }
 
   /// Sign in with email and password
-  static Future<AuthResult> signInWithEmail(String email, String password) async {
+  static Future<AuthResult> signInWithEmail(
+      String email, String password) async {
     if (!_instance._isInitialized) {
       return AuthResult(success: false, message: 'Cloud not available');
     }
@@ -68,11 +72,13 @@ class CloudSyncService {
         password: password,
       );
       if (result?.user != null) {
-        return AuthResult(success: true, message: 'Success', user: result!.user);
+        return AuthResult(
+            success: true, message: 'Success', user: result!.user);
       }
       return AuthResult(success: false, message: 'Sign in failed');
     } on FirebaseAuthException catch (e) {
-      return AuthResult(success: false, message: _authErrorMessage(e.code));
+      return AuthResult(
+          success: false, message: _authErrorMessage(e.code));
     } catch (e) {
       return AuthResult(success: false, message: 'Sign in failed: $e');
     }
@@ -96,12 +102,15 @@ class CloudSyncService {
         // Update display name
         await result!.user!.updateDisplayName(displayName);
         // Create user document in Firestore
-        await _instance._createUserDocument(result.user!, displayName: displayName);
-        return AuthResult(success: true, message: 'Success', user: result.user);
+        await _instance._createUserDocument(result.user!,
+            displayName: displayName);
+        return AuthResult(
+            success: true, message: 'Success', user: result.user);
       }
       return AuthResult(success: false, message: 'Sign up failed');
     } on FirebaseAuthException catch (e) {
-      return AuthResult(success: false, message: _authErrorMessage(e.code));
+      return AuthResult(
+          success: false, message: _authErrorMessage(e.code));
     } catch (e) {
       return AuthResult(success: false, message: 'Sign up failed: $e');
     }
@@ -118,22 +127,30 @@ class CloudSyncService {
   }
 
   /// Link anonymous account with email/password (keeps existing data)
-  static Future<AuthResult> linkAccount(String email, String password, String displayName) async {
+  static Future<AuthResult> linkAccount(
+    String email,
+    String password,
+    String displayName,
+  ) async {
     if (!_instance._isInitialized) {
       return AuthResult(success: false, message: 'Cloud not available');
     }
     try {
-      final credential = EmailAuthProvider.credential(email: email, password: password);
-      final result = await _instance._auth?.currentUser?.linkWithCredential(credential);
+      final credential =
+          EmailAuthProvider.credential(email: email, password: password);
+      final result =
+          await _instance._auth?.currentUser?.linkWithCredential(credential);
       if (result?.user != null) {
         await result!.user!.updateDisplayName(displayName);
         // Merge any anonymous data with the new permanent account
         await _instance._mergeAnonymousData(result.user!);
-        return AuthResult(success: true, message: 'Success', user: result.user);
+        return AuthResult(
+            success: true, message: 'Success', user: result.user);
       }
       return AuthResult(success: false, message: 'Link failed');
     } on FirebaseAuthException catch (e) {
-      return AuthResult(success: false, message: _authErrorMessage(e.code));
+      return AuthResult(
+          success: false, message: _authErrorMessage(e.code));
     } catch (e) {
       return AuthResult(success: false, message: 'Link failed: $e');
     }
@@ -156,7 +173,8 @@ class CloudSyncService {
     }
   }
 
-  Future<void> _createUserDocument(User user, {String displayName = 'Adventurer'}) async {
+  Future<void> _createUserDocument(User user,
+      {String displayName = 'Adventurer'}) async {
     if (_firestore == null) return;
     try {
       await _firestore!.collection('users').doc(user.uid).set({
@@ -183,18 +201,16 @@ class CloudSyncService {
   }
 
   Future<void> _mergeAnonymousData(User user) async {
-    // When linking anonymous to permanent account, nothing extra needed
-    // since anonymous already has the same document structure
     debugPrint('Merged anonymous data for ${user.uid}');
   }
 
   // ─── User data ────────────────────────────────────────────────────────────
 
   static Future<UserProfile?> loadUserProfile() async {
-    if (!_instance._isInitialized || _instance.userId == null) return null;
+    if (!_instance._isInitialized || _instance._uid == null) return null;
     try {
       final doc = await _instance._firestore?.collection('users')
-          .doc(_instance.userId)
+          .doc(_instance._uid)
           .get();
       if (doc?.data() != null) {
         return UserProfile.fromJson(doc!.data()!);
@@ -206,12 +222,12 @@ class CloudSyncService {
   }
 
   static Future<void> saveUserProfile(UserProfile user) async {
-    if (!_instance._isInitialized || _instance.userId == null) return;
+    if (!_instance._isInitialized || _instance._uid == null) return;
     try {
       final data = user.toJson();
       data['updatedAt'] = FieldValue.serverTimestamp();
       await _instance._firestore?.collection('users')
-          .doc(_instance.userId)
+          .doc(_instance._uid)
           .set(data, SetOptions(merge: true));
     } catch (e) {
       debugPrint('Failed to save user profile: $e');
@@ -221,10 +237,10 @@ class CloudSyncService {
   // ─── Premium status ───────────────────────────────────────────────────────
 
   static Future<bool> loadPremiumStatus() async {
-    if (!_instance._isInitialized || _instance.userId == null) return false;
+    if (!_instance._isInitialized || _instance._uid == null) return false;
     try {
       final doc = await _instance._firestore?.collection('users')
-          .doc(_instance.userId)
+          .doc(_instance._uid)
           .get();
       return doc?.data()?['premium'] ?? false;
     } catch (e) {
@@ -238,9 +254,9 @@ class CloudSyncService {
     required String purchaseType,
     DateTime? since,
   }) async {
-    if (!_instance._isInitialized || _instance.userId == null) return;
+    if (!_instance._isInitialized || _instance._uid == null) return;
     try {
-      await _instance._firestore?.collection('users').doc(_instance.userId).set({
+      await _instance._firestore?.collection('users').doc(_instance._uid).set({
         'premium': isPremium,
         'premiumPurchaseType': purchaseType,
         'premiumSince': since?.toIso8601String(),
@@ -254,10 +270,10 @@ class CloudSyncService {
   // ─── Habits ────────────────────────────────────────────────────────────────
 
   static Future<List<Habit>?> loadHabits() async {
-    if (!_instance._isInitialized || _instance.userId == null) return null;
+    if (!_instance._isInitialized || _instance._uid == null) return null;
     try {
       final doc = await _instance._firestore?.collection('users')
-          .doc(_instance.userId)
+          .doc(_instance._uid)
           .collection('habits')
           .doc('all_habits')
           .get();
@@ -274,11 +290,11 @@ class CloudSyncService {
   }
 
   static Future<void> saveHabits(List<Habit> habits) async {
-    if (!_instance._isInitialized || _instance.userId == null) return;
+    if (!_instance._isInitialized || _instance._uid == null) return;
     try {
       final habitsData = habits.map((h) => h.toJson()).toList();
       await _instance._firestore?.collection('users')
-          .doc(_instance.userId)
+          .doc(_instance._uid)
           .collection('habits')
           .doc('all_habits')
           .set({
@@ -293,10 +309,10 @@ class CloudSyncService {
   // ─── Check if user has cloud data (for merge decisions) ───────────────────
 
   static Future<bool> hasCloudData() async {
-    if (!_instance._isInitialized || _instance.userId == null) return false;
+    if (!_instance._isInitialized || _instance._uid == null) return false;
     try {
       final doc = await _instance._firestore?.collection('users')
-          .doc(_instance.userId)
+          .doc(_instance._uid)
           .get();
       return doc?.data() != null;
     } catch (e) {

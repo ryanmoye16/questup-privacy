@@ -3,12 +3,14 @@ import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/habit_provider.dart';
 import '../services/premium_service.dart';
+import '../services/cloud_sync_service.dart';
 import '../models/achievements.dart';
 import '../models/avatar.dart';
 import 'achievements_screen.dart';
 import 'premium_screen.dart';
 import '../theme/colors.dart';
 import 'settings_screen.dart';
+import 'onboarding_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -44,6 +46,8 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _buildAchievementsGrid(context, user),
             const SizedBox(height: 16),
+            _buildAccountSection(context),
+            const SizedBox(height: 16),
             _buildHealthManaBar(context, user),
             const SizedBox(height: 16),
             _buildAvatarEvolution(context, user),
@@ -53,6 +57,348 @@ class ProfileScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildAccountSection(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final userId = CloudSyncService.userId;
+    final isSignedIn = CloudSyncService.isSignedIn;
+    final email = isSignedIn && userId != null
+        ? (CloudSyncService.currentUser?.email ?? '')
+        : '';
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Account',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+              if (isSignedIn)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.limeGreen.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.cloud_done, size: 14, color: AppColors.limeGreen),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Synced',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.limeGreen),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (isSignedIn) ...[
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.limeGreen.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.email, color: AppColors.limeGreen, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        email,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'Your data is backed up to the cloud',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: isDark ? Colors.white54 : AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _handleSignOut(context),
+                icon: const Icon(Icons.logout, size: 18),
+                label: const Text('Sign Out'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.healthRed,
+                  side: BorderSide(color: AppColors.healthRed.withValues(alpha: 0.4)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ),
+          ] else ...[
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.xpGold.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.cloud_off, color: AppColors.xpGold, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'No account',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'Create an account to sync across devices',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: isDark ? Colors.white54 : AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _showLinkAccountDialog(context),
+                icon: const Icon(Icons.link, size: 18),
+                label: const Text('Create / Link Account'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.limeGreen,
+                  foregroundColor: AppColors.textPrimary,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton.icon(
+              onPressed: () => _handleRestorePurchases(context),
+              icon: Icon(Icons.restore, size: 18, color: isDark ? Colors.white70 : AppColors.textSecondary),
+              label: Text(
+                'Restore Purchases',
+                style: TextStyle(fontSize: 13, color: isDark ? Colors.white70 : AppColors.textSecondary),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _handleSignOut(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sign Out?'),
+        content: const Text(
+          'You can still use the app without an account. Your data will stay on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.healthRed),
+            child: const Text('Sign Out'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      await CloudSyncService.signOut();
+      if (context.mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+        );
+      }
+    }
+  }
+
+  void _showLinkAccountDialog(BuildContext context) {
+    final emailController = TextEditingController();
+    final passwordController = TextEditingController();
+    final nameController = TextEditingController();
+    final displayName = context.read<UserProvider>().user.displayName;
+    nameController.text = displayName;
+    String? errorMsg;
+    bool isLoading = false;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Create Account'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Link your data to this email and password. '
+                'You can sign in on any device with these credentials.',
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Your Name',
+                  hintText: 'Display name',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  hintText: 'you@example.com',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Password',
+                  hintText: 'At least 6 characters',
+                ),
+              ),
+              if (errorMsg != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  errorMsg!,
+                  style: const TextStyle(fontSize: 12, color: AppColors.healthRed),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: isLoading ? null : () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: isLoading
+                  ? null
+                  : () async {
+                      final email = emailController.text.trim();
+                      final password = passwordController.text;
+                      final name = nameController.text.trim();
+
+                      if (email.isEmpty || password.isEmpty || name.isEmpty) {
+                        setDialogState(() => errorMsg = 'All fields are required');
+                        return;
+                      }
+                      if (password.length < 6) {
+                        setDialogState(() => errorMsg = 'Password must be at least 6 characters');
+                        return;
+                      }
+
+                      setDialogState(() {
+                        isLoading = true;
+                        errorMsg = null;
+                      });
+
+                      final result = await CloudSyncService.linkAccount(email, password, name);
+
+                      if (!ctx.mounted) return;
+
+                      if (result.success) {
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Account created! Your data is now backed up.'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      } else {
+                        setDialogState(() {
+                          isLoading = false;
+                          errorMsg = result.message;
+                        });
+                      }
+                    },
+              child: isLoading
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Create Account'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _handleRestorePurchases(BuildContext context) async {
+    final scaffold = ScaffoldMessenger.of(context);
+
+    final success = await PremiumService().restorePurchases();
+    if (context.mounted) {
+      if (success) {
+        scaffold.showSnackBar(
+          const SnackBar(
+            content: Text('Purchases restored! Premium is active.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else {
+        scaffold.showSnackBar(
+          SnackBar(
+            content: const Text('No purchases found to restore.'),
+            behavior: SnackBarBehavior.floating,
+            action: SnackBarAction(
+              label: 'Restore',
+              onPressed: () => _handleRestorePurchases(context),
+            ),
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildPremiumCard(BuildContext context) {
