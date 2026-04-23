@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
 import 'screens/quest_chain_list_screen.dart';
-import 'screens/stats_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/social_circles_screen.dart';
+import 'screens/insights_screen.dart';
 import 'theme/colors.dart';
 
 class MainNavigation extends StatefulWidget {
@@ -20,9 +20,9 @@ class _MainNavigationState extends State<MainNavigation> {
   final List<Widget> _screens = const [
     HomeScreen(),
     QuestChainListScreen(),
+    InsightsScreen(),
     SocialCirclesScreen(),
     CalendarScreen(),
-    StatsScreen(),
     ProfileScreen(),
   ];
 
@@ -54,7 +54,7 @@ class _MainNavigationState extends State<MainNavigation> {
               children: [
                 _buildNavItem(0, Icons.home_rounded, 'Home'),
                 _buildNavItem(1, Icons.assignment_rounded, 'Quests'),
-                _buildNavItem(2, Icons.people_rounded, 'Circle'),
+                _buildNavItem(2, Icons.psychology_rounded, 'Insights'),
                 _buildNavItem(3, Icons.calendar_today_rounded, 'Cal'),
                 _buildNavItem(4, Icons.bar_chart_rounded, 'Stats'),
                 _buildNavItem(5, Icons.person_rounded, 'Profile'),
