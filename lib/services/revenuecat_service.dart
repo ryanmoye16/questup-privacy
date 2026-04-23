@@ -11,7 +11,7 @@ class RevenueCatService {
   factory RevenueCatService() => _instance;
   RevenueCatService._();
 
-  static const String _apiKey = 'test_wn0DXgMmBjLLoSvmaJVHDaHfgEt';
+  static const String _apiKey = 'test_wnODXgMmBjLLoSvmaJVHDaHfgEt';
   static const String _entitlementId = 'QuestUp Pro';
 
   bool _isInitialized = false;
