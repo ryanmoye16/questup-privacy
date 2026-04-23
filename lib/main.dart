@@ -11,6 +11,7 @@ import 'services/accountability_service.dart';
 import 'services/cloud_sync_service.dart';
 import 'services/premium_service.dart';
 import 'services/revenuecat_service.dart';
+import 'services/season_service.dart';
 import 'screens/onboarding_screen.dart';
 import 'main_navigation.dart';
 
@@ -62,6 +63,7 @@ void main() async {
         ChangeNotifierProvider.value(value: themeProvider),
         ChangeNotifierProvider.value(value: premiumService),
         ChangeNotifierProvider.value(value: accountabilityService),
+        ChangeNotifierProvider(create: (_) => SeasonService()..init()),
       ],
       child: const QuestUpApp(),
     ),

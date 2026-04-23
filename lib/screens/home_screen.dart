@@ -7,11 +7,15 @@ import '../theme/colors.dart';
 import '../widgets/habit_card.dart';
 import '../widgets/xp_bar.dart';
 import '../widgets/streak_banner.dart';
+import '../widgets/daily_progress_bar.dart';
+import '../widgets/season_banner.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
+import '../services/season_service.dart';
 import 'add_habit_screen.dart';
 import 'template_picker_screen.dart';
 import 'pomodoro_screen.dart';
+import 'season_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -73,15 +77,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       const XpBar(),
                       const SizedBox(height: 16),
                       const StreakBanner(),
+                      const SizedBox(height: 12),
+                      Consumer<SeasonService>(
+                        builder: (context, seasonService, _) {
+                          final season = seasonService.currentSeasonDefinition;
+                          return SeasonBanner(
+                            season: season,
+                            onTap: () => _openSeasonScreen(context),
+                          );
+                        },
+                      ),
                       const SizedBox(height: 24),
                       _buildQuickStats(context),
+                      const SizedBox(height: 16),
+                      const DailyProgressBar(),
                     ],
                   ),
                 ),
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.only(top: 16, left: 20, right: 20),
                   child: _buildSectionHeader('Today\'s Quests', context),
                 ),
               ),
@@ -494,6 +510,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final newLongest = habitProvider.getLongestStreak();
     if (newLongest > previousLongest) {
       await userProvider.updateLongestStreak(newLongest);
+      // Check if a new streak tier was earned
+      final newTier = await userProvider.awardStreakTierIfEligible(newLongest);
+      if (newTier != null && context.mounted) {
+        final tier = StreakTier.values.firstWhere((t) => t.name == newTier);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                Text(tier.emoji, style: const TextStyle(fontSize: 20)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Streak tier unlocked: ${tier.displayName}!',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.limeGreen,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
     
     // Increment quests completed
@@ -520,6 +559,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       // Check if any new achievements were unlocked
       _checkAchievements(context, habitProvider, userProvider);
     }
+  }
+
+  void _openSeasonScreen(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const SeasonScreen(),
+      ),
+    );
   }
 
   void _checkAchievements(BuildContext context, HabitProvider habitProvider, UserProvider userProvider) {

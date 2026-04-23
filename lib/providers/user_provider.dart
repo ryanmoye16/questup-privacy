@@ -159,6 +159,23 @@ class UserProvider extends ChangeNotifier {
     }
   }
 
+  /// Check if a new streak tier was reached and award it.
+  /// Returns the newly earned tier id, or null.
+  Future<String?> awardStreakTierIfEligible(int newStreak) async {
+    for (final tier in StreakTier.values.reversed) {
+      if (newStreak >= tier.requiredDays &&
+          !_user.streakTiers.contains(tier.name)) {
+        _user = _user.copyWith(
+          streakTiers: [..._user.streakTiers, tier.name],
+        );
+        await _saveUser();
+        notifyListeners();
+        return tier.name;
+      }
+    }
+    return null;
+  }
+
   Future<void> completeOnboarding() async {
     if (!_user.onboardingCompleted) {
       _user = _user.copyWith(onboardingCompleted: true);
@@ -168,6 +185,13 @@ class UserProvider extends ChangeNotifier {
   }
 
   bool get hasCompletedOnboarding => _user.onboardingCompleted;
+
+  List<String> get streakTiers => _user.streakTiers;
+  List<String> get achievements => _user.achievements;
+  UserTitle get title => _user.title;
+  String get titleDisplay => _user.titleDisplay;
+  String get titleEmoji => _user.titleEmoji;
+  int get longestStreak => _user.longestStreak;
 
   Future<List<String>> addAchievement(String achievementId) async {
     if (!_user.achievements.contains(achievementId)) {

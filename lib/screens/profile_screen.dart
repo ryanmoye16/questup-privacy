@@ -5,6 +5,7 @@ import '../providers/habit_provider.dart';
 import '../services/premium_service.dart';
 import '../services/cloud_sync_service.dart';
 import '../models/achievements.dart';
+import '../models/models.dart';
 import '../models/avatar.dart';
 import 'achievements_screen.dart';
 import 'premium_screen.dart';
@@ -514,7 +515,7 @@ class ProfileScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            'Level ${user.level} ${_getLevelTitle(user.level)}',
+            '${_getTitleEmoji(user.level)} Level ${user.level} ${_getLevelTitle(user.level)}',
             style: TextStyle(
               fontSize: 12,
               color: AppColors.levelPurple,
@@ -527,12 +528,11 @@ class ProfileScreen extends StatelessWidget {
   }
 
   String _getLevelTitle(int level) {
-    if (level < 5) return 'Novice';
-    if (level < 10) return 'Apprentice';
-    if (level < 20) return 'Adventurer';
-    if (level < 30) return 'Veteran';
-    if (level < 50) return 'Champion';
-    return 'Legend';
+    return UserTitleExtension.forLevel(level).displayName;
+  }
+
+  String _getTitleEmoji(int level) {
+    return UserTitleExtension.forLevel(level).emoji;
   }
 
   Widget _buildLevelCard(BuildContext context, user) {

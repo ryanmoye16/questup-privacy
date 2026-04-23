@@ -6,6 +6,90 @@ enum HabitPriority { low, medium, high }
 
 enum HabitStatus { active, completed, failed }
 
+// Streak tier — earned once per tier, persists even after streak breaks
+enum StreakTier {
+  keeper,      // 7-day streak
+  burner,      // 14-day streak  
+  unstopable,  // 30-day streak
+  inferno,     // 60-day streak
+  legendary,   // 100-day streak
+  immortal,    // 365-day streak
+}
+
+extension StreakTierExtension on StreakTier {
+  String get displayName {
+    switch (this) {
+      case StreakTier.keeper:    return 'Flame Keeper';
+      case StreakTier.burner:    return 'On Fire';
+      case StreakTier.unstopable:return 'Unstopable';
+      case StreakTier.inferno:   return 'Inferno';
+      case StreakTier.legendary: return 'Legendary Streak';
+      case StreakTier.immortal: return 'Immortal';
+    }
+  }
+  
+  String get emoji {
+    switch (this) {
+      case StreakTier.keeper:    return '🔥';
+      case StreakTier.burner:    return '🔥';
+      case StreakTier.unstopable:return '💫';
+      case StreakTier.inferno:   return '🌟';
+      case StreakTier.legendary: return '👑';
+      case StreakTier.immortal: return '⚡';
+    }
+  }
+  
+  int get requiredDays {
+    switch (this) {
+      case StreakTier.keeper:    return 7;
+      case StreakTier.burner:    return 14;
+      case StreakTier.unstopable:return 30;
+      case StreakTier.inferno:   return 60;
+      case StreakTier.legendary: return 100;
+      case StreakTier.immortal:  return 365;
+    }
+  }
+}
+
+enum UserTitle {
+  apprentice,  // level 1-9
+  adventurer,   // level 10-24
+  veteran,      // level 25-49
+  legend,       // level 50-99
+  immortal,     // level 100+
+}
+
+extension UserTitleExtension on UserTitle {
+  String get displayName {
+    switch (this) {
+      case UserTitle.apprentice:  return 'Apprentice';
+      case UserTitle.adventurer:  return 'Adventurer';
+      case UserTitle.veteran:     return 'Veteran';
+      case UserTitle.legend:       return 'Legend';
+      case UserTitle.immortal:    return 'Immortal';
+    }
+  }
+  
+  String get emoji {
+    switch (this) {
+      case UserTitle.apprentice:  return '🌱';
+      case UserTitle.adventurer:  return '⚔️';
+      case UserTitle.veteran:     return '🛡️';
+      case UserTitle.legend:       return '👑';
+      case UserTitle.immortal:    return '⚡';
+    }
+  }
+  
+  static UserTitle forLevel(int level) {
+    if (level >= 100) return UserTitle.immortal;
+    if (level >= 50)  return UserTitle.legend;
+    if (level >= 25)  return UserTitle.veteran;
+    if (level >= 10)  return UserTitle.adventurer;
+    return UserTitle.apprentice;
+  }
+}
+
+
 /// When a habit should be performed
 enum HabitScheduleType {
   /// Every day (default behavior)
@@ -310,6 +394,12 @@ class UserProfile {
   final bool onboardingCompleted;
   final List<String> achievements;
   final Map<String, int> stats;
+  /// Streak tiers earned (persists even after streak breaks)
+  final List<String> streakTiers;
+  /// Active season ID (null = no active season)
+  final String? activeSeasonId;
+  /// Seasons completed (list of season IDs)
+  final List<String> seasonsCompleted;
 
   UserProfile({
     String? id,
@@ -328,10 +418,21 @@ class UserProfile {
     this.onboardingCompleted = false,
     List<String>? achievements,
     Map<String, int>? stats,
+    List<String>? streakTiers,
+    this.activeSeasonId,
+    List<String>? seasonsCompleted,
   })  : id = id ?? const Uuid().v4(),
         createdAt = createdAt ?? DateTime.now(),
         achievements = achievements ?? [],
-        stats = stats ?? {};
+        stats = stats ?? {},
+        streakTiers = streakTiers ?? [],
+        seasonsCompleted = seasonsCompleted ?? [];
+
+  /// Title based on current level
+  UserTitle get title => UserTitleExtension.forLevel(level);
+
+  String get titleDisplay => title.displayName;
+  String get titleEmoji  => title.emoji;
 
   int get xpProgress => ((currentXp / xpToNextLevel) * 100).round();
 
@@ -350,6 +451,9 @@ class UserProfile {
     bool? onboardingCompleted,
     List<String>? achievements,
     Map<String, int>? stats,
+    List<String>? streakTiers,
+    String? activeSeasonId,
+    List<String>? seasonsCompleted,
   }) {
     return UserProfile(
       id: id,
@@ -368,6 +472,9 @@ class UserProfile {
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       achievements: achievements ?? this.achievements,
       stats: stats ?? this.stats,
+      streakTiers: streakTiers ?? this.streakTiers,
+      activeSeasonId: activeSeasonId ?? this.activeSeasonId,
+      seasonsCompleted: seasonsCompleted ?? this.seasonsCompleted,
     );
   }
 
@@ -389,6 +496,9 @@ class UserProfile {
       'onboardingCompleted': onboardingCompleted,
       'achievements': achievements,
       'stats': stats,
+      'streakTiers': streakTiers,
+      'activeSeasonId': activeSeasonId,
+      'seasonsCompleted': seasonsCompleted,
     };
   }
 
@@ -410,6 +520,9 @@ class UserProfile {
       onboardingCompleted: json['onboardingCompleted'] ?? false,
       achievements: List<String>.from(json['achievements'] ?? []),
       stats: Map<String, int>.from(json['stats'] ?? {}),
+      streakTiers: List<String>.from(json['streakTiers'] ?? []),
+      activeSeasonId: json['activeSeasonId'],
+      seasonsCompleted: List<String>.from(json['seasonsCompleted'] ?? []),
     );
   }
 }
