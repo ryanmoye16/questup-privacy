@@ -266,7 +266,7 @@ class PredictionEngine {
 
   bool _habitsCorrelated(Habit a, Habit b) {
     // Check if they tend to be completed on same days
-    final aDays = Set<String>();
+    final aDays = <String>{};
     for (final c in a.completionHistory) {
       aDays.add('${c.year}-${c.month}-${c.day}');
     }
