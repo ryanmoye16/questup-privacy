@@ -4,7 +4,7 @@
 
 Build better habits, level up your life, and have fun doing it. QuestUp gamifies your productivity with XP, streaks, achievements, and a character progression system that makes checking off tasks actually satisfying.
 
-![QuestUp Screenshot](https://via.placeholder.com/800x400?text=QuestUp+Habit+Tracker)
+> **Note:** Cloud sync via Firebase is wired up. Set up your Firebase project and add credentials before building for release. See [Firebase Setup](#-firebase-setup) below.
 
 ## ✨ Features
 
@@ -13,31 +13,34 @@ Build better habits, level up your life, and have fun doing it. QuestUp gamifies
 - **Streaks** — Build momentum with daily streak tracking (with real break logic)
 - **Achievements** — Unlock 15 unique achievements like "Week Warrior" and "Quest Master"
 - **Health & Mana** — Your character's vitals, affected by your performance
+- **Quest Chains** — Pre-built habit journeys (21-Day New Habit, Morning Routine Builder, etc.)
+
+### ☁️ Cloud Sync (Firebase)
+- **Email/password accounts** — Sign up, sign in, and access your data on any device
+- **Anonymous mode** — Start using the app immediately, upgrade to a permanent account later
+- **Premium stored in cloud** — Purchase status syncs across devices
+- **Habits & profile in Firestore** — All data backed up and synced automatically
+
+### 💰 Premium Features
+- **Deep AI Insights** — On-device streak forecasts and pattern analysis
+- **Unlimited Accountability Buddies** — Connect with more friends
+- **Advanced Statistics** — Detailed charts and weekly trends
+- **Exclusive Themes** — Premium-only color palettes
+- **Unlimited Data Export** — Export without limits
 
 ### 📱 Modern Mobile Experience
 - **Native iOS/Android** — Built with Flutter for smooth, fast performance
-- **Offline-first** — Works without internet, syncs locally
-- **Beautiful UI** — Clean, modern design with satisfying micro-interactions
-- **Notifications** — Set daily reminders so you never miss a quest
-
-### ✅ Habit Tracking That Fits Your Life
-- **Daily habits** — Things you do every day
-- **Weekly habits** — Things you do on a weekly schedule
-- **To-dos** — One-off tasks that need doing
-- **Priority levels** — Focus on what matters most
-- **Custom XP rewards** — Set how much XP each quest is worth
-
-### 📊 Stats & Insights
-- Weekly completion charts
-- Habit type breakdown
-- Achievement progress
-- Longest streak tracking
+- **Offline-first** — Works without internet, syncs when connected
+- **Notifications** — Set daily reminders with time picker
+- **Home screen widget** — Android widget showing next habit, streak, and completions today
+- **Flutter Web** — Runs in the browser
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 - Flutter SDK 3.5.0+
 - Dart 3.5.0+
+- Firebase project (free tier works fine)
 
 ### Installation
 
@@ -65,6 +68,21 @@ flutter build apk --release
 flutter build ios --release
 ```
 
+**Web:**
+```bash
+flutter build web
+```
+
+## 🔥 Firebase Setup
+
+1. Create a project at [console.firebase.google.com](https://console.firebase.google.com)
+2. Add an Android app: package name `com.ryanmoye.questup`, add SHA-1 from `keytool -list -v -keystore ~/.android/debug.keystore`
+3. Download `google-services.json` → place at `android/app/google-services.json`
+4. Add an iOS app: bundle ID `com.ryanmoye.questup`, download `GoogleService-Info.plist` → place at `ios/Runner/GoogleService-Info.plist`
+5. Enable **Authentication** → Email/Password sign-in provider
+6. Enable **Firestore** → Start in test mode (lock down rules before launch)
+7. Replace the placeholder config values in `android/app/google-services.json`
+
 ## 🕹️ How It Works
 
 1. **Create a quest** — Add a habit or task you want to build
@@ -78,7 +96,7 @@ flutter build ios --release
 ## 🏆 Achievement List
 
 | Achievement | Description | XP Reward |
-|-------------|-------------|-----------|
+|------------|-------------|-----------|
 | 🎯 First Steps | Complete your first quest | 25 |
 | 🔥 Getting Warmed Up | Maintain a 3-day streak | 50 |
 | 💪 Week Warrior | Maintain a 7-day streak | 100 |
@@ -100,41 +118,49 @@ flutter build ios --release
 - **Framework:** Flutter 3.5+
 - **Language:** Dart
 - **State Management:** Provider
+- **Backend:** Firebase (Auth + Firestore)
 - **Local Storage:** SharedPreferences
 - **Notifications:** flutter_local_notifications
-- **Audio:** audioplayers
-- **Architecture:** Clean Architecture (UI / Business Logic / Data layers)
+- **AI:** On-device insights (InsightsEngine + PredictionEngine, zero cloud cost)
+- **IAP:** RevenueCat (hooks ready for real payments)
 
 ## 📂 Project Structure
 
 ```
 lib/
-├── main.dart              # App entry point
-├── main_navigation.dart   # Bottom tab navigation
-├── models/                # Data models
-│   └── models.dart        # Habit, UserProfile, Quest
-├── providers/             # State management
-│   ├── habit_provider.dart
-│   └── user_provider.dart
-├── screens/               # App screens
-│   ├── home_screen.dart
-│   ├── quest_screen.dart
-│   ├── stats_screen.dart
-│   ├── profile_screen.dart
-│   ├── add_habit_screen.dart
-│   ├── onboarding_screen.dart
+├── main.dart                  # App entry point
+├── main_navigation.dart       # Bottom tab navigation
+├── models/
+│   ├── models.dart            # Habit, UserProfile, Quest
+│   ├── quest_chain.dart       # Pre-built habit journeys
+│   ├── achievements.dart      # Achievement definitions
+│   └── avatar.dart            # Avatar evolution system
+├── providers/
+│   ├── habit_provider.dart    # Habit state + CRUD
+│   ├── user_provider.dart     # User profile + XP
+│   ├── quest_chain_provider.dart
+│   └── theme_provider.dart
+├── screens/
+│   ├── home_screen.dart       # Today's quests
+│   ├── insights_screen.dart   # Stats + AI insights
+│   ├── profile_screen.dart    # Profile + account settings
+│   ├── social_circles_screen.dart  # Accountability buddies
+│   ├── add_habit_screen.dart  # Add/edit habit
+│   ├── onboarding_screen.dart # 4-step onboarding
+│   ├── auth_screen.dart       # Sign in / sign up
+│   ├── premium_screen.dart     # Premium upgrade
+│   ├── achievements_screen.dart
 │   └── settings_screen.dart
-├── services/              # Business logic
-│   ├── achievement_service.dart
+├── services/
+│   ├── premium_service.dart   # Premium tier management
+│   ├── cloud_sync_service.dart # Firebase Auth + Firestore
+│   ├── reminder_service.dart  # Local notifications
+│   ├── insights_engine.dart   # AI pattern analysis
+│   ├── prediction_engine.dart # Streak forecasting
 │   ├── notification_service.dart
 │   └── sound_service.dart
-├── theme/                 # Design system
-│   └── colors.dart
-└── widgets/               # Reusable components
-    ├── habit_card.dart
-    ├── xp_bar.dart
-    ├── streak_banner.dart
-    └── achievement_popup.dart
+└── theme/
+    └── colors.dart
 ```
 
 ## 🤝 Contributing
