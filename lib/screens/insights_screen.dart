@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/habit_provider.dart';
 import '../services/insights_engine.dart';
+import '../services/prediction_engine.dart';
 import '../theme/colors.dart';
 
 class InsightsScreen extends StatefulWidget {
@@ -13,18 +14,28 @@ class InsightsScreen extends StatefulWidget {
 
 class _InsightsScreenState extends State<InsightsScreen> {
   final InsightsEngine _engine = InsightsEngine();
+  final PredictionEngine _predictor = PredictionEngine();
   List<HabitInsight> _insights = [];
+  HabitBalanceSuggestion? _balance;
+  List<StreakPrediction> _streakRisks = [];
 
   @override
   void initState() {
     super.initState();
-    _loadInsights();
+    _loadAll();
   }
 
-  void _loadInsights() {
+  void _loadAll() {
     final habits = context.read<HabitProvider>().habits;
     setState(() {
       _insights = _engine.generateInsights(habits);
+      _balance = _predictor.getHabitBalanceSuggestion(habits);
+      _streakRisks = [];
+      for (final h in habits) {
+        if (h.streak > 3) {
+          _streakRisks.addAll(_predictor.predictStreakRisk(h).take(3));
+        }
+      }
     });
   }
 
@@ -39,12 +50,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: _loadInsights,
+            onPressed: _loadAll,
             tooltip: 'Refresh insights',
           ),
         ],
       ),
-      body: _insights.isEmpty
+      body: _insights.isEmpty && _balance?.status == BalanceStatus.empty
           ? _buildEmptyState(isDark)
           : _buildInsightsList(isDark),
     );
@@ -88,7 +99,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            _buildTipCard(isDark, '💡 Tip', 
+            _buildTipCard(isDark, '💡 Tip',
               'Complete at least 5 instances of a habit to start seeing patterns.'),
           ],
         ),
@@ -97,7 +108,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
   }
 
   Widget _buildInsightsList(bool isDark) {
-    // Sort by severity
     final sorted = List<HabitInsight>.from(_insights)
       ..sort((a, b) => b.severity.index.compareTo(a.severity.index));
 
@@ -106,10 +116,33 @@ class _InsightsScreenState extends State<InsightsScreen> {
       children: [
         _buildSummaryCard(isDark),
         const SizedBox(height: 16),
-        ...sorted.map((insight) => _buildInsightCard(isDark, insight)),
+        if (_balance != null) _buildBalanceCard(isDark),
         const SizedBox(height: 16),
+        if (_streakRisks.isNotEmpty) ...[
+          _buildSectionHeader('Streak Forecast', isDark),
+          const SizedBox(height: 12),
+          ..._streakRisks.take(5).map((p) => _buildStreakRiskCard(isDark, p)),
+          const SizedBox(height: 16),
+        ],
+        if (sorted.isNotEmpty) ...[
+          _buildSectionHeader('AI Insights', isDark),
+          const SizedBox(height: 12),
+          ...sorted.map((insight) => _buildInsightCard(isDark, insight)),
+          const SizedBox(height: 16),
+        ],
         _buildSmartTipsSection(isDark),
       ],
+    );
+  }
+
+  Widget _buildSectionHeader(String title, bool isDark) {
+    return Text(
+      title,
+      style: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+        color: isDark ? Colors.white : AppColors.textPrimary,
+      ),
     );
   }
 
@@ -207,12 +240,151 @@ class _InsightsScreenState extends State<InsightsScreen> {
         ),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
       ],
+    );
+  }
+
+  Widget _buildBalanceCard(bool isDark) {
+    Color statusColor;
+    IconData statusIcon;
+
+    switch (_balance!.status) {
+      case BalanceStatus.good:
+        statusColor = AppColors.limeGreen;
+        statusIcon = Icons.check_circle;
+        break;
+      case BalanceStatus.tooEasy:
+        statusColor = AppColors.warning;
+        statusIcon = Icons.trending_up;
+        break;
+      case BalanceStatus.tooHard:
+        statusColor = AppColors.healthRed;
+        statusIcon = Icons.trending_down;
+        break;
+      case BalanceStatus.tooMany:
+        statusColor = AppColors.levelPurple;
+        statusIcon = Icons.format_list_numbered;
+        break;
+      case BalanceStatus.empty:
+        return const SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: statusColor.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(statusIcon, color: statusColor, size: 24),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _balance!.message,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : AppColors.textPrimary,
+                  ),
+                ),
+                if (_balance!.suggestion != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    _balance!.suggestion!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? Colors.white70 : AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStreakRiskCard(bool isDark, StreakPrediction pred) {
+    Color riskColor;
+    switch (pred.riskLabel) {
+      case 'Critical':
+        riskColor = AppColors.healthRed;
+        break;
+      case 'High':
+        riskColor = AppColors.warning;
+        break;
+      case 'Medium':
+        riskColor = AppColors.levelPurple;
+        break;
+      default:
+        riskColor = AppColors.limeGreen;
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: riskColor.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.local_fire_department, color: riskColor, size: 18),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${pred.dayName} - ${pred.streakAtRisk}-day streak at risk',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  '${(pred.breakProbability * 100).round()}% break chance${pred.isWeekend ? ' (weekend)' : ''}',
+                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: riskColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              pred.riskLabel,
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: riskColor),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -301,14 +473,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Smart Tips',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
-          ),
-        ),
+        _buildSectionHeader('Smart Tips', isDark),
         const SizedBox(height: 12),
         ...tips.map((t) => _buildTipCard(isDark, t['habit']!, t['tip']!)),
       ],
@@ -343,7 +508,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  message.substring(3), // Remove emoji
+                  message.substring(3),
                   style: TextStyle(
                     fontSize: 13,
                     color: isDark ? Colors.white70 : AppColors.textSecondary,
