@@ -141,6 +141,7 @@ class HabitProvider extends ChangeNotifier {
     if (habit.reminderEnabled) {
       await _scheduleHabitReminder(habit);
     }
+    await _refreshWidgetData();
     notifyListeners();
   }
 
@@ -235,9 +236,33 @@ class HabitProvider extends ChangeNotifier {
       _habits[index] = updatedHabit;
       await _saveHabits();
       notifyListeners();
+      // Refresh home screen widget if used
+      _refreshWidgetData();
       return habit.xpReward;
     }
     return 0;
+  }
+
+  Future<void> _refreshWidgetData() async {
+    // Skip on web where widgets don't exist
+    try {
+      if (_habits.isEmpty) return;
+      final prefs = await SharedPreferences.getInstance();
+      final longestStreak = getLongestStreak();
+      final todayCount = _habits.where((h) => h.isCompletedToday()).length;
+      String nextHabit = 'Complete a quest!';
+      for (final h in _habits) {
+        if (!h.isArchived && !h.isCompletedToday()) {
+          nextHabit = h.name;
+          break;
+        }
+      }
+      await prefs.setInt('widget_streak', longestStreak);
+      await prefs.setInt('widget_completions_today', todayCount);
+      await prefs.setString('widget_next_habit', nextHabit);
+    } catch (e) {
+      // Widget update is non-critical
+    }
   }
 
   int _calculateStreak(Habit habit, DateTime now) {
