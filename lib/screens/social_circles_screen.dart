@@ -17,7 +17,6 @@ class SocialCirclesScreen extends StatefulWidget {
 class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
   final List<Map<String, dynamic>> _buddies = [];
   bool _isLoading = false;
-  final _emailController = TextEditingController();
   final _nameController = TextEditingController();
 
   static const String _buddiesKey = 'accountability_buddies';
@@ -549,7 +548,6 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
 
   @override
   void dispose() {
-    _emailController.dispose();
     _nameController.dispose();
     super.dispose();
   }
