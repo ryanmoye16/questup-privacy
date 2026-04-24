@@ -387,9 +387,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 subtitle: 'Design your own quest from scratch',
                 color: AppColors.limeGreen,
                 onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
+                  final nav = Navigator.of(context);
+                  nav.pop();
+                  nav.push(
                     MaterialPageRoute(builder: (_) => const AddHabitScreen()),
                   );
                 },
@@ -401,14 +401,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 subtitle: 'Start with a proven habit template',
                 color: AppColors.levelPurple,
                 onTap: () async {
-                  Navigator.pop(context);
-                  final template = await Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => TemplatePickerScreen()),
+                  final nav = Navigator.of(context);
+                  nav.pop(); // Close bottom sheet
+                  final template = await nav.push(
+                    MaterialPageRoute(builder: (_) => const TemplatePickerScreen()),
                   );
-                  if (template != null && context.mounted) {
-                    Navigator.push(
-                      context,
+                  if (template != null) {
+                    nav.push(
                       MaterialPageRoute(
                         builder: (_) => AddHabitScreen(template: template),
                       ),
