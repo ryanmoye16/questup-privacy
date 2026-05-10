@@ -220,7 +220,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           _buildFeatureRow(Icons.star, 'Earn XP & level up'),
           _buildFeatureRow(Icons.local_fire_department, 'Build daily streaks'),
           _buildFeatureRow(Icons.emoji_events, 'Unlock achievements'),
-          _buildFeatureRow(Icons.favorite, 'Track your health'),
+          _buildFeatureRow(Icons.favorite, 'Boost your health'),
+          _buildFeatureRow(Icons.shield, 'Track accountability'),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 import 'cloud_sync_service.dart';
@@ -11,7 +12,14 @@ class RevenueCatService {
   factory RevenueCatService() => _instance;
   RevenueCatService._();
 
-  static const String _apiKey = 'test_wnODXgMmBjLLoSvmaJVHDaHfgEt';
+  static String get _apiKey {
+    final envKey = dotenv.env['REVENUECAT_API_KEY'];
+    if (envKey != null && envKey.isNotEmpty) {
+      return envKey;
+    }
+    // Fallback to test key for development
+    return 'test_wnODXgMmBjLLoSvmaJVHDaHfgEt';
+  }
   static const String _entitlementId = 'QuestUp Pro';
 
   bool _isInitialized = false;
@@ -232,12 +240,10 @@ class RevenueCatService {
     required bool isLifetime,
     CustomerInfo? customerInfo,
   }) async {
-    final entitlement = customerInfo?.entitlements.all[_entitlementId];
-    final since = DateTime.now(); // originalPurchaseDate is a String, not DateTime
     await CloudSyncService.savePremiumStatus(
       isPremium: true,
       purchaseType: isLifetime ? 'lifetime' : 'subscription',
-      since: since,
+      since: DateTime.now(),
     );
   }
 

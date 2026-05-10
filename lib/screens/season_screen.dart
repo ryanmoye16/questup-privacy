@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/achievements.dart';
 import '../models/models.dart';
-import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../services/season_service.dart';
 import '../theme/colors.dart';

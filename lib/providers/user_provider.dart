@@ -276,12 +276,9 @@ class UserProvider extends ChangeNotifier {
     return newAchievements;
   }
 
-  /// Check perfect day / week achievements given current habits and today completions.
   Future<List<String>> checkPerfectDayAchievements(
       List<Habit> allHabits, int completedToday) async {
     final newAchievements = <String>[];
-    final now = DateTime.now();
-    final todayStr = '${now.year}-${now.month}-${now.day}';
 
     // Only check if all habits for today are done
     final scheduledToday = allHabits

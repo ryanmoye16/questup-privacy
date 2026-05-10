@@ -26,5 +26,9 @@ Thumbs.db
 # Secrets
 *.json
 !pubspec.yaml
+!.env.example
+.env
+google-services.json
+GoogleService-Info.plist
 token.pickle
 .github_token
