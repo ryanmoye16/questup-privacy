@@ -178,52 +178,61 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildReadyPage() {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isSmallScreen = constraints.maxHeight < 600;
+        return SingleChildScrollView(
+          child: Padding(
             padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.check,
-              size: 64,
-              color: Colors.white,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: isSmallScreen ? MainAxisSize.min : MainAxisSize.max,
+              children: [
+                Container(
+                  padding: EdgeInsets.all(isSmallScreen ? 16 : 24),
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryGradient,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.check,
+                    size: isSmallScreen ? 48 : 64,
+                    color: Colors.white,
+                  ),
+                ),
+                SizedBox(height: isSmallScreen ? 24 : 48),
+                Text(
+                  "You're all set!",
+                  style: TextStyle(
+                    fontSize: isSmallScreen ? 24 : 32,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Create your first quest and start your journey. '
+                  "Don't worry — we'll help you build great habits step by step.",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                    height: 1.4,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: isSmallScreen ? 16 : 32),
+                if (!isSmallScreen) const SizedBox(height: 16),
+                _buildFeatureRow(Icons.star, 'Earn XP & level up'),
+                _buildFeatureRow(Icons.local_fire_department, 'Build daily streaks'),
+                _buildFeatureRow(Icons.emoji_events, 'Unlock achievements'),
+                _buildFeatureRow(Icons.favorite, 'Boost your health'),
+                _buildFeatureRow(Icons.shield, 'Track accountability'),
+              ],
             ),
           ),
-          const SizedBox(height: 48),
-          const Text(
-            "You're all set!",
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Create your first quest and start your journey. '
-            "Don't worry — we'll help you build great habits step by step.",
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.textSecondary,
-              height: 1.5,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 32),
-          _buildFeatureRow(Icons.star, 'Earn XP & level up'),
-          _buildFeatureRow(Icons.local_fire_department, 'Build daily streaks'),
-          _buildFeatureRow(Icons.emoji_events, 'Unlock achievements'),
-          _buildFeatureRow(Icons.favorite, 'Boost your health'),
-          _buildFeatureRow(Icons.shield, 'Track accountability'),
-        ],
-      ),
+        );
+      },
     );
   }
 
