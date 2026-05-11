@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="empty_bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FAF6F0"/>
+      <stop offset="100%" style="stop-color:#E8DCC8"/>
+    </linearGradient>
+  </defs>
+  <!-- Background circle -->
+  <circle cx="100" cy="100" r="90" fill="url(#empty_bg)" stroke="#D4C4A8" stroke-width="2"/>
+  <!-- Empty scroll -->
+  <rect x="40" y="60" width="120" height="90" rx="8" fill="#FFF" stroke="#D4C4A8" stroke-width="2"/>
+  <!-- Scroll rolls -->
+  <ellipse cx="40" cy="75" rx="10" ry="15" fill="#E8DCC8" stroke="#D4C4A8" stroke-width="2"/>
+  <ellipse cx="40" cy="135" rx="10" ry="15" fill="#E8DCC8" stroke="#D4C4A8" stroke-width="2"/>
+  <ellipse cx="160" cy="75" rx="10" ry="15" fill="#E8DCC8" stroke="#D4C4A8" stroke-width="2"/>
+  <ellipse cx="160" cy="135" rx="10" ry="15" fill="#E8DCC8" stroke="#D4C4A8" stroke-width="2"/>
+  <!-- Question marks -->
+  <text x="70" y="100" font-family="Georgia" font-size="24" fill="#9CA3AF">?</text>
+  <text x="110" y="100" font-family="Georgia" font-size="24" fill="#9CA3AF">?</text>
+  <!-- Plus button -->
+  <circle cx="100" cy="145" r="20" fill="#10B981"/>
+  <text x="100" y="152" font-size="28" fill="white" text-anchor="middle" font-weight="bold">+</text>
+</svg>

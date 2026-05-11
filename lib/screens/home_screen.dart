@@ -147,6 +147,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _buildHeader(BuildContext context) {
     final user = context.watch<UserProvider>().user;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -157,16 +159,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               _getGreeting(),
               style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.textWarmSecondaryDark,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               user.displayName,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: isDark ? AppColors.darkTextPrimary : AppColors.textWarmDark,
               ),
             ),
           ],
@@ -184,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Text(
                 'Lv.${user.level}',
                 style: const TextStyle(
-                  color: AppColors.textPrimary,
+                  color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -298,6 +300,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Padding(
       padding: const EdgeInsets.all(40),
       child: Column(
@@ -305,33 +309,49 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Theme.of(context).brightness == Brightness.dark
-            ? AppColors.limeGreen.withValues(alpha: 0.05)
-            : AppColors.limeGreen.withValues(alpha: 0.1),
+              color: const Color(0xFFFFD700).withOpacity(isDark ? 0.1 : 0.15),
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.add_task,
+              Icons.auto_stories_rounded,
               size: 48,
-              color: AppColors.limeGreen,
+              color: const Color(0xFFFFD700),
             ),
           ),
           const SizedBox(height: 16),
           const Text(
-            'No quests yet',
+            'Your scroll awaits...',
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 20,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'Start your journey by adding your first quest!',
+            'Begin your adventure by adding your first quest!',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
               color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFFFD700), Color(0xFFD4A400)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              '✦ Tap + New Quest to begin ✦',
+              style: TextStyle(
+                color: Color(0xFF1E1E1E),
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
             ),
           ),
         ],
@@ -341,12 +361,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _buildFab(BuildContext context) {
     return FloatingActionButton.extended(
-        heroTag: "home_fab",
+      heroTag: "home_fab",
       onPressed: () => _showAddOptions(context),
-      backgroundColor: AppColors.limeGreen,
-      foregroundColor: AppColors.textPrimary,
-      icon: const Icon(Icons.add),
-      label: const Text('New Quest'),
+      backgroundColor: const Color(0xFFFFD700),
+      foregroundColor: const Color(0xFF1E1E1E),
+      elevation: 8,
+      icon: const Icon(Icons.add_rounded),
+      label: const Text(
+        'New Quest',
+        style: TextStyle(fontWeight: FontWeight.bold),
+      ),
     );
   }
 
@@ -443,24 +467,43 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     required Color color,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          border: Border.all(color: color.withValues(alpha: 0.3)),
-          borderRadius: BorderRadius.circular(12),
+          gradient: color == const Color(0xFF10B981)
+              ? const LinearGradient(
+                  colors: [Color(0xFF10B981), Color(0xFF059669)],
+                )
+              : color == const Color(0xFF8B5CF6)
+                  ? const LinearGradient(
+                      colors: [Color(0xFF8B5CF6), Color(0xFF6B46C1)],
+                    )
+                  : const LinearGradient(
+                      colors: [Color(0xFFEF8354), Color(0xFFDC2626)],
+                    ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(0.3),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.15),
+                color: Colors.white.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: color),
+              child: Icon(icon, color: Colors.white, size: 28),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -472,14 +515,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: Colors.white,
                     ),
                   ),
                   Text(
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: Colors.white.withOpacity(0.8),
                     ),
                   ),
                 ],

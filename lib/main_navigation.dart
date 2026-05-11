@@ -26,6 +26,16 @@ class _MainNavigationState extends State<MainNavigation> {
     ProfileScreen(),
   ];
 
+  final List<String> _tabLabels = ['Home', 'Quests', 'Insights', 'Buddies', 'Calendar', 'Profile'];
+  final List<IconData> _tabIcons = [
+    Icons.home_rounded,
+    Icons.map_rounded,
+    Icons.auto_awesome_rounded,
+    Icons.people_rounded,
+    Icons.calendar_month_rounded,
+    Icons.person_rounded,
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,15 +46,21 @@ class _MainNavigationState extends State<MainNavigation> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).brightness == Brightness.dark
-            ? const Color(0xFF1E1E1E)
-            : AppColors.cardBackground,
+              ? AppColors.parchmentCardDark
+              : AppColors.parchmentCardLight,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
+              color: AppColors.goldPrimary.withValues(alpha: 0.15),
               blurRadius: 20,
               offset: const Offset(0, -5),
             ),
           ],
+          border: Border(
+            top: BorderSide(
+              color: AppColors.goldPrimary.withValues(alpha: 0.3),
+              width: 1,
+            ),
+          ),
         ),
         child: SafeArea(
           child: Padding(
@@ -52,12 +68,12 @@ class _MainNavigationState extends State<MainNavigation> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNavItem(0, Icons.home_rounded, 'Home'),
-                _buildNavItem(1, Icons.assignment_rounded, 'Quests'),
-                _buildNavItem(2, Icons.psychology_rounded, 'Insights'),
-                _buildNavItem(3, Icons.people_rounded, 'Buddies'),
-                _buildNavItem(4, Icons.calendar_today_rounded, 'Calendar'),
-                _buildNavItem(5, Icons.person_rounded, 'Profile'),
+                _buildNavItem(0, _tabIcons[0], _tabLabels[0]),
+                _buildNavItem(1, _tabIcons[1], _tabLabels[1]),
+                _buildNavItem(2, _tabIcons[2], _tabLabels[2]),
+                _buildNavItem(3, _tabIcons[3], _tabLabels[3]),
+                _buildNavItem(4, _tabIcons[4], _tabLabels[4]),
+                _buildNavItem(5, _tabIcons[5], _tabLabels[5]),
               ],
             ),
           ),
@@ -68,6 +84,8 @@ class _MainNavigationState extends State<MainNavigation> {
 
   Widget _buildNavItem(int index, IconData icon, String label) {
     final isSelected = _currentIndex == index;
+    final goldColor = AppColors.goldPrimary;
+
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _currentIndex = index),
@@ -76,11 +94,15 @@ class _MainNavigationState extends State<MainNavigation> {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppColors.limeGreen.withValues(alpha: 0.15)
-                : (Theme.of(context).brightness == Brightness.dark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.transparent),
+                ? goldColor.withValues(alpha: 0.15)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
+            border: isSelected
+                ? Border.all(
+                    color: goldColor.withValues(alpha: 0.4),
+                    width: 1,
+                  )
+                : null,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -88,10 +110,10 @@ class _MainNavigationState extends State<MainNavigation> {
               Icon(
                 icon,
                 color: isSelected
-                  ? AppColors.limeGreen
-                  : (Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white54
-                      : AppColors.textSecondary),
+                    ? goldColor
+                    : (Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.textWarmSecondaryLight
+                        : AppColors.textWarmSecondaryDark),
                 size: 24,
               ),
               const SizedBox(height: 2),
@@ -99,12 +121,13 @@ class _MainNavigationState extends State<MainNavigation> {
                 label,
                 style: TextStyle(
                   color: isSelected
-                  ? AppColors.limeGreen
-                  : (Theme.of(context).brightness == Brightness.dark
-                      ? Colors.white54
-                      : AppColors.textSecondary),
+                      ? goldColor
+                      : (Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.textWarmSecondaryLight
+                          : AppColors.textWarmSecondaryDark),
                   fontSize: 10,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  letterSpacing: 0.3,
                 ),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,

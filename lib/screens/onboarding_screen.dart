@@ -237,24 +237,38 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildFeatureRow(IconData icon, String text) {
+    final isDark = Theme.of(context as dynamic).brightness == Brightness.dark;
+    
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.limeGreen.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+              gradient: const LinearGradient(
+                colors: [Color(0xFFFFD700), Color(0xFFD4A400)],
+              ),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFFFD700).withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            child: Icon(icon, color: AppColors.limeGreen, size: 20),
+            child: Icon(icon, color: Colors.white, size: 22),
           ),
           const SizedBox(width: 16),
-          Text(
-            text,
-            style: const TextStyle(
-              fontSize: 16,
-              color: AppColors.textPrimary,
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.white : const Color(0xFF1E1E1E),
+              ),
             ),
           ),
         ],

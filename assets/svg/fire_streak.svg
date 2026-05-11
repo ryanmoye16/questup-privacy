@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="flame" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#DC2626"/>
+      <stop offset="50%" style="stop-color:#EF8354"/>
+      <stop offset="100%" style="stop-color:#FCD34D"/>
+    </linearGradient>
+  </defs>
+  <!-- Main flame -->
+  <path d="M60 10 Q85 40 80 60 Q75 80 60 95 Q45 80 40 60 Q35 40 60 10" fill="url(#flame)"/>
+  <!-- Inner flame -->
+  <path d="M60 35 Q72 50 68 65 Q65 78 60 88 Q55 78 52 65 Q48 50 60 35" fill="#FEF3C7"/>
+  <!-- Sparks -->
+  <circle cx="45" cy="25" r="4" fill="#FCD34D"/>
+  <circle cx="75" cy="30" r="3" fill="#FCD34D"/>
+  <circle cx="50" cy="15" r="2" fill="#FCD34D"/>
+</svg>

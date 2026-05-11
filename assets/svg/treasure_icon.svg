@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="chest_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD700"/>
+      <stop offset="50%" style="stop-color:#FFA500"/>
+      <stop offset="100%" style="stop-color:#B8860B"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10B981"/>
+      <stop offset="100%" style="stop-color:#059669"/>
+    </linearGradient>
+  </defs>
+  <!-- Gems flying out -->
+  <circle cx="60" cy="20" r="8" fill="url(#gem)"/>
+  <circle cx="40" cy="30" r="6" fill="#8B5CF6"/>
+  <circle cx="80" cy="30" r="6" fill="#EF8354"/>
+  <circle cx="30" cy="45" r="5" fill="#FFD700"/>
+  <circle cx="90" cy="45" r="5" fill="#FFD700"/>
+  <!-- Chest -->
+  <rect x="25" y="50" width="70" height="45" rx="5" fill="url(#chest_gold)" stroke="#8B4513" stroke-width="2"/>
+  <!-- Chest lid -->
+  <path d="M20 50 Q60 30 100 50 L100 60 Q60 40 20 60 Z" fill="url(#chest_gold)" stroke="#8B4513" stroke-width="2"/>
+  <!-- Lock -->
+  <rect x="52" y="65" width="16" height="20" rx="3" fill="#B8860B"/>
+  <circle cx="60" cy="75" r="4" fill="#8B4513"/>
+</svg>

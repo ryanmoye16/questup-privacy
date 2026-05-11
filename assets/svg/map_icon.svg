@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="map_bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E8DCC8"/>
+      <stop offset="100%" style="stop-color:#D4C4A8"/>
+    </linearGradient>
+  </defs>
+  <!-- Map background -->
+  <rect x="10" y="15" width="100" height="90" rx="8" fill="url(#map_bg)" stroke="#8B7355" stroke-width="3"/>
+  <!-- Compass -->
+  <circle cx="85" cy="35" r="20" fill="#FAF6F0" stroke="url(#gold)" stroke-width="2"/>
+  <path d="M85 20 L90 40 L85 35 L80 40 Z" fill="#DC2626"/>
+  <path d="M85 50 L80 30 L85 35 L90 30 Z" fill="#1F2937"/>
+  <!-- Route path -->
+  <path d="M25 80 Q40 50 55 60 Q70 70 80 45 Q90 25 100 30" stroke="#8B5CF6" stroke-width="3" fill="none" stroke-dasharray="8,4"/>
+  <!-- Start marker -->
+  <circle cx="25" cy="80" r="8" fill="#10B981"/>
+  <circle cx="100" cy="30" r="8" fill="#FFD700"/>
+  <text x="25" y="84" font-size="10" fill="white" text-anchor="middle">S</text>
+  <text x="100" y="34" font-size="10" fill="white" text-anchor="middle">E</text>
+  <!-- X marks -->
+  <text x="55" y="64" font-size="14" fill="#EF8354" font-weight="bold">X</text>
+</svg>
