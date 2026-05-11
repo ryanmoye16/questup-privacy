@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
@@ -57,46 +58,67 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildWelcomePage() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // Custom SVG illustration with epic glow effect
           Container(
-            padding: const EdgeInsets.all(32),
+            width: 200,
+            height: 200,
             decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
+              gradient: LinearGradient(
+                colors: isDark
+                    ? [const Color(0xFF2D1B4E), const Color(0xFF1E1E1E)]
+                    : [const Color(0xFFFAF6F0), const Color(0xFFE8DCC8)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.limeGreen.withValues(alpha: 0.4),
-                  blurRadius: 40,
+                  color: const Color(0xFFFFD700).withOpacity(0.4),
+                  blurRadius: 50,
                   spreadRadius: 10,
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.rocket_launch,
-              size: 80,
-              color: Colors.white,
+            child: Padding(
+              padding: const EdgeInsets.all(35),
+              child: SvgPicture.asset(
+                'assets/svg/adventure_hero.svg',
+                colorFilter: const ColorFilter.mode(
+                  Color(0xFFFFD700),
+                  BlendMode.srcIn,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 48),
-          const Text(
-            'Welcome to QuestUp',
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+          // Title with gold gradient
+          ShaderMask(
+            shaderCallback: (bounds) => const LinearGradient(
+              colors: [Color(0xFFFFD700), Color(0xFFFFA500)],
+            ).createShader(bounds),
+            child: const Text(
+              'Welcome to QuestUp',
+              style: TextStyle(
+                fontSize: 34,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
           Text(
-            'Transform your habits into epic quests. Level up your life, one quest at a time.',
+            'Transform your habits into epic quests.\nLevel up your life, one quest at a time.',
             style: TextStyle(
-              fontSize: 16,
-              color: AppColors.textSecondary,
+              fontSize: 17,
+              color: isDark ? Colors.white70 : Colors.black54,
               height: 1.5,
             ),
             textAlign: TextAlign.center,

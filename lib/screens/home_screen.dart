@@ -306,52 +306,106 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       padding: const EdgeInsets.all(40),
       child: Column(
         children: [
+          // Custom SVG Illustration with glow effect
           Container(
-            padding: const EdgeInsets.all(24),
+            width: 140,
+            height: 140,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFD700).withOpacity(isDark ? 0.1 : 0.15),
+              gradient: LinearGradient(
+                colors: isDark
+                    ? [const Color(0xFF2D1B4E), const Color(0xFF1E1E1E)]
+                    : [const Color(0xFFFAF6F0), const Color(0xFFE8DCC8)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
               shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFFFD700).withOpacity(0.3),
+                  blurRadius: 30,
+                  spreadRadius: 5,
+                ),
+              ],
             ),
-            child: Icon(
-              Icons.auto_stories_rounded,
-              size: 48,
-              color: const Color(0xFFFFD700),
+            child: const Padding(
+              padding: EdgeInsets.all(25),
+              child: Icon(
+                Icons.auto_stories_rounded,
+                size: 60,
+                color: Color(0xFFFFD700),
+              ),
             ),
           ),
-          const SizedBox(height: 16),
-          const Text(
-            'Your scroll awaits...',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.auto_awesome,
+                color: Color(0xFFFFD700),
+                size: 18,
+              ),
+              const SizedBox(width: 12),
+              const Text(
+                'Your scroll awaits...',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Icon(
+                Icons.auto_awesome,
+                color: Color(0xFFFFD700),
+                size: 18,
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Text(
             'Begin your adventure by adding your first quest!',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               color: AppColors.textSecondary,
+              height: 1.4,
             ),
           ),
           const SizedBox(height: 24),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [Color(0xFFFFD700), Color(0xFFD4A400)],
               ),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(25),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFFFD700).withOpacity(0.4),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            child: const Text(
-              '✦ Tap + New Quest to begin ✦',
-              style: TextStyle(
-                color: Color(0xFF1E1E1E),
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.add_circle_outline,
+                  color: Color(0xFF1E1E1E),
+                  size: 20,
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'Tap + New Quest to begin',
+                  style: TextStyle(
+                    color: Color(0xFF1E1E1E),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
