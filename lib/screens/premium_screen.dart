@@ -529,8 +529,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
     // Show loading
     showDialog(
       context: context,
-      barrierDismissible: false,
-      builder: (ctx) => const AlertDialog(
+      barrierDismissible: true,
+      builder: (ctx) => AlertDialog(
         content: Row(
           children: [
             SizedBox(
@@ -547,7 +547,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     final result = await RevenueCatService.purchaseLifetime();
 
     if (!context.mounted) return;
-    Navigator.pop(context); // Close loading dialog
+    Navigator.of(context, rootNavigator: true).pop(); // Close loading dialog
 
     if (result.success) {
       await PremiumService().activatePremium(
@@ -579,8 +579,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
     // Show loading
     showDialog(
       context: context,
-      barrierDismissible: false,
-      builder: (ctx) => const AlertDialog(
+      barrierDismissible: true,
+      builder: (ctx) => AlertDialog(
         content: Row(
           children: [
             SizedBox(
@@ -597,7 +597,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     final result = await RevenueCatService.purchaseMonthly();
 
     if (!context.mounted) return;
-    Navigator.pop(context); // Close loading dialog
+    Navigator.of(context, rootNavigator: true).pop(); // Close loading dialog
 
     if (result.success) {
       await PremiumService().activatePremium(
