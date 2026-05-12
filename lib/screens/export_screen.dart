@@ -114,7 +114,7 @@ class _ExportScreenState extends State<ExportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Export Data'),
+        title: const Text('Export Scrolls'),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

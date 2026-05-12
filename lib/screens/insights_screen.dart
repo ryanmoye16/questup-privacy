@@ -50,7 +50,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(premium.hasFeature('ai_insights') ? 'Smart Insights' : 'Insights'),
+        title: Text(premium.hasFeature('ai_insights') ? 'Oracle Insights' : 'Insights'),
         actions: [
           if (premium.hasFeature('ai_insights'))
             IconButton(

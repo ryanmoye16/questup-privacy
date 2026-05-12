@@ -57,7 +57,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(isEditing ? 'Edit Quest' : 'New Quest'),
+        title: const Text('Quest Board'),
         actions: [
           if (isEditing)
             IconButton(

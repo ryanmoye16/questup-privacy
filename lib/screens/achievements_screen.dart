@@ -46,7 +46,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Achievements'),
+        title: const Text('Hall of Heroes'),
         bottom: TabBar(
           controller: _tabController,
           tabs: const [

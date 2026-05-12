@@ -81,7 +81,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Pomodoro Focus'),
+        title: const Text('Focus Chamber'),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
