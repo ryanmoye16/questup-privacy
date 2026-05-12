@@ -13,6 +13,7 @@ import '../widgets/daily_progress_bar.dart';
 import '../widgets/season_banner.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
+import '../services/celebration_service.dart';
 import '../services/season_service.dart';
 import 'add_habit_screen.dart';
 import 'template_picker_screen.dart';
@@ -605,6 +606,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final soundService = SoundService();
     
     final previousLongest = habitProvider.getLongestStreak();
+    final previousLevel = userProvider.user.level;
     final xpEarned = await habitProvider.completeHabit(habit.id);
     
     // Check for time-based achievements
@@ -612,12 +614,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     
     // Add XP and check for level-up achievements
     await userProvider.addXp(xpEarned);
+    final newLevel = userProvider.user.level;
     soundService.playComplete();
+    
+    // Show celebration if leveled up
+    if (newLevel > previousLevel && context.mounted) {
+      CelebrationService.showLevelUp(context, newLevel);
+    } else if (context.mounted) {
+      // Show quest complete celebration
+      CelebrationService.showQuestComplete(context, xpEarned: xpEarned);
+    }
     
     // Update longest streak if needed
     final newLongest = habitProvider.getLongestStreak();
     if (newLongest > previousLongest) {
       await userProvider.updateLongestStreak(newLongest);
+      
+      // Check for streak milestone celebrations (7, 14, 30, 60, 90, 100 days)
+      if ([7, 14, 30, 60, 90, 100].contains(newLongest) && context.mounted) {
+        CelebrationService.showStreakMilestone(context, newLongest);
+      }
+      
       // Check if a new streak tier was earned
       final newTier = await userProvider.awardStreakTierIfEligible(newLongest);
       if (newTier != null && context.mounted) {

@@ -5,6 +5,7 @@ import '../providers/user_provider.dart';
 import '../models/models.dart';
 import '../theme/colors.dart';
 import '../widgets/habit_card.dart';
+import '../services/celebration_service.dart';
 import 'add_habit_screen.dart';
 
 class QuestScreen extends StatefulWidget {
@@ -137,12 +138,11 @@ class _QuestScreenState extends State<QuestScreen> with SingleTickerProviderStat
     await userProvider.addXp(xp);
 
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('+$xp XP earned!'),
-          backgroundColor: const Color(0xFF1E1E1E),
-        ),
-      );
+      if (newLevel > previousLevel) {
+        CelebrationService.showLevelUp(context, newLevel);
+      } else {
+        CelebrationService.showQuestComplete(context, xpEarned: xp);
+      }
     }
   }
 }
