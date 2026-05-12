@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../models/progression.dart';
 import '../models/avatar.dart';
 import '../theme/colors.dart';
@@ -131,12 +130,10 @@ class AvatarCollectionScreen extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.all(20),
-              child: SvgPicture.asset(
-                currentAvatar.svgAsset,
-                colorFilter: ColorFilter.mode(
-                  Colors.white,
-                  BlendMode.srcIn,
-                ),
+              child: Image.asset(
+                currentAvatar.assetPath,
+                color: Colors.white.withValues(alpha: 0.9),
+                fit: BoxFit.contain,
               ),
             ),
           ),
@@ -313,12 +310,10 @@ class AvatarCollectionScreen extends StatelessWidget {
                           ? ClipOval(
                               child: Padding(
                                 padding: const EdgeInsets.all(10),
-                                child: SvgPicture.asset(
-                                  avatar.svgAsset,
-                                  colorFilter: ColorFilter.mode(
-                                    Colors.white,
-                                    BlendMode.srcIn,
-                                  ),
+                                child: Image.asset(
+                                  avatar.assetPath,
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  fit: BoxFit.contain,
                                 ),
                               ),
                             )
@@ -443,12 +438,10 @@ class AvatarCollectionScreen extends StatelessWidget {
                 ? ClipOval(
                     child: Padding(
                       padding: const EdgeInsets.all(8),
-                      child: SvgPicture.asset(
-                        avatar.svgAsset,
-                        colorFilter: ColorFilter.mode(
-                          avatar.primaryColor,
-                          BlendMode.srcIn,
-                        ),
+                      child: Image.asset(
+                        avatar.assetPath,
+                        color: avatar.primaryColor.withValues(alpha: 0.9),
+                        fit: BoxFit.contain,
                       ),
                     ),
                   )

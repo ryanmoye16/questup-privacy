@@ -49,4 +49,5 @@ flutter:
   assets:
     - assets/sounds/
     - assets/svg/
+    - assets/avatars/
     - .env
