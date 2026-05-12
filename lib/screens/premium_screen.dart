@@ -4,8 +4,15 @@ import '../services/premium_service.dart';
 import '../services/revenuecat_service.dart';
 import '../theme/colors.dart';
 
-class PremiumScreen extends StatelessWidget {
+class PremiumScreen extends StatefulWidget {
   const PremiumScreen({super.key});
+
+  @override
+  State<PremiumScreen> createState() => _PremiumScreenState();
+}
+
+class _PremiumScreenState extends State<PremiumScreen> {
+  bool _isRestoring = false;
 
   @override
   Widget build(BuildContext context) {
@@ -16,14 +23,23 @@ class PremiumScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Premium Pass'),
         actions: [
-          if (context.watch<PremiumService>().isPremium)
+          if (context.watch<PremiumService>().isPremium && !_isRestoring)
             TextButton(
-              onPressed: () {
-                context.read<PremiumService>().restorePurchases();
-              },
+              onPressed: () => _handleRestore(context),
               child: Text(
                 'Restore',
                 style: TextStyle(color: AppColors.limeGreen),
+              ),
+            ),
+          if (_isRestoring)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
               ),
             ),
         ],
@@ -37,6 +53,44 @@ class PremiumScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<void> _handleRestore(BuildContext context) async {
+    setState(() => _isRestoring = true);
+
+    try {
+      final success = await context.read<PremiumService>().restorePurchases();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            success
+                ? 'Purchases restored successfully!'
+                : 'No prior purchases found',
+          ),
+          backgroundColor: success ? AppColors.limeGreen : Colors.orange,
+          duration: const Duration(seconds: 3),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Restore failed: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 4),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isRestoring = false);
+      }
+    }
   }
 
   Widget _buildActivePremiumView(BuildContext context, PremiumService premium, bool isDark) {
