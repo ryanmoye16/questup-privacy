@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../providers/habit_provider.dart';
 import '../models/models.dart';
 import '../theme/colors.dart';
@@ -355,23 +356,50 @@ class _CalendarScreenState extends State<CalendarScreen> {
     
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2D2D44) : AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12),
-      ),
       child: Center(
         child: Column(
           children: [
-            Icon(
-              Icons.event_available,
-              size: 40,
-              color: isDark ? Colors.white54 : AppColors.textSecondary,
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: isDark 
+                    ? const Color(0xFF2D1B4E).withOpacity(0.3)
+                    : const Color(0xFFFAF6F0),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFFFD700).withOpacity(0.2),
+                    blurRadius: 20,
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: SvgPicture.asset(
+                  'assets/svg/parchment_texture.svg',
+                  colorFilter: ColorFilter.mode(
+                    const Color(0xFFFFD700),
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Text(
-              'No habits for this day',
+              'No quests recorded',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: isDark ? Colors.white : AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Complete quests to see them on the calendar',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
                 color: isDark ? Colors.white70 : AppColors.textSecondary,
               ),
             ),

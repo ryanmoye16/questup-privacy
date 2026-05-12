@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../providers/habit_provider.dart';
 import '../services/insights_engine.dart';
 import '../services/prediction_engine.dart';
@@ -84,29 +85,48 @@ class _InsightsScreenState extends State<InsightsScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(24),
+              width: 120,
+              height: 120,
               decoration: BoxDecoration(
-                color: AppColors.limeGreen.withValues(alpha: 0.1),
+                gradient: LinearGradient(
+                  colors: isDark
+                      ? [const Color(0xFF2D1B4E), const Color(0xFF1E1E1E)]
+                      : [const Color(0xFFFAF6F0), const Color(0xFFE8DCC8)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
                 shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFFFD700).withOpacity(0.3),
+                    blurRadius: 30,
+                    spreadRadius: 5,
+                  ),
+                ],
               ),
-              child: Icon(
-                Icons.psychology,
-                size: 64,
-                color: AppColors.limeGreen,
+              child: Padding(
+                padding: const EdgeInsets.all(25),
+                child: SvgPicture.asset(
+                  'assets/svg/map_icon.svg',
+                  colorFilter: ColorFilter.mode(
+                    const Color(0xFFFFD700),
+                    BlendMode.srcIn,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 24),
             Text(
-              'No Insights Yet',
+              'The Tome Awaits',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: isDark ? Colors.white : AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
             Text(
-              'Complete more habits to unlock AI-powered insights about your patterns and streaks.',
+              'Complete quests to unlock insights about your patterns and streaks.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
