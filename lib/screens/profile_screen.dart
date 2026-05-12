@@ -481,11 +481,42 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildProfileHeader(BuildContext context, user) {
-    final avatar = Avatar.fromLevel(user.level, name: user.displayName);
+    final playerTitle = PlayerTitles.titleForLevel(user.level);
+    final currentAvatar = AvatarLibrary.unlockedForLevel(user.level).last;
+
 
     return Column(
       children: [
-        AvatarDisplay(avatar: avatar, size: 100),
+        // Avatar image with themed background
+        Container(
+          width: 120,
+          height: 120,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              colors: [
+                currentAvatar.primaryColor,
+                currentAvatar.secondaryColor,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: currentAvatar.primaryColor.withValues(alpha: 0.4),
+                blurRadius: 20,
+                spreadRadius: 3,
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Image.asset(
+              currentAvatar.assetPath,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
         const SizedBox(height: 16),
         GestureDetector(
           onTap: () => _showEditNameDialog(context, user),
@@ -513,16 +544,26 @@ class ProfileScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: AppColors.levelPurple.withValues(alpha: 0.1),
+            color: currentAvatar.primaryColor.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            '${_getTitleEmoji(user.level)} Level ${user.level} ${_getLevelTitle(user.level)}',
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColors.levelPurple,
-              fontWeight: FontWeight.w600,
+            border: Border.all(
+              color: currentAvatar.primaryColor.withValues(alpha: 0.3),
             ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.workspace_premium, size: 14, color: AppColors.xpGold),
+              const SizedBox(width: 4),
+              Text(
+                'Level ${user.level} $playerTitle',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: currentAvatar.primaryColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
       ],
