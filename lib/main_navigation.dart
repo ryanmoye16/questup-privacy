@@ -26,17 +26,17 @@ class _MainNavigationState extends State<MainNavigation> {
     ProfileScreen(),
   ];
 
-  // Themed tab labels - RPG diegetic terms
-  final List<String> _tabLabels = ['Tavern', 'Quests', 'Tome', 'Party', 'Moon', 'Crown'];
+  // Themed tab labels - clear and expressive
+  final List<String> _tabLabels = ['Home', 'Quests', 'Insights', 'Buddies', 'Calendar', 'Profile'];
   
   // Themed icons - diegetic RPG objects
   final List<IconData> _tabIcons = [
-    Icons.local_fire_department_rounded,  // Tavern warmth
-    Icons.map_rounded,                      // Quest map
-    Icons.auto_stories_rounded,             // Tome of knowledge
-    Icons.shield_rounded,                    // Party/shield
-    Icons.nightlight_round,                  // Moon phases
-    Icons.workspace_premium_rounded,          // Crown/achievement
+    Icons.local_fire_department_rounded,  // Fire = warmth/home
+    Icons.map_rounded,                     // Quest map
+    Icons.auto_stories_rounded,            // Tome/insights
+    Icons.shield_rounded,                  // Shield = protection/buddies
+    Icons.nightlight_round,                // Moon = calendar/time
+    Icons.workspace_premium_rounded,       // Crown = profile/achievement
   ];
 
   @override
