@@ -387,6 +387,7 @@ class ProfileScreen extends StatelessWidget {
           const SnackBar(
             content: Text('Purchases restored! Premium is active.'),
             behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
           ),
         );
       } else {
@@ -394,9 +395,10 @@ class ProfileScreen extends StatelessWidget {
           SnackBar(
             content: const Text('No purchases found to restore.'),
             behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
             action: SnackBarAction(
-              label: 'Restore',
-              onPressed: () => _handleRestorePurchases(context),
+              label: 'Dismiss',
+              onPressed: () {},
             ),
           ),
         );
