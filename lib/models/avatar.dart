@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'progression.dart';
 
 enum AvatarState { beginner, adventurer, warrior, champion, legend }
 
@@ -150,6 +151,15 @@ class AvatarEvolutionPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Get avatars at key milestone levels
+    final avatars = [
+      AvatarLibrary.allAvatars.where((a) => a.requiredLevel == 1).firstOrNull,
+      AvatarLibrary.allAvatars.where((a) => a.requiredLevel == 5).firstOrNull,
+      AvatarLibrary.allAvatars.where((a) => a.requiredLevel == 15).firstOrNull,
+      AvatarLibrary.allAvatars.where((a) => a.requiredLevel == 30).firstOrNull,
+      AvatarLibrary.allAvatars.where((a) => a.requiredLevel == 50).firstOrNull,
+    ].whereType<AvatarDefinition>().toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -163,10 +173,8 @@ class AvatarEvolutionPreview extends StatelessWidget {
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: AvatarState.values.map((state) {
-            final level = _levelForState(state);
-            final isUnlocked = currentLevel >= level;
-            final avatar = Avatar.fromLevel(level);
+          children: avatars.map((avatar) {
+            final isUnlocked = currentLevel >= avatar.requiredLevel;
 
             return Column(
               children: [
@@ -184,15 +192,21 @@ class AvatarEvolutionPreview extends StatelessWidget {
                     ),
                   ),
                   child: Center(
-                    child: Text(
-                      isUnlocked ? avatar.emoji : '🔒',
-                      style: const TextStyle(fontSize: 24),
-                    ),
+                    child: isUnlocked
+                        ? ClipOval(
+                            child: Image.asset(
+                              avatar.assetPath,
+                              fit: BoxFit.cover,
+                              width: 40,
+                              height: 40,
+                            ),
+                          )
+                        : const Icon(Icons.lock, color: Colors.grey, size: 20),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Lv $level',
+                  'Lv ${avatar.requiredLevel}',
                   style: TextStyle(
                     fontSize: 10,
                     color: isUnlocked ? avatar.primaryColor : Colors.grey,
@@ -204,20 +218,5 @@ class AvatarEvolutionPreview extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  int _levelForState(AvatarState state) {
-    switch (state) {
-      case AvatarState.beginner:
-        return 1;
-      case AvatarState.adventurer:
-        return 5;
-      case AvatarState.warrior:
-        return 15;
-      case AvatarState.champion:
-        return 30;
-      case AvatarState.legend:
-        return 50;
-    }
   }
 }
