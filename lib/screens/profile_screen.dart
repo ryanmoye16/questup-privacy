@@ -7,11 +7,13 @@ import '../services/cloud_sync_service.dart';
 import '../models/achievements.dart';
 import '../models/models.dart';
 import '../models/avatar.dart';
+import '../models/progression.dart';
 import 'achievements_screen.dart';
 import 'premium_screen.dart';
-import '../theme/colors.dart';
+import 'avatar_collection_screen.dart';
 import 'settings_screen.dart';
 import 'onboarding_screen.dart';
+import '../theme/colors.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -708,13 +710,91 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _buildAvatarEvolution(BuildContext context, user) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(20),
+    final playerTitle = PlayerTitles.titleForLevel(user.level);
+    
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AvatarCollectionScreen(
+              userLevel: user.level,
+              displayName: user.displayName,
+            ),
+          ),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: isDark
+                ? [const Color(0xFF2A2A2A), const Color(0xFF1E1B4B)]
+                : [AppColors.cardBackground, const Color(0xFFFEF3C7)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFFFD700).withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Your Avatar',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : AppColors.textPrimary,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFD700).withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.auto_awesome, color: Color(0xFFFFD700), size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        playerTitle,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFFFFD700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            AvatarEvolutionPreview(currentLevel: user.level),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'View Collection',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: const Color(0xFFFFD700),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right, color: Color(0xFFFFD700), size: 20),
+              ],
+            ),
+          ],
+        ),
       ),
-      child: AvatarEvolutionPreview(currentLevel: user.level),
     );
   }
 

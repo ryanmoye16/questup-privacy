@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 import '../models/achievements.dart';
+import '../models/progression.dart';
+import '../models/avatar.dart';
 import '../models/season.dart';
 import '../services/cloud_sync_service.dart';
 
@@ -87,7 +89,7 @@ class UserProvider extends ChangeNotifier {
   }
 
   int _calculateXpForLevel(int level) {
-    return 100 + (level - 1) * 25;
+    return XpProgression.xpForLevel(level);
   }
 
   Future<void> damage(int amount) async {
