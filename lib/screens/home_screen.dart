@@ -181,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
           child: Row(
             children: [
-              const Icon(Icons.star, color: Colors.white, size: 20),
+              const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 20),
               const SizedBox(width: 4),
               Text(
                 'Lv.${user.level}',
@@ -199,9 +199,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   String _getGreeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return 'Hail, early riser';
+    if (hour < 17) return 'Hail, brave adventurer';
+    return 'Hail, champion of quests';
   }
 
   Widget _buildQuickStats(BuildContext context) {
@@ -213,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       children: [
         Expanded(
           child: _buildStatCard(
-            icon: Icons.check_circle_outline,
+            icon: Icons.emoji_events_rounded,
             value: '$rate%',
             label: 'Today',
             color: AppColors.limeGreen,
@@ -222,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         const SizedBox(width: 12),
         Expanded(
           child: _buildStatCard(
-            icon: Icons.local_fire_department,
+            icon: Icons.local_fire_department_rounded,
             value: '$longestStreak',
             label: 'Best Streak',
             color: AppColors.streakFire,
@@ -231,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         const SizedBox(width: 12),
         Expanded(
           child: _buildStatCard(
-            icon: Icons.task_alt,
+            icon: Icons.flag_rounded,
             value: '${habitProvider.dailyHabits.length}',
             label: 'Active',
             color: AppColors.cyan,
@@ -253,16 +253,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       decoration: BoxDecoration(
         color: isDark ? color.withValues(alpha: 0.15) : color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? color.withValues(alpha: 0.4) : color.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: isDark ? color.withValues(alpha: 0.4) : color.withValues(alpha: 0.3),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         children: [
-          Icon(icon, color: color, size: 24),
+          Icon(icon, color: color, size: 26),
           const SizedBox(height: 8),
           Text(
             value,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: FontWeight.bold,
               color: color,
             ),

@@ -24,7 +24,7 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: const Text('Crown & Glory'),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
@@ -438,7 +438,7 @@ class ProfileScreen extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                premium.isPremium ? Icons.star : Icons.star_border,
+                premium.isPremium ? Icons.workspace_premium_rounded : Icons.star_border_rounded,
                 color: premium.isPremium ? AppColors.xpGold : AppColors.levelPurple,
                 size: 24,
               ),
@@ -593,9 +593,9 @@ class ProfileScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildStatItem('Quests', '${user.totalQuestsCompleted}', Icons.flag),
-              _buildStatItem('Streak', '${user.longestStreak}', Icons.local_fire_department),
-              _buildStatItem('Completed', '${user.achievements.length}', Icons.check_circle),
+              _buildStatItem('Quests', '${user.totalQuestsCompleted}', Icons.flag_rounded),
+              _buildStatItem('Streak', '${user.longestStreak}', Icons.local_fire_department_rounded),
+              _buildStatItem('Completed', '${user.achievements.length}', Icons.emoji_events_rounded),
             ],
           ),
         ],
