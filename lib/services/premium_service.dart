@@ -241,15 +241,7 @@ class PremiumService extends ChangeNotifier {
         freeAccess: true, // Already free for all users
         comingSoon: false,
       ),
-      PremiumFeatureInfo(
-        key: 'exclusive_themes',
-        name: 'Exclusive Themes',
-        description: 'Unlock premium-only color themes and visual styles',
-        icon: Icons.palette,
-        freeAccess: false,
-        comingSoon: true,
-      ),
-    ];
+          ];
   }
 }
 

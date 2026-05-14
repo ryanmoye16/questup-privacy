@@ -5,6 +5,7 @@ import '../providers/user_provider.dart';
 import '../models/models.dart';
 import '../models/achievements.dart';
 import '../models/season.dart';
+import '../models/rewards.dart';
 import '../theme/colors.dart';
 import '../widgets/habit_card.dart';
 import '../widgets/xp_bar.dart';
@@ -63,7 +64,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (missedCount > 0 && isMounted) {
       // Apply health damage: 10 HP per missed habit, max 30 damage per day
       final damage = (missedCount * 10).clamp(0, 30);
-      await userProvider.damage(damage);
+      final deathResult = await userProvider.damage(damage);
+
+      if (deathResult != null && mounted) {
+        _showGameOverDialog(deathResult);
+      }
 
       messenger.showSnackBar(
         SnackBar(
@@ -86,6 +91,56 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
       );
     }
+  }
+
+  void _showGameOverDialog(DeathResult result) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Icon(Icons.sentiment_very_dissatisfied, color: AppColors.healthRed, size: 32),
+            const SizedBox(width: 12),
+            const Text('GAME OVER', style: TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('You have fallen! Here is your penalty:', textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            _buildPenaltyRow(Icons.trending_down, 'XP Lost', '-${result.xpLost}'),
+            _buildPenaltyRow(Icons.monetization_on, 'Gold Lost', '-${result.goldLost}'),
+            _buildPenaltyRow(Icons.arrow_downward, 'Level', '${result.newLevel}'),
+            if (result.streakLost > 0) _buildPenaltyRow(Icons.local_fire_department, 'Streak Lost', '${result.streakLost} days → 0'),
+            if (result.bossWiped) _buildPenaltyRow(Icons.warning, 'Boss Progress', 'WIPED'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Rise Again'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPenaltyRow(IconData icon, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: AppColors.healthRed),
+          const SizedBox(width: 8),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w500)),
+          const Spacer(),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.healthRed)),
+        ],
+      ),
+    );
   }
 
   Future<void> _requestNotificationPermissions() async {

@@ -21,7 +21,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
   final _nameController = TextEditingController();
   late AnimationController _demoAnimationController;
   bool _demoCompleted = false;
-  int _demoXp = 0;
 
   @override
   void initState() {
@@ -192,7 +191,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                       if (progress > 0.5) ...[
                         const SizedBox(height: 4),
                         Text(
-                          '+${xpGained} XP',
+                          '+$xpGained XP',
                           style: TextStyle(
                             fontSize: 14 + (progress * 4),
                             fontWeight: FontWeight.bold,
@@ -218,7 +217,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
           const SizedBox(height: 8),
           if (!_demoCompleted)
             Text(
-              '"Morning workout" +${xpGained} XP',
+              '"Morning workout" +$xpGained XP',
               style: TextStyle(
                 fontSize: 16,
                 color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textWarmSecondaryDark,
@@ -475,7 +474,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
     // Auth page (index 2) is full-screen, hide indicators there
     if (_currentPage == 2) return const SizedBox.shrink();
 
-    final totalPages = 5;
     final visiblePages = [0, 1, 3, 4]; // Skip indicators for auth page
     final currentIndex = visiblePages.indexOf(_currentPage);
 

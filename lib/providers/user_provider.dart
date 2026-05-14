@@ -109,18 +109,18 @@ class UserProvider extends ChangeNotifier {
     return XpProgression.xpForLevel(level);
   }
 
-  Future<void> damage(int amount) async {
+  Future<DeathResult?> damage(int amount) async {
     final newHealth = (_user.health - amount).clamp(0, _user.maxHealth);
-    final wasFullHealth = _user.health == _user.maxHealth;
     _user = _user.copyWith(health: newHealth);
-    
-    if (newHealth == 0 && !wasFullHealth) {
-      // User "died" - could trigger game over state
-      await handleDeath();
+
+    DeathResult? deathResult;
+    if (newHealth == 0) {
+      deathResult = await handleDeath();
     }
-    
+
     await _saveUser();
     notifyListeners();
+    return deathResult;
   }
 
   Future<void> heal(int amount) async {
@@ -448,9 +448,7 @@ class UserProvider extends ChangeNotifier {
     );
 
     await _saveUser();
-    // Recalculate maxHealth since equipment changed
     await recalculateMaxHealth();
-    notifyListeners();
   }
 
   static const int _baseMaxHealth = 100;
@@ -462,18 +460,21 @@ class UserProvider extends ChangeNotifier {
   /// Recalculate and update maxHealth based on equipment constitution
   Future<void> recalculateMaxHealth() async {
     final newMaxHealth = maxHealthFromEquipment;
-    // Only increase maxHealth if equipment improved, preserve current health ratio
+    bool changed = false;
+
     if (newMaxHealth > _user.maxHealth) {
       final healthIncrease = newMaxHealth - _user.maxHealth;
       _user = _user.copyWith(
         maxHealth: newMaxHealth,
         health: (_user.health + healthIncrease).clamp(0, newMaxHealth),
       );
-      await _saveUser();
-      notifyListeners();
+      changed = true;
     } else if (newMaxHealth < _user.maxHealth) {
-      // Reducing maxHealth - just update the cap, health stays at current level
       _user = _user.copyWith(maxHealth: newMaxHealth);
+      changed = true;
+    }
+
+    if (changed) {
       await _saveUser();
       notifyListeners();
     }

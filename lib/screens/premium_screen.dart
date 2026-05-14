@@ -25,7 +25,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
         actions: [
           if (context.watch<PremiumService>().isPremium && !_isRestoring)
             TextButton(
-              onPressed: () => _handleRestore(context),
+              onPressed: () => _handleRestore(),
               child: Text(
                 'Restore',
                 style: TextStyle(color: AppColors.limeGreen),
@@ -55,11 +55,11 @@ class _PremiumScreenState extends State<PremiumScreen> {
     );
   }
 
-  Future<void> _handleRestore(BuildContext context) async {
+  Future<void> _handleRestore() async {
     setState(() => _isRestoring = true);
 
     try {
-      final success = await context.read<PremiumService>().restorePurchases();
+      final success = await PremiumService().restorePurchases();
 
       if (!mounted) return;
 
