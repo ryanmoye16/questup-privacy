@@ -598,10 +598,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final habitProvider = context.read<HabitProvider>();
     final userProvider = context.read<UserProvider>();
     final soundService = SoundService();
-    
+
     final previousLongest = habitProvider.getLongestStreak();
     final previousLevel = userProvider.user.level;
-    final xpEarned = await habitProvider.completeHabit(habit.id);
+    final baseXp = await habitProvider.completeHabit(habit.id);
+
+    // Apply pet XP bonus if user has an active pet
+    final petBonus = userProvider.getPetXpBonus(baseXp);
+    final totalXp = baseXp + petBonus;
 
     // Award gold based on habit priority
     final goldReward = switch (habit.priority) {
@@ -613,18 +617,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     // Check for time-based achievements
     await userProvider.checkAndAwardTimeAchievements();
-    
-    // Add XP and check for level-up achievements
-    await userProvider.addXp(xpEarned);
+
+    // Add XP (with pet bonus) and check for level-up achievements
+    await userProvider.addXp(totalXp);
     final newLevel = userProvider.user.level;
     soundService.playComplete();
-    
+
     // Show celebration if leveled up
     if (newLevel > previousLevel && context.mounted) {
       CelebrationService.showLevelUp(context, newLevel);
     } else if (context.mounted) {
-      // Show quest complete celebration
-      CelebrationService.showQuestComplete(context, xpEarned: xpEarned);
+      // Show quest complete celebration with pet bonus info
+      CelebrationService.showQuestComplete(context, xpEarned: totalXp, petBonus: petBonus);
     }
     
     // Update longest streak if needed
@@ -735,7 +739,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             children: [
               const Icon(Icons.star, color: AppColors.xpGold),
               const SizedBox(width: 8),
-              Text('+$xpEarned XP earned!'),
+              Text('+$totalXp XP earned!'),
             ],
           ),
           backgroundColor: AppColors.parchmentCardDark,

@@ -34,12 +34,12 @@ class PremiumService extends ChangeNotifier {
   DateTime? get premiumSince => _premiumSince;
 
   /// All features that require premium
+  /// Note: 'advanced_stats' and 'unlimited_export' are NOT here because
+  /// they are already accessible to free users (no gating implemented)
   static const List<String> premiumFeatures = [
     'ai_insights',
     'unlimited_buddies',
-    'advanced_stats',
     'exclusive_themes',
-    'unlimited_export',
   ];
 
   /// Initialize: load local cache → sync from cloud → verify with RevenueCat
@@ -234,11 +234,12 @@ class PremiumService extends ChangeNotifier {
         freeAccess: false,
       ),
       PremiumFeatureInfo(
-        key: 'advanced_stats',
+        key: 'stats',
         name: 'Advanced Statistics',
         description: 'Detailed charts, weekly trends, and personal records',
         icon: Icons.bar_chart,
-        freeAccess: false,
+        freeAccess: true, // Already free for all users
+        comingSoon: false,
       ),
       PremiumFeatureInfo(
         key: 'exclusive_themes',
@@ -246,13 +247,7 @@ class PremiumService extends ChangeNotifier {
         description: 'Unlock premium-only color themes and visual styles',
         icon: Icons.palette,
         freeAccess: false,
-      ),
-      PremiumFeatureInfo(
-        key: 'unlimited_export',
-        name: 'Unlimited Data Export',
-        description: 'Export all your habit data without limits',
-        icon: Icons.download,
-        freeAccess: false,
+        comingSoon: true,
       ),
     ];
   }
@@ -264,6 +259,7 @@ class PremiumFeatureInfo {
   final String description;
   final IconData icon;
   final bool freeAccess;
+  final bool comingSoon; // true if feature is listed but not yet implemented
 
   PremiumFeatureInfo({
     required this.key,
@@ -271,5 +267,6 @@ class PremiumFeatureInfo {
     required this.description,
     required this.icon,
     required this.freeAccess,
+    this.comingSoon = false,
   });
 }

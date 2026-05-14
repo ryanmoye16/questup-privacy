@@ -14,12 +14,12 @@ class CelebrationService {
   }
 
   /// Show quest completion celebration
-  static void showQuestComplete(BuildContext context, {int? xpEarned}) {
+  static void showQuestComplete(BuildContext context, {int? xpEarned, int? petBonus}) {
     showDialog(
       context: context,
       barrierColor: Colors.black54,
       barrierDismissible: true,
-      builder: (context) => _QuestCompleteCelebration(xpEarned: xpEarned),
+      builder: (context) => _QuestCompleteCelebration(xpEarned: xpEarned, petBonus: petBonus),
     );
   }
 
@@ -192,8 +192,9 @@ class _LevelUpCelebrationState extends State<_LevelUpCelebration>
 
 class _QuestCompleteCelebration extends StatefulWidget {
   final int? xpEarned;
+  final int? petBonus;
 
-  const _QuestCompleteCelebration({this.xpEarned});
+  const _QuestCompleteCelebration({this.xpEarned, this.petBonus});
 
   @override
   State<_QuestCompleteCelebration> createState() =>
@@ -286,12 +287,34 @@ class _QuestCompleteCelebrationState extends State<_QuestCompleteCelebration>
                             ),
                           ),
                           if (widget.xpEarned != null && widget.xpEarned! > 0)
-                            Text(
-                              '+${widget.xpEarned} XP',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                color: Color(0xFF1E1E1E),
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  '+${widget.xpEarned} XP',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Color(0xFF1E1E1E),
+                                  ),
+                                ),
+                                if (widget.petBonus != null && widget.petBonus! > 0) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      '+${widget.petBonus} pet',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF059669),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                         ],
                       ),

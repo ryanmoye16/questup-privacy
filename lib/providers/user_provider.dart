@@ -402,7 +402,35 @@ class UserProvider extends ChangeNotifier {
     );
 
     await _saveUser();
+    // Recalculate maxHealth since equipment changed
+    await recalculateMaxHealth();
     notifyListeners();
+  }
+
+  static const int _baseMaxHealth = 100;
+  static const int _constitutionPerHealth = 5; // 1 CON = +5 maxHealth
+
+  /// Get max health based on base + equipment constitution bonus
+  int get maxHealthFromEquipment => _baseMaxHealth + (totalEquipmentStats.constitution * _constitutionPerHealth);
+
+  /// Recalculate and update maxHealth based on equipment constitution
+  Future<void> recalculateMaxHealth() async {
+    final newMaxHealth = maxHealthFromEquipment;
+    // Only increase maxHealth if equipment improved, preserve current health ratio
+    if (newMaxHealth > _user.maxHealth) {
+      final healthIncrease = newMaxHealth - _user.maxHealth;
+      _user = _user.copyWith(
+        maxHealth: newMaxHealth,
+        health: (_user.health + healthIncrease).clamp(0, newMaxHealth),
+      );
+      await _saveUser();
+      notifyListeners();
+    } else if (newMaxHealth < _user.maxHealth) {
+      // Reducing maxHealth - just update the cap, health stays at current level
+      _user = _user.copyWith(maxHealth: newMaxHealth);
+      await _saveUser();
+      notifyListeners();
+    }
   }
 
   /// Get total stats from equipped items
@@ -503,6 +531,31 @@ class UserProvider extends ChangeNotifier {
 
     await _saveUser();
     notifyListeners();
+  }
+
+  /// Get the active pet (first hatched, non-hunger-critical pet)
+  Pet? get activePet {
+    final hatchedPets = _user.pets.pets.where((p) => p.isHatched && p.hunger > 20);
+    return hatchedPets.isNotEmpty ? hatchedPets.first : null;
+  }
+
+  /// Get XP bonus multiplier from active pet (based on happiness)
+  /// Happy pet (80+) = +10%, Content (50+) = +5%, Neutral (20+) = +2%, Sad = 0%
+  double getPetXpBonusMultiplier() {
+    final pet = activePet;
+    if (pet == null) return 1.0;
+    if (pet.happiness >= 80) return 1.10; // +10%
+    if (pet.happiness >= 50) return 1.05; // +5%
+    if (pet.happiness >= 20) return 1.02; // +2%
+    return 1.0;
+  }
+
+  /// Get bonus XP from pet (the actual bonus amount, not multiplier)
+  int getPetXpBonus(int baseXp) {
+    final pet = activePet;
+    if (pet == null) return 0;
+    final bonus = (baseXp * getPetXpBonusMultiplier()).round() - baseXp;
+    return bonus;
   }
 
   /// Add gold to user
