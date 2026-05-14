@@ -116,7 +116,7 @@ class _LevelUpCelebrationState extends State<_LevelUpCelebration>
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFFD700).withOpacity(0.6),
+                              color: const Color(0xFFFFD700).withValues(alpha: 0.6),
                               blurRadius: 50,
                               spreadRadius: 15,
                             ),
@@ -150,7 +150,7 @@ class _LevelUpCelebrationState extends State<_LevelUpCelebration>
                           color: Colors.white,
                           shadows: [
                             Shadow(
-                              color: const Color(0xFFFFD700).withOpacity(0.8),
+                              color: const Color(0xFFFFD700).withValues(alpha: 0.8),
                               blurRadius: 20,
                             ),
                           ],
@@ -254,7 +254,7 @@ class _QuestCompleteCelebrationState extends State<_QuestCompleteCelebration>
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFFD700).withOpacity(0.5),
+                        color: const Color(0xFFFFD700).withValues(alpha: 0.5),
                         blurRadius: 20,
                         spreadRadius: 5,
                       ),
@@ -366,7 +366,7 @@ class _StreakMilestoneCelebrationState extends State<_StreakMilestoneCelebration
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFEF8354).withOpacity(0.5),
+                        color: const Color(0xFFEF8354).withValues(alpha: 0.5),
                         blurRadius: 20,
                         spreadRadius: 5,
                       ),

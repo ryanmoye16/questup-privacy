@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,8 +12,19 @@ class HabitProvider extends ChangeNotifier {
   List<Habit> _habits = [];
   SharedPreferences? _prefs;
   static const String _habitsKey = 'habits';
+  Completer<void>? _loadCompleter;
 
   List<Habit> get habits => _habits;
+
+  /// Waits for habits to finish loading
+  Future<void> waitForLoad() async {
+    if (_loadCompleter != null) return _loadCompleter!.future;
+    // If already loaded (_prefs != null), return immediately
+    if (_prefs != null) return Future.value();
+    // Otherwise wait for the next load completion
+    _loadCompleter = Completer<void>();
+    return _loadCompleter!.future;
+  }
   
   /// Habits that should show today based on schedule
   List<Habit> get habitsForToday =>
@@ -43,6 +55,8 @@ class HabitProvider extends ChangeNotifier {
       _checkStreaks();
       notifyListeners();
     }
+    _loadCompleter?.complete();
+    _loadCompleter = null;
   }
 
   void _checkStreaks() {
@@ -419,19 +433,27 @@ class HabitProvider extends ChangeNotifier {
 
   bool _isYesterday(DateTime? a, DateTime? b) {
     if (a == null || b == null) return false;
-    final yesterday = DateTime(b.year, b.month, b.day - 1);
+    final yesterday = b.subtract(const Duration(days: 1));
     return a.year == yesterday.year && a.month == yesterday.month && a.day == yesterday.day;
   }
 
   bool isCompletedToday(String habitId) {
-    final habit = _habits.firstWhere((h) => h.id == habitId);
-    return _isSameDay(habit.lastCompleted, DateTime.now());
+    try {
+      final habit = _habits.firstWhere((h) => h.id == habitId);
+      return _isSameDay(habit.lastCompleted, DateTime.now());
+    } catch (_) {
+      return false;
+    }
   }
-  
+
   /// Check if habit is on track for flexible schedule this week
   bool isHabitOnTrack(String habitId) {
-    final habit = _habits.firstWhere((h) => h.id == habitId);
-    return habit.isOnTrack();
+    try {
+      final habit = _habits.firstWhere((h) => h.id == habitId);
+      return habit.isOnTrack();
+    } catch (_) {
+      return false;
+    }
   }
 
   int getCompletionRate() {
@@ -493,12 +515,16 @@ class HabitProvider extends ChangeNotifier {
   }
 
   int getMissedDaysCount(String habitId) {
-    final habit = _habits.firstWhere((h) => h.id == habitId);
-    if (habit.lastCompleted == null) return 0;
-    
-    final now = DateTime.now();
-    final daysSince = now.difference(habit.lastCompleted!).inDays;
-    return daysSince > 0 ? daysSince - 1 : 0;
+    try {
+      final habit = _habits.firstWhere((h) => h.id == habitId);
+      if (habit.lastCompleted == null) return 0;
+
+      final now = DateTime.now();
+      final daysSince = now.difference(habit.lastCompleted!).inDays;
+      return daysSince > 0 ? daysSince - 1 : 0;
+    } catch (_) {
+      return 0;
+    }
   }
   
   /// Get habit completion stats for a specific day

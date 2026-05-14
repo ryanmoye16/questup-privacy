@@ -434,7 +434,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : AppColors.textPrimary,
+                      color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                     ),
                   ),
                   const Spacer(),

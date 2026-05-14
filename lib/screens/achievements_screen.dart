@@ -109,7 +109,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : AppColors.textPrimary,
+                      color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                     ),
                   ),
                   Text(

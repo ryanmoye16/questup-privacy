@@ -134,8 +134,18 @@ class _QuestScreenState extends State<QuestScreen> with SingleTickerProviderStat
   void _completeHabit(BuildContext context, Habit habit) async {
     final provider = context.read<HabitProvider>();
     final userProvider = context.read<UserProvider>();
+    final previousLongest = provider.getLongestStreak();
+    final previousLevel = userProvider.user.level;
     final xp = await provider.completeHabit(habit.id);
     await userProvider.addXp(xp);
+    await userProvider.checkAndAwardTimeAchievements();
+    final newLevel = userProvider.user.level;
+    final newLongest = provider.getLongestStreak();
+
+    if (newLongest > previousLongest) {
+      await userProvider.updateLongestStreak(newLongest);
+      await userProvider.awardStreakTierIfEligible(newLongest);
+    }
 
     if (context.mounted) {
       if (newLevel > previousLevel) {

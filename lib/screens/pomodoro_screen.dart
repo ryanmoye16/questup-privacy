@@ -17,11 +17,27 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
   late PomodoroSession _session;
   bool _linkedToHabit = false;
   String? _linkedHabitId;
-  
+  int _workDuration = 25;
+  int _shortBreak = 5;
+  int _longBreak = 15;
+  int _sessionsBeforeLongBreak = 4;
+
   @override
   void initState() {
     super.initState();
     _session = PomodoroSession(
+      onComplete: _onPhaseComplete,
+      onTick: _onTick,
+    );
+  }
+
+  void _recreateSession() {
+    _session.dispose();
+    _session = PomodoroSession(
+      workDuration: _workDuration,
+      shortBreakDuration: _shortBreak,
+      longBreakDuration: _longBreak,
+      sessionsBeforeLongBreak: _sessionsBeforeLongBreak,
       onComplete: _onPhaseComplete,
       onTick: _onTick,
     );
@@ -40,8 +56,11 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
   void _onPhaseComplete() {
     if (_linkedToHabit && _linkedHabitId != null) {
       final userProvider = context.read<UserProvider>();
-      // Award XP for focus session
-      userProvider.addXp(5); // Small XP reward for completing focus
+      // Award XP based on session duration (25 min default = 25 XP base)
+      // Longer sessions give more XP
+      final minutesWorked = _session.workDuration ~/ 60;
+      final xpReward = (minutesWorked * 2).clamp(5, 50);
+      userProvider.addXp(xpReward);
     }
     setState(() {});
   }
@@ -142,7 +161,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                 'Link to Habit (earn bonus XP)',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                 ),
               ),
             ],
@@ -173,11 +192,11 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
                     duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isSelected 
+                      color: isSelected
                           ? AppColors.limeGreen.withValues(alpha: 0.3)
-                          : (isDark ? const Color(0xFF3A3A3A) : Colors.grey[200]),
+                          : (isDark ? AppColors.parchmentCardDark : Colors.grey[200]),
                       borderRadius: BorderRadius.circular(20),
-                      border: isSelected 
+                      border: isSelected
                           ? Border.all(color: AppColors.limeGreen, width: 2)
                           : null,
                     ),
@@ -265,7 +284,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               style: TextStyle(
                 fontSize: 56,
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : AppColors.textPrimary,
+                color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -400,7 +419,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
             'Today\'s Stats',
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.textPrimary,
+              color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -442,7 +461,7 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               value,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : AppColors.textPrimary,
+                color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
               ),
             ),
             Text(
@@ -460,65 +479,138 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
   
   void _showSettingsDialog(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+    int tempWork = _workDuration;
+    int tempShort = _shortBreak;
+    int tempLong = _longBreak;
+    int tempSessions = _sessionsBeforeLongBreak;
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: isDark ? const Color(0xFF2A2A2A) : Colors.white,
+      backgroundColor: isDark ? const Color(0xFF2A2D2A) : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Timer Settings',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : AppColors.textPrimary,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModalState) => Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Timer Settings',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            _buildSettingRow('Work Duration', '25 min'),
-            _buildSettingRow('Short Break', '5 min'),
-            _buildSettingRow('Long Break', '15 min'),
-            _buildSettingRow('Sessions before Long Break', '4'),
-            const SizedBox(height: 16),
-            Text(
-              'Settings are presets for now',
-              style: TextStyle(
-                fontSize: 12,
-                color: isDark ? Colors.white70 : AppColors.textSecondary,
+              const SizedBox(height: 24),
+              _buildEditableSettingRow(
+                'Work Duration',
+                tempWork,
+                (v) => setModalState(() => tempWork = v),
+                isDark,
+                5, 60,
               ),
-            ),
-          ],
+              _buildEditableSettingRow(
+                'Short Break',
+                tempShort,
+                (v) => setModalState(() => tempShort = v),
+                isDark,
+                1, 30,
+              ),
+              _buildEditableSettingRow(
+                'Long Break',
+                tempLong,
+                (v) => setModalState(() => tempLong = v),
+                isDark,
+                5, 60,
+              ),
+              _buildEditableSettingRow(
+                'Sessions before Long Break',
+                tempSessions,
+                (v) => setModalState(() => tempSessions = v),
+                isDark,
+                2, 10,
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    setState(() {
+                      _workDuration = tempWork;
+                      _shortBreak = tempShort;
+                      _longBreak = tempLong;
+                      _sessionsBeforeLongBreak = tempSessions;
+                      _recreateSession();
+                    });
+                    Navigator.pop(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.limeGreen,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text('Save Settings', style: TextStyle(color: Colors.black)),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
-  
-  Widget _buildSettingRow(String label, String value) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+  Widget _buildEditableSettingRow(
+    String label,
+    int value,
+    void Function(int) onChanged,
+    bool isDark,
+    int min,
+    int max,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: isDark ? Colors.white : AppColors.textPrimary,
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
+              ),
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              color: AppColors.limeGreen,
-              fontWeight: FontWeight.bold,
-            ),
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.remove_circle_outline),
+                onPressed: value > min ? () => onChanged(value - 1) : null,
+                color: AppColors.limeGreen,
+              ),
+              Container(
+                width: 50,
+                alignment: Alignment.center,
+                child: Text(
+                  '$value',
+                  style: TextStyle(
+                    color: AppColors.limeGreen,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.add_circle_outline),
+                onPressed: value < max ? () => onChanged(value + 1) : null,
+                color: AppColors.limeGreen,
+              ),
+            ],
           ),
         ],
       ),

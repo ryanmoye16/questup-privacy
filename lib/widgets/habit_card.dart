@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/habit_provider.dart';
 import '../theme/colors.dart';
+import 'custom_icons.dart';
 
 class HabitCard extends StatelessWidget {
   final Habit habit;
@@ -91,10 +92,13 @@ class HabitCard extends StatelessWidget {
                       _buildTag(_getTypeLabel(), _getTypeColor()),
                       const SizedBox(width: 8),
                       if (habit.streak > 0) ...[
-                        Icon(
-                          Icons.local_fire_department,
-                          size: 14,
-                          color: AppColors.streakFire,
+                        SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: StreakFireIcon(
+                            size: 14,
+                            primaryColor: AppColors.streakFire,
+                          ),
                         ),
                         const SizedBox(width: 2),
                         Text(
@@ -107,10 +111,10 @@ class HabitCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                       ],
-                      Icon(
-                        Icons.star,
-                        size: 14,
-                        color: AppColors.xpGold,
+                      SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: LevelStarIcon(size: 14),
                       ),
                       const SizedBox(width: 2),
                       Text(
@@ -152,11 +156,7 @@ class HabitCard extends StatelessWidget {
           ),
         ),
         child: isCompleted
-            ? const Icon(
-                Icons.check,
-                color: Colors.white,
-                size: 18,
-              )
+            ? const CheckCompleteIcon(size: 18, primaryColor: Colors.white)
             : null,
       ),
     );

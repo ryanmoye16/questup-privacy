@@ -44,7 +44,7 @@ class EmptyStateWidget extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFFFD700).withOpacity(0.2),
+                    color: const Color(0xFFFFD700).withValues(alpha: 0.2),
                     blurRadius: 30,
                     spreadRadius: 5,
                   ),
@@ -86,7 +86,7 @@ class EmptyStateWidget extends StatelessWidget {
               subtitle,
               style: TextStyle(
                 fontSize: 16,
-                color: isDark ? Colors.white70 : Colors.black54,
+                color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textWarmSecondaryDark,
                 height: 1.5,
               ),
               textAlign: TextAlign.center,
@@ -118,7 +118,7 @@ class EmptyStateWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFFD700).withOpacity(0.4),
+            color: const Color(0xFFFFD700).withValues(alpha: 0.4),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -247,7 +247,7 @@ class _CelebrationScreenState extends State<CelebrationScreen>
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFFFD700).withOpacity(0.5),
+                            color: const Color(0xFFFFD700).withValues(alpha: 0.5),
                             blurRadius: 40,
                             spreadRadius: 10,
                           ),
@@ -271,13 +271,13 @@ class _CelebrationScreenState extends State<CelebrationScreen>
                   opacity: _fadeAnimation.value,
                   child: Text(
                     widget.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFFFFD700),
                       shadows: [
                         Shadow(
-                          color: Color(0xFFFFD700).withOpacity(0.5),
+                          color: Color(0xFFFFD700).withValues(alpha: 0.5),
                           blurRadius: 20,
                         ),
                       ],
@@ -341,7 +341,7 @@ class HeroBanner extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFD700).withOpacity(0.3),
+                  color: const Color(0xFFFFD700).withValues(alpha: 0.3),
                   blurRadius: 40,
                   spreadRadius: 5,
                 ),
@@ -380,7 +380,7 @@ class HeroBanner extends StatelessWidget {
             subtitle,
             style: TextStyle(
               fontSize: 18,
-              color: isDark ? Colors.white70 : Colors.black54,
+              color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textWarmSecondaryDark,
               height: 1.5,
             ),
             textAlign: TextAlign.center,
@@ -416,18 +416,18 @@ class AchievementBadge extends StatelessWidget {
                 colors: [Color(0xFFFFD700), Color(0xFFD4A400)],
               )
             : null,
-        color: isUnlocked ? null : Colors.grey.withOpacity(0.3),
+        color: isUnlocked ? null : Colors.grey.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isUnlocked
               ? const Color(0xFFFFD700)
-              : Colors.grey.withOpacity(0.5),
+              : Colors.grey.withValues(alpha: 0.5),
           width: 2,
         ),
         boxShadow: isUnlocked
             ? [
                 BoxShadow(
-                  color: const Color(0xFFFFD700).withOpacity(0.3),
+                  color: const Color(0xFFFFD700).withValues(alpha: 0.3),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -441,8 +441,8 @@ class AchievementBadge extends StatelessWidget {
             height: 60,
             decoration: BoxDecoration(
               color: isUnlocked
-                  ? Colors.white.withOpacity(0.2)
-                  : Colors.grey.withOpacity(0.5),
+                  ? Colors.white.withValues(alpha: 0.2)
+                  : Colors.grey.withValues(alpha: 0.5),
               shape: BoxShape.circle,
             ),
             padding: const EdgeInsets.all(12),
@@ -473,8 +473,8 @@ class AchievementBadge extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     color: isUnlocked
-                        ? const Color(0xFF1E1E1E).withOpacity(0.7)
-                        : Colors.grey.withOpacity(0.7),
+                        ? const Color(0xFF1E1E1E).withValues(alpha: 0.7)
+                        : Colors.grey.withValues(alpha: 0.7),
                   ),
                 ),
               ],

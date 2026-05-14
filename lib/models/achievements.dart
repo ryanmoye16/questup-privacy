@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'models.dart';
 
 enum AchievementType {
   completion,
@@ -395,11 +396,42 @@ class AchievementDefinitions {
 
   // Stub methods for compatibility with old service
   static List<String> checkNewAchievements({
-    required user,
+    required UserProfile user,
     required List habits,
     required int previousLongestStreak,
   }) {
-    return [];
+    final List<String> newAchievements = [];
+    final totalCompletions = user.totalXpEarned ~/ 10;
+    final longestStreak = user.longestStreak;
+
+    // Check completion achievements
+    for (final achievement in all.where((a) => a.type == AchievementType.completion)) {
+      if (!user.achievements.contains(achievement.id)) {
+        if (totalCompletions >= achievement.requirement) {
+          newAchievements.add(achievement.id);
+        }
+      }
+    }
+
+    // Check streak achievements
+    for (final achievement in all.where((a) => a.type == AchievementType.streak)) {
+      if (!user.achievements.contains(achievement.id)) {
+        if (longestStreak >= achievement.requirement) {
+          newAchievements.add(achievement.id);
+        }
+      }
+    }
+
+    // Check level achievements
+    for (final achievement in all.where((a) => a.type == AchievementType.level)) {
+      if (!user.achievements.contains(achievement.id)) {
+        if (user.level >= achievement.requirement) {
+          newAchievements.add(achievement.id);
+        }
+      }
+    }
+
+    return newAchievements;
   }
 
   static Achievement? getAchievementById(String id) {

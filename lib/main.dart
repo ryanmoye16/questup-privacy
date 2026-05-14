@@ -8,7 +8,7 @@ import 'providers/habit_provider.dart';
 import 'providers/user_provider.dart';
 import 'providers/quest_chain_provider.dart';
 import 'providers/theme_provider.dart';
-import 'services/notification_service.dart';
+import 'services/reminder_service.dart';
 import 'services/accountability_service.dart';
 import 'services/cloud_sync_service.dart';
 import 'services/premium_service.dart';
@@ -37,8 +37,9 @@ void main() async {
 
   // Initialize notifications (mobile only)
   if (!kIsWeb) {
-    final notificationService = NotificationService();
-    await notificationService.initialize();
+    final reminderService = ReminderService();
+    await reminderService.initialize();
+    await reminderService.requestPermissions();
   }
 
   // Initialize ThemeProvider and load saved preferences
@@ -51,6 +52,7 @@ void main() async {
 
   // Initialize HabitProvider and reschedule any active habit reminders
   final habitProvider = HabitProvider();
+  await habitProvider.waitForLoad(); // Wait for habits to load before rescheduling
   if (!kIsWeb) {
     await HabitProvider.rescheduleAllReminders(habitProvider.habits);
   }

@@ -4,6 +4,7 @@ import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../models/achievements.dart';
 import '../theme/colors.dart';
+import '../widgets/custom_icons.dart';
 
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});
@@ -90,11 +91,7 @@ class StatsScreen extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.emoji_events,
-                  color: AppColors.xpGold,
-                  size: 32,
-                ),
+                child: const TrophyIcon(size: 32),
               ),
             ],
           ),
@@ -102,9 +99,9 @@ class StatsScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildStatItem(context, 'Quests', '${user.totalQuestsCompleted}', Icons.flag),
-              _buildStatItem(context, 'Streak', '${user.longestStreak}', Icons.local_fire_department),
-              _buildStatItem(context, 'Completed', '$totalCompletions', Icons.check_circle),
+              _buildStatItem(context, 'Quests', '${user.totalQuestsCompleted}', const QuestIcon(size: 24, primaryColor: Colors.white)),
+              _buildStatItem(context, 'Streak', '${user.longestStreak}', const StreakFireIcon(size: 24)),
+              _buildStatItem(context, 'Completed', '$totalCompletions', const CheckCompleteIcon(size: 24)),
             ],
           ),
         ],
@@ -112,11 +109,10 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatItem(BuildContext context, String label, String value, IconData icon) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  Widget _buildStatItem(BuildContext context, String label, String value, Widget icon) {
     return Column(
       children: [
-        Icon(icon, color: isDark ? Colors.white70 : Colors.white, size: 24),
+        icon,
         const SizedBox(height: 4),
         Text(
           value,
@@ -142,7 +138,7 @@ class StatsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -196,7 +192,7 @@ class StatsScreen extends StatelessWidget {
                   user.health,
                   user.maxHealth,
                   AppColors.healthRed,
-                  Icons.favorite,
+                  const Icon(Icons.favorite, size: 16, color: AppColors.healthRed),
                 ),
               ),
               const SizedBox(width: 16),
@@ -206,7 +202,7 @@ class StatsScreen extends StatelessWidget {
                   user.mana,
                   user.maxMana,
                   AppColors.manaBlue,
-                  Icons.water_drop,
+                  const Icon(Icons.water_drop, size: 16, color: AppColors.manaBlue),
                 ),
               ),
             ],
@@ -216,13 +212,13 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildResourceBar(String label, int current, int max, Color color, IconData icon) {
+  Widget _buildResourceBar(String label, int current, int max, Color color, Widget icon) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(icon, size: 16, color: color),
+            icon,
             const SizedBox(width: 4),
             Text(
               label,
@@ -272,7 +268,7 @@ class StatsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -357,7 +353,7 @@ class StatsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -443,7 +439,7 @@ class StatsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(

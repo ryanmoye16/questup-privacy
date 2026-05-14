@@ -1,24 +1,23 @@
 import 'package:flutter/material.dart';
 import '../models/progression.dart';
-import '../models/avatar.dart';
 import '../theme/colors.dart';
 
 class AvatarCollectionScreen extends StatelessWidget {
   final int userLevel;
+  final int currentXp;
   final String displayName;
 
   const AvatarCollectionScreen({
     super.key,
     required this.userLevel,
+    required this.currentXp,
     required this.displayName,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final unlockedAvatars = AvatarLibrary.unlockedForLevel(userLevel);
     final nextUnlock = AvatarLibrary.nextUnlockForLevel(userLevel);
-    final nextMilestone = MilestoneRewards.getRewardForLevel(userLevel + 1);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -68,8 +67,8 @@ class AvatarCollectionScreen extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isDark
-              ? [const Color(0xFF2D1B4E), const Color(0xFF1E1E1E)]
-              : [const Color(0xFFFAF6F0), const Color(0xFFE8DCC8)],
+              ? [AppColors.royalPurple, AppColors.parchmentDark]
+              : [AppColors.parchmentLight, AppColors.parchmentCardLight],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -153,7 +152,7 @@ class AvatarCollectionScreen extends StatelessWidget {
             currentAvatar.description,
             style: TextStyle(
               fontSize: 14,
-              color: isDark ? Colors.white70 : Colors.black54,
+              color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textWarmSecondaryDark,
             ),
             textAlign: TextAlign.center,
           ),
@@ -189,72 +188,43 @@ class AvatarCollectionScreen extends StatelessWidget {
 
   Widget _buildNextUnlockProgress(BuildContext context, bool isDark, AvatarDefinition next) {
     final xpToNextLevel = XpProgression.xpForLevel(userLevel + 1);
-    final progress = 1.0 - (0 / xpToNextLevel); // Simplified - show how close to next avatar
+    final xpIntoCurrentLevel = currentXp;
+    final progress = xpIntoCurrentLevel / xpToNextLevel;
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2D2D44) : const Color(0xFFF3F4F6),
+        color: isDark ? AppColors.parchmentCardDark : AppColors.parchmentCardLight,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AvatarLibrary.tierColor(next.tier).withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.grey.withValues(alpha: 0.3),
-                  border: Border.all(color: Colors.grey, width: 2),
-                ),
-                child: const Icon(Icons.lock, color: Colors.grey, size: 24),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Next Unlock: ${next.name}',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Reach Level ${next.requiredLevel}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AvatarLibrary.tierColor(next.tier),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Text(
+            'Next Avatar: ${next.name}',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
-              value: (userLevel % 10) / 10, // Progress within current 10-level tier
-              backgroundColor: Colors.grey.withValues(alpha: 0.2),
+              value: progress.clamp(0.0, 1.0),
+              backgroundColor: AvatarLibrary.tierColor(next.tier).withValues(alpha: 0.2),
               valueColor: AlwaysStoppedAnimation(AvatarLibrary.tierColor(next.tier)),
-              minHeight: 10,
+              minHeight: 8,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            '${10 - (userLevel % 10)} levels until ${next.name}',
+            '${xpIntoCurrentLevel.toInt()} / ${xpToNextLevel.toInt()} XP to unlock',
             style: TextStyle(
               fontSize: 12,
-              color: isDark ? Colors.white54 : Colors.black45,
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -271,7 +241,7 @@ class AvatarCollectionScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
+            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
@@ -333,7 +303,7 @@ class AvatarCollectionScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         color: isUnlocked
-                            ? (isDark ? Colors.white70 : Colors.black54)
+                            ? (isDark ? AppColors.textWarmSecondaryLight : AppColors.textWarmSecondaryDark)
                             : Colors.grey,
                       ),
                       textAlign: TextAlign.center,
@@ -359,7 +329,7 @@ class AvatarCollectionScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
+            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
@@ -415,7 +385,7 @@ class AvatarCollectionScreen extends StatelessWidget {
       width: 100,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2D2D44) : Colors.white,
+        color: isDark ? AppColors.parchmentCardDark : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isUnlocked
@@ -488,7 +458,7 @@ class AvatarCollectionScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
+            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 16),
@@ -536,7 +506,7 @@ class AvatarCollectionScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           color: isEarned
-                              ? (isDark ? Colors.white70 : Colors.black54)
+                              ? (isDark ? AppColors.textWarmSecondaryLight : AppColors.textWarmSecondaryDark)
                               : Colors.grey,
                         ),
                       ),

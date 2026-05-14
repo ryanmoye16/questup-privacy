@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/user_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
+import '../services/reminder_service.dart';
 import 'export_screen.dart';
 import '../theme/colors.dart';
 
@@ -15,6 +17,11 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  static const String _notificationsKey = 'notifications_enabled';
+  static const String _reminderHourKey = 'reminder_hour';
+  static const String _reminderMinuteKey = 'reminder_minute';
+  static const String _soundKey = 'sound_enabled';
+
   bool _notificationsEnabled = true;
   int _reminderHour = 9;
   int _reminderMinute = 0;
@@ -26,9 +33,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _loadSettings();
   }
 
-  void _loadSettings() {
-    // Load from SharedPreferences in a real app
-    // For now, use defaults
+  Future<void> _loadSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _notificationsEnabled = prefs.getBool(_notificationsKey) ?? true;
+      _reminderHour = prefs.getInt(_reminderHourKey) ?? 9;
+      _reminderMinute = prefs.getInt(_reminderMinuteKey) ?? 0;
+      _soundEnabled = prefs.getBool(_soundKey) ?? true;
+    });
+  }
+
+  Future<void> _saveNotifications(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_notificationsKey, value);
+    setState(() => _notificationsEnabled = value);
+  }
+
+  Future<void> _saveReminderTime(int hour, int minute) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_reminderHourKey, hour);
+    await prefs.setInt(_reminderMinuteKey, minute);
+    setState(() {
+      _reminderHour = hour;
+      _reminderMinute = minute;
+    });
+  }
+
+  Future<void> _saveSound(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_soundKey, value);
+    setState(() => _soundEnabled = value);
   }
 
   @override
@@ -49,12 +83,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             trailing: Switch(
               value: _notificationsEnabled,
               onChanged: (value) async {
-                setState(() => _notificationsEnabled = value);
+                await _saveNotifications(value);
                 if (value) {
-                  await NotificationService().requestPermissions();
+                  await ReminderService().requestPermissions();
                   await _scheduleReminder();
                 } else {
-                  await NotificationService().cancelAllNotifications();
+                  await ReminderService().cancelAllNotifications();
                 }
               },
               activeThumbColor: AppColors.limeGreen,
@@ -76,8 +110,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: 'Play sounds on quest completion',
             trailing: Switch(
               value: _soundEnabled,
-              onChanged: (value) {
-                setState(() => _soundEnabled = value);
+              onChanged: (value) async {
+                await _saveSound(value);
                 SoundService().setSoundEnabled(value);
               },
               activeThumbColor: AppColors.limeGreen,
@@ -157,7 +191,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
-          color: isDark ? Colors.white : AppColors.textPrimary,
+          color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
         ),
       ),
     );
@@ -175,7 +209,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
       ),
       child: ListTile(
@@ -203,7 +237,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           subtitle,
           style: TextStyle(
             fontSize: 12,
-            color: isDark ? Colors.white70 : AppColors.textSecondary,
+            color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textSecondary,
           ),
         ),
         trailing: trailing ?? (onTap != null ? Icon(Icons.chevron_right, color: isDark ? Colors.white70 : AppColors.textSecondary) : null),
@@ -236,22 +270,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     
     if (picked != null) {
-      setState(() {
-        _reminderHour = picked.hour;
-        _reminderMinute = picked.minute;
-      });
+      await _saveReminderTime(picked.hour, picked.minute);
       await _scheduleReminder();
     }
   }
 
   Future<void> _scheduleReminder() async {
-    await NotificationService().scheduleDailyReminder(
-      id: 999,
-      title: '⏰ Time for your daily quests!',
-      body: 'Your quests are waiting. Let\'s go!',
-      hour: _reminderHour,
-      minute: _reminderMinute,
-    );
+    if (!_notificationsEnabled) return;
+    final reminderService = ReminderService();
+    await reminderService.initialize();
+    // Schedule a daily reminder for all active habits
+    // Use mounted check to safely access context across async gap
+    if (!mounted) return;
+    final habitProvider = context.read<dynamic>();
+    final habits = habitProvider.habits as List;
+    for (final habit in habits) {
+      if (habit.reminderEnabled && !habit.isArchived) {
+        await reminderService.scheduleHabitReminder(
+          id: habit.id.hashCode,
+          habitName: habit.name,
+          hour: _reminderHour,
+          minute: _reminderMinute,
+        );
+      }
+    }
   }
 
   void _showEditNameDialog(BuildContext context) {

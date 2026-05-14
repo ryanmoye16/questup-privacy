@@ -57,6 +57,23 @@ class CloudSyncService {
   void _onAuthStateChanged(User? user) {
     if (user != null) {
       debugPrint('CloudSyncService: user signed in ${user.uid}');
+      // Trigger data sync when auth state changes
+      _syncDataOnAuth(user);
+    }
+  }
+
+  Future<void> _syncDataOnAuth(User user) async {
+    // Sync local habits to cloud when user signs in
+    // This ensures anonymous data is backed up or new sign-in has latest data
+    try {
+      final habits = await loadHabits();
+      if (habits != null && habits.isNotEmpty) {
+        // Local habits exist, save them to cloud
+        await saveHabits(habits);
+        debugPrint('CloudSyncService: synced ${habits.length} habits for ${user.uid}');
+      }
+    } catch (e) {
+      debugPrint('CloudSyncService: failed to sync data on auth: $e');
     }
   }
 
@@ -125,6 +142,81 @@ class CloudSyncService {
       await _signInAnonymouslyIfNeeded();
     } catch (e) {
       debugPrint('Sign out failed: $e');
+    }
+  }
+
+  /// Sign in with Google
+  static Future<AuthResult> signInWithGoogle({
+    required String idToken,
+    required String accessToken,
+  }) async {
+    if (!_instance._isInitialized) {
+      return AuthResult(success: false, message: 'Cloud not available');
+    }
+    try {
+      final credential = GoogleAuthProvider.credential(
+        idToken: idToken,
+        accessToken: accessToken,
+      );
+      final currentUser = _instance._auth?.currentUser;
+
+      // If there's an anonymous user, link Google to preserve local data
+      if (currentUser != null && currentUser.isAnonymous) {
+        try {
+          final result = await currentUser.linkWithCredential(credential);
+          if (result.user != null) {
+            await _instance._createUserDocument(
+              result.user!,
+              displayName: result.user!.displayName ?? 'Adventurer',
+            );
+            return AuthResult(
+              success: true,
+              message: 'Success',
+              user: result.user,
+            );
+          }
+        } on FirebaseAuthException catch (e) {
+          // If credential already in use, Google account exists - sign in instead
+          if (e.code == 'credential-already-in-use') {
+            final result = await _instance._auth?.signInWithCredential(credential);
+            if (result?.user != null) {
+              await _instance._createUserDocument(
+                result!.user!,
+                displayName: result.user!.displayName ?? 'Adventurer',
+              );
+              return AuthResult(
+                success: true,
+                message: 'Success',
+                user: result.user,
+              );
+            }
+          }
+          // For other errors, re-throw
+          rethrow;
+        }
+      }
+
+      // Otherwise sign in with Google directly (new account)
+      final result = await _instance._auth?.signInWithCredential(credential);
+      if (result?.user != null) {
+        await _instance._createUserDocument(
+          result!.user!,
+          displayName: result.user!.displayName ?? 'Adventurer',
+        );
+        return AuthResult(
+          success: true,
+          message: 'Success',
+          user: result.user,
+        );
+      }
+      return AuthResult(success: false, message: 'Google sign in failed');
+    } on FirebaseAuthException catch (e) {
+      return AuthResult(
+        success: false,
+        message: _authErrorMessage(e.code),
+      );
+    } catch (e) {
+      return AuthResult(success: false, message: 'Google sign in failed: $e');
     }
   }
 
@@ -215,7 +307,15 @@ class CloudSyncService {
   }
 
   Future<void> _mergeAnonymousData(User user) async {
+    // When an anonymous account is linked, merge any local data
+    // The anonymous data was stored with the old UID, which is no longer accessible
+    // This is a placeholder - in production you'd have stored anonymous data locally
+    // and now need to migrate it. For now, we just log it.
     debugPrint('Merged anonymous data for ${user.uid}');
+
+    // TODO: If the app stores data locally before sign-in, migrate it here.
+    // For now, anonymous users have no local data to migrate since habits are
+    // stored in SharedPreferences with no user association.
   }
 
   // ─── User data ────────────────────────────────────────────────────────────

@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../providers/user_provider.dart';
 import '../providers/habit_provider.dart';
 import '../services/premium_service.dart';
 import '../services/cloud_sync_service.dart';
 import '../models/achievements.dart';
-import '../models/models.dart';
 import '../models/avatar.dart';
 import '../models/progression.dart';
+import '../models/pets.dart';
 import 'achievements_screen.dart';
 import 'premium_screen.dart';
 import 'avatar_collection_screen.dart';
 import 'settings_screen.dart';
 import 'onboarding_screen.dart';
+import 'shop_screen.dart';
+import 'inventory_screen.dart';
+import 'pet_screen.dart';
 import '../theme/colors.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -55,6 +59,12 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 16),
             _buildAvatarEvolution(context, user),
             const SizedBox(height: 16),
+            _buildShopButton(context),
+            const SizedBox(height: 16),
+            _buildInventoryButton(context),
+            const SizedBox(height: 16),
+            _buildPetButton(context),
+            const SizedBox(height: 16),
             _buildPremiumCard(context),
           ],
         ),
@@ -73,7 +83,7 @@ class ProfileScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -87,7 +97,7 @@ class ProfileScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                 ),
               ),
               if (isSignedIn)
@@ -133,14 +143,14 @@ class ProfileScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white : AppColors.textPrimary,
+                          color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                         ),
                       ),
                       Text(
                         'Your data is backed up to the cloud',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark ? Colors.white54 : AppColors.textSecondary,
+                          color: isDark ? AppColors.textWarmTertiaryLight : AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -184,14 +194,14 @@ class ProfileScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white : AppColors.textPrimary,
+                          color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                         ),
                       ),
                       Text(
                         'Create an account to sync across devices',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark ? Colors.white54 : AppColors.textSecondary,
+                          color: isDark ? AppColors.textWarmTertiaryLight : AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -278,48 +288,127 @@ class ProfileScreen extends StatelessWidget {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           title: const Text('Create Account'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Link your data to this email and password. '
-                'You can sign in on any device with these credentials.',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Your Name',
-                  hintText: 'Display name',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  hintText: 'you@example.com',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: passwordController,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Password',
-                  hintText: 'At least 6 characters',
-                ),
-              ),
-              if (errorMsg != null) ...[
-                const SizedBox(height: 12),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Text(
-                  errorMsg!,
-                  style: const TextStyle(fontSize: 12, color: AppColors.healthRed),
+                  'Link your data to an account. Sign in on any device.',
+                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                 ),
+                const SizedBox(height: 20),
+                // Google button - most prominent
+                ElevatedButton.icon(
+                  onPressed: () async {
+                    setDialogState(() {
+                      isLoading = true;
+                      errorMsg = null;
+                    });
+
+                    try {
+                      final googleSignIn = GoogleSignIn(scopes: ['email', 'profile']);
+                      final googleUser = await googleSignIn.signIn();
+                      if (googleUser == null) {
+                        setDialogState(() {
+                          isLoading = false;
+                          errorMsg = 'Google sign in was cancelled';
+                        });
+                        return;
+                      }
+                      final googleAuth = await googleUser.authentication;
+                      final result = await CloudSyncService.signInWithGoogle(
+                        idToken: googleAuth.idToken!,
+                        accessToken: googleAuth.accessToken!,
+                      );
+                      if (!ctx.mounted) return;
+
+                      if (result.success) {
+                        Navigator.pop(ctx);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Account linked with Google!'),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        }
+                      } else {
+                        setDialogState(() {
+                          isLoading = false;
+                          errorMsg = result.message;
+                        });
+                      }
+                    } catch (e) {
+                      setDialogState(() {
+                        isLoading = false;
+                        errorMsg = 'Google sign in failed: $e';
+                      });
+                    }
+                  },
+                  icon: const Icon(Icons.g_mobiledata, size: 24),
+                  label: const Text('Continue with Google'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.black87,
+                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      side: BorderSide(color: Colors.grey.shade400),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Divider
+                Row(
+                  children: [
+                    Expanded(child: Divider(color: Colors.grey.shade400)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        'or with email',
+                        style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                      ),
+                    ),
+                    Expanded(child: Divider(color: Colors.grey.shade400)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Email/password fields
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Your Name',
+                    hintText: 'Display name',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    hintText: 'you@example.com',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    hintText: 'At least 6 characters',
+                  ),
+                ),
+                if (errorMsg != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    errorMsg!,
+                    style: const TextStyle(fontSize: 12, color: AppColors.healthRed),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
           actions: [
             TextButton(
@@ -461,7 +550,7 @@ class ProfileScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : AppColors.textPrimary,
+                      color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                     ),
                   ),
                   Text(
@@ -470,7 +559,7 @@ class ProfileScreen extends StatelessWidget {
                         : 'Unlock all premium features',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isDark ? Colors.white70 : AppColors.textSecondary,
+                      color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -479,6 +568,233 @@ class ProfileScreen extends StatelessWidget {
             Icon(
               Icons.chevron_right,
               color: premium.isPremium ? AppColors.xpGold : AppColors.levelPurple,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShopButton(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final gold = context.watch<UserProvider>().user.gold;
+
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ShopScreen()),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.goldPrimary.withValues(alpha: 0.15),
+              AppColors.goldDark.withValues(alpha: 0.1),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.goldPrimary.withValues(alpha: 0.4),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.goldPrimary.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              child: const Text('🏪', style: TextStyle(fontSize: 24)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Equipment Shop',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    'Buy weapons, armor & items',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.goldPrimary.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const Text('💰', style: TextStyle(fontSize: 14)),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$gold',
+                    style: const TextStyle(
+                      color: AppColors.goldPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              Icons.chevron_right,
+              color: AppColors.goldPrimary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInventoryButton(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final equippedCount = context.watch<UserProvider>().user.inventory.equippedItems.values.where((v) => v).length;
+
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const InventoryScreen()),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.royalPurple.withValues(alpha: 0.15),
+              AppColors.purpleDeep.withValues(alpha: 0.1),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.royalPurple.withValues(alpha: 0.4),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.royalPurple.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              child: const Text('🎒', style: TextStyle(fontSize: 24)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'My Inventory',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    '$equippedCount items equipped',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              color: AppColors.royalPurple,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPetButton(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pet = context.watch<UserProvider>().user.pets.getHatchedPet();
+    final hasPet = pet != null;
+
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const PetScreen()),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.emerald.withValues(alpha: 0.15),
+              AppColors.emeraldDark.withValues(alpha: 0.1),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.emerald.withValues(alpha: 0.4),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.emerald.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              child: Text(hasPet ? pet.icon : '🥚', style: const TextStyle(fontSize: 24)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    hasPet ? pet.name : 'Pet Stable',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    hasPet ? '${pet.statusEmoji} ${pet.rarity.displayName}' : 'Hatch a companion!',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              color: AppColors.emerald,
             ),
           ],
         ),
@@ -574,14 +890,6 @@ class ProfileScreen extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  String _getLevelTitle(int level) {
-    return UserTitleExtension.forLevel(level).displayName;
-  }
-
-  String _getTitleEmoji(int level) {
-    return UserTitleExtension.forLevel(level).emoji;
   }
 
   Widget _buildLevelCard(BuildContext context, user) {
@@ -726,7 +1034,7 @@ class ProfileScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+          color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -745,7 +1053,7 @@ class ProfileScreen extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 10,
-                color: isDark ? Colors.white70 : AppColors.textSecondary,
+                color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -766,6 +1074,7 @@ class ProfileScreen extends StatelessWidget {
           MaterialPageRoute(
             builder: (_) => AvatarCollectionScreen(
               userLevel: user.level,
+              currentXp: user.currentXp,
               displayName: user.displayName,
             ),
           ),
@@ -776,8 +1085,8 @@ class ProfileScreen extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: isDark
-                ? [const Color(0xFF2A2A2A), const Color(0xFF1E1B4B)]
-                : [AppColors.cardBackground, const Color(0xFFFEF3C7)],
+                ? [AppColors.parchmentCardDark, AppColors.purpleDeep]
+                : [AppColors.cardBackground, AppColors.goldLight.withValues(alpha: 0.5)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -794,7 +1103,7 @@ class ProfileScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : AppColors.textPrimary,
+                    color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                   ),
                 ),
                 Container(
@@ -850,7 +1159,7 @@ class ProfileScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -861,7 +1170,7 @@ class ProfileScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.textPrimary,
+              color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 16),
@@ -953,7 +1262,7 @@ class ProfileScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -967,7 +1276,7 @@ class ProfileScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                 ),
               ),
               Container(
@@ -1018,7 +1327,7 @@ class ProfileScreen extends StatelessWidget {
                   Text(
                     'Complete habits to earn achievements!',
                     style: TextStyle(
-                      color: isDark ? Colors.white54 : AppColors.textSecondary,
+                      color: isDark ? AppColors.textWarmTertiaryLight : AppColors.textSecondary,
                     ),
                   ),
                 ],

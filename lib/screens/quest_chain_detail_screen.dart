@@ -192,7 +192,7 @@ class QuestChainDetailScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
         border: isCurrent
             ? Border.all(color: AppColors.limeGreen, width: 2)

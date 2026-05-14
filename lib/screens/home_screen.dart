@@ -11,6 +11,7 @@ import '../widgets/xp_bar.dart';
 import '../widgets/streak_banner.dart';
 import '../widgets/daily_progress_bar.dart';
 import '../widgets/season_banner.dart';
+import '../widgets/custom_icons.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
 import '../services/celebration_service.dart';
@@ -149,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget _buildHeader(BuildContext context) {
     final user = context.watch<UserProvider>().user;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -182,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
           child: Row(
             children: [
-              const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 20),
+              LevelStarIcon(size: 20, primaryColor: Colors.white),
               const SizedBox(width: 4),
               Text(
                 'Lv.${user.level}',
@@ -214,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       children: [
         Expanded(
           child: _buildStatCard(
-            icon: Icons.emoji_events_rounded,
+            icon: TrophyIcon(size: 26, primaryColor: AppColors.limeGreen),
             value: '$rate%',
             label: 'Today',
             color: AppColors.limeGreen,
@@ -223,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         const SizedBox(width: 12),
         Expanded(
           child: _buildStatCard(
-            icon: Icons.local_fire_department_rounded,
+            icon: StreakFireIcon(size: 26, primaryColor: AppColors.streakFire),
             value: '$longestStreak',
             label: 'Best Streak',
             color: AppColors.streakFire,
@@ -232,7 +233,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         const SizedBox(width: 12),
         Expanded(
           child: _buildStatCard(
-            icon: Icons.flag_rounded,
+            icon: QuestIcon(size: 26, primaryColor: AppColors.cyan, accentColor: AppColors.levelPurple),
             value: '${habitProvider.dailyHabits.length}',
             label: 'Active',
             color: AppColors.cyan,
@@ -243,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildStatCard({
-    required IconData icon,
+    required Widget icon,
     required String value,
     required String label,
     required Color color,
@@ -268,7 +269,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
       child: Column(
         children: [
-          Icon(icon, color: color, size: 26),
+          icon,
           const SizedBox(height: 8),
           Text(
             value,
@@ -294,13 +295,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+        Row(
+          children: [
+            const QuestIcon(size: 22, primaryColor: Color(0xFFFFD700), accentColor: Color(0xFF10B981)),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.forTextPrimary(context),
+              ),
+            ),
+          ],
         ),
         TextButton(
           onPressed: () {},
@@ -312,27 +319,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _buildEmptyState(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Padding(
       padding: const EdgeInsets.all(40),
       child: Column(
         children: [
-          // Custom SVG Illustration with glow effect
           Container(
             width: 140,
             height: 140,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: isDark
-                    ? [const Color(0xFF2D1B4E), const Color(0xFF1E1E1E)]
-                    : [const Color(0xFFFAF6F0), const Color(0xFFE8DCC8)],
+                    ? [AppColors.royalPurple, AppColors.parchmentDark]
+                    : [AppColors.parchmentLight, AppColors.parchmentCardLight],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFD700).withOpacity(0.3),
+                  color: const Color(0xFFFFD700).withValues(alpha: 0.3),
                   blurRadius: 30,
                   spreadRadius: 5,
                 ),
@@ -340,11 +346,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             child: const Padding(
               padding: EdgeInsets.all(25),
-              child: Icon(
-                Icons.auto_stories_rounded,
-                size: 60,
-                color: Color(0xFFFFD700),
-              ),
+              child: QuestIcon(size: 60),
             ),
           ),
           const SizedBox(height: 24),
@@ -393,7 +395,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               borderRadius: BorderRadius.circular(25),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFD700).withOpacity(0.4),
+                  color: const Color(0xFFFFD700).withValues(alpha: 0.4),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -431,7 +433,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       backgroundColor: const Color(0xFFFFD700),
       foregroundColor: const Color(0xFF1E1E1E),
       elevation: 8,
-      icon: const Icon(Icons.add_rounded),
+      icon: const QuestIcon(size: 24, primaryColor: Color(0xFF1E1E1E), accentColor: Color(0xFF10B981)),
       label: const Text(
         'New Quest',
         style: TextStyle(fontWeight: FontWeight.bold),
@@ -471,10 +473,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
               const SizedBox(height: 20),
               _buildOptionTile(
-                icon: Icons.edit,
+                icon: const QuestIcon(size: 28, primaryColor: Colors.white, accentColor: Colors.white),
                 title: 'Create Custom Quest',
                 subtitle: 'Design your own quest from scratch',
-                color: AppColors.limeGreen,
+                color: AppColors.emerald,
                 onTap: () {
                   final nav = Navigator.of(context);
                   nav.pop();
@@ -485,10 +487,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
               const SizedBox(height: 12),
               _buildOptionTile(
-                icon: Icons.auto_awesome,
+                icon: const LevelStarIcon(size: 28),
                 title: 'Choose Template',
                 subtitle: 'Start with a proven habit template',
-                color: AppColors.levelPurple,
+                color: AppColors.royalPurple,
                 onTap: () async {
                   final nav = Navigator.of(context);
                   nav.pop(); // Close bottom sheet
@@ -506,10 +508,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
               const SizedBox(height: 12),
               _buildOptionTile(
-                icon: Icons.timer,
+                icon: const StreakFireIcon(size: 28),
                 title: 'Pomodoro Timer',
                 subtitle: 'Start a focus session',
-                color: AppColors.healthRed,
+                color: AppColors.fireRed,
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(
@@ -526,35 +528,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildOptionTile({
-    required IconData icon,
+    required Widget icon,
     required String title,
     required String subtitle,
     required Color color,
     required VoidCallback onTap,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: color == const Color(0xFF10B981)
-              ? const LinearGradient(
-                  colors: [Color(0xFF10B981), Color(0xFF059669)],
-                )
-              : color == const Color(0xFF8B5CF6)
-                  ? const LinearGradient(
-                      colors: [Color(0xFF8B5CF6), Color(0xFF6B46C1)],
-                    )
-                  : const LinearGradient(
-                      colors: [Color(0xFFEF8354), Color(0xFFDC2626)],
-                    ),
+          gradient: color == AppColors.emerald
+              ? AppColors.emeraldGradient
+              : color == AppColors.royalPurple
+                  ? AppColors.purpleGradient
+                  : AppColors.fireGradient,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.3),
+              color: color.withValues(alpha: 0.3),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -565,10 +559,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: Colors.white, size: 28),
+              child: icon,
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -587,7 +581,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.white.withOpacity(0.8),
+                      color: Colors.white.withValues(alpha: 0.8),
                     ),
                   ),
                 ],
@@ -608,7 +602,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final previousLongest = habitProvider.getLongestStreak();
     final previousLevel = userProvider.user.level;
     final xpEarned = await habitProvider.completeHabit(habit.id);
-    
+
+    // Award gold based on habit priority
+    final goldReward = switch (habit.priority) {
+      HabitPriority.high => 3,
+      HabitPriority.medium => 2,
+      HabitPriority.low => 1,
+    };
+    await userProvider.addGold(goldReward);
+
     // Check for time-based achievements
     await userProvider.checkAndAwardTimeAchievements();
     
@@ -736,7 +738,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Text('+$xpEarned XP earned!'),
             ],
           ),
-          backgroundColor: const Color(0xFF1E1E1E),
+          backgroundColor: AppColors.parchmentCardDark,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           duration: const Duration(seconds: 2),

@@ -189,7 +189,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
+            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -249,7 +249,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.textPrimary,
+              color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -309,7 +309,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.levelPurple.withValues(alpha: 0.3)),
       ),
@@ -321,7 +321,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.textPrimary,
+              color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -385,7 +385,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
+            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -401,7 +401,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
         border: isUnlocked ? Border.all(color: AppColors.limeGreen.withValues(alpha: 0.3)) : null,
       ),
@@ -465,7 +465,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
+            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -498,7 +498,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -509,7 +509,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : AppColors.textPrimary,
+              color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 4),

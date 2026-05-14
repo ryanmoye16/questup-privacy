@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../theme/colors.dart';
+import 'custom_icons.dart';
 
 class XpBar extends StatelessWidget {
   const XpBar({super.key});
@@ -36,11 +37,7 @@ class XpBar extends StatelessWidget {
                       gradient: AppColors.primaryGradient,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
-                      Icons.star,
-                      color: Colors.white,
-                      size: 16,
-                    ),
+                    child: const LevelStarIcon(size: 16),
                   ),
                   const SizedBox(width: 12),
                   Column(

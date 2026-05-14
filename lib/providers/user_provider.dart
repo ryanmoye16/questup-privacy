@@ -4,8 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 import '../models/achievements.dart';
 import '../models/progression.dart';
-import '../models/avatar.dart';
 import '../models/season.dart';
+import '../models/inventory.dart';
+import '../models/pets.dart';
+import '../models/boss.dart';
+import '../models/rewards.dart';
 import '../services/cloud_sync_service.dart';
 
 class UserProvider extends ChangeNotifier {
@@ -46,6 +49,7 @@ class UserProvider extends ChangeNotifier {
     final cloudUser = await CloudSyncService.loadUserProfile();
     if (cloudUser != null) {
       _user = cloudUser;
+      await _saveUser(); // Persist locally after overwriting
       notifyListeners();
     }
   }
@@ -69,23 +73,36 @@ class UserProvider extends ChangeNotifier {
       xpToNext = _calculateXpForLevel(newLevel);
     }
 
-    final previousLevel = _user.level;
+    final previousLongestStreak = _user.longestStreak;
     _user = _user.copyWith(
       currentXp: newXp,
       totalXpEarned: newTotalXp,
       level: newLevel,
       xpToNextLevel: xpToNext,
     );
-    
-    await _saveUser();
-    notifyListeners();
-    
-    // Return any new achievements gained
-    return AchievementDefinitions.checkNewAchievements(
+
+    // Check for new achievements
+    final newAchievements = AchievementDefinitions.checkNewAchievements(
       user: _user,
       habits: [],
-      previousLongestStreak: previousLevel,
+      previousLongestStreak: previousLongestStreak,
     );
+
+    // Award new achievements
+    if (newAchievements.isNotEmpty) {
+      final updatedAchievements = [..._user.achievements];
+      for (final achievementId in newAchievements) {
+        if (!updatedAchievements.contains(achievementId)) {
+          updatedAchievements.add(achievementId);
+        }
+      }
+      _user = _user.copyWith(achievements: updatedAchievements);
+    }
+
+    await _saveUser();
+    notifyListeners();
+
+    return newAchievements;
   }
 
   int _calculateXpForLevel(int level) {
@@ -346,5 +363,192 @@ class UserProvider extends ChangeNotifier {
     return AchievementDefinitions.all
         .where((a) => !_user.achievements.contains(a.id))
         .toList();
+  }
+
+  /// Buy an item from the shop
+  Future<bool> buyItem(Item item) async {
+    if (item.buyPrice > _user.gold) return false;
+    if (_user.inventory.ownedItemIds.contains(item.id)) return false;
+    if (item.levelRequired > _user.level) return false;
+
+    final newGold = _user.gold - item.buyPrice;
+    final newOwnedItems = [..._user.inventory.ownedItemIds, item.id];
+
+    _user = _user.copyWith(
+      gold: newGold,
+      inventory: _user.inventory.copyWith(ownedItemIds: newOwnedItems),
+    );
+
+    await _saveUser();
+    notifyListeners();
+    return true;
+  }
+
+  /// Toggle equip/unequip an owned item
+  Future<void> toggleEquipItem(String itemId) async {
+    if (!_user.inventory.ownedItemIds.contains(itemId)) return;
+
+    final currentlyEquipped = _user.inventory.equippedItems[itemId] ?? false;
+    final newEquippedItems = Map<String, bool>.from(_user.inventory.equippedItems);
+
+    if (currentlyEquipped) {
+      newEquippedItems[itemId] = false;
+    } else {
+      newEquippedItems[itemId] = true;
+    }
+
+    _user = _user.copyWith(
+      inventory: _user.inventory.copyWith(equippedItems: newEquippedItems),
+    );
+
+    await _saveUser();
+    notifyListeners();
+  }
+
+  /// Get total stats from equipped items
+  ItemStats get totalEquipmentStats => _user.inventory.totalEquipmentStats;
+
+  /// Buy a pet egg
+  Future<bool> buyPetEgg(PetEgg egg) async {
+    if (egg.buyPrice > _user.gold) return false;
+
+    final newGold = _user.gold - egg.buyPrice;
+    final newPets = _user.pets.copyWith(
+      ownedEggIds: [..._user.pets.ownedEggIds, egg.id],
+    );
+
+    // Create an incubating pet from the egg
+    final newPet = PetLibrary.createPetFromEgg(egg);
+    final updatedPets = UserPets(
+      pets: [..._user.pets.pets, newPet],
+      ownedEggIds: newPets.ownedEggIds,
+    );
+
+    _user = _user.copyWith(
+      gold: newGold,
+      pets: updatedPets,
+    );
+
+    await _saveUser();
+    notifyListeners();
+    return true;
+  }
+
+  /// Feed a pet (costs gold based on rarity). Returns true if fed successfully.
+  Future<bool> feedPet(String petId) async {
+    final petIndex = _user.pets.pets.indexWhere((p) => p.id == petId);
+    if (petIndex == -1) return false;
+
+    final pet = _user.pets.pets[petIndex];
+    if (pet.hunger >= 80) return false; // Pet not hungry enough
+
+    final cost = pet.rarity.feedingCost;
+    if (_user.gold < cost) return false;
+
+    final updatedPet = pet.copyWith(
+      hunger: (pet.hunger + pet.rarity.happinessGain).clamp(0, 100),
+      lastFed: DateTime.now(),
+    );
+
+    final updatedPetsList = List<Pet>.from(_user.pets.pets);
+    updatedPetsList[petIndex] = updatedPet;
+
+    _user = _user.copyWith(
+      gold: _user.gold - cost,
+      pets: _user.pets.copyWith(pets: updatedPetsList),
+    );
+
+    await _saveUser();
+    notifyListeners();
+    return true;
+  }
+
+  /// Play with a pet (increases happiness)
+  Future<void> playWithPet(String petId) async {
+    final petIndex = _user.pets.pets.indexWhere((p) => p.id == petId);
+    if (petIndex == -1) return;
+
+    final pet = _user.pets.pets[petIndex];
+    final updatedPet = pet.copyWith(
+      happiness: (pet.happiness + pet.rarity.happinessGain).clamp(0, 100),
+    );
+
+    final updatedPetsList = List<Pet>.from(_user.pets.pets);
+    updatedPetsList[petIndex] = updatedPet;
+
+    _user = _user.copyWith(
+      pets: _user.pets.copyWith(pets: updatedPetsList),
+    );
+
+    await _saveUser();
+    notifyListeners();
+  }
+
+  /// Hatch an incubating pet
+  Future<void> hatchPet(String petId) async {
+    final petIndex = _user.pets.pets.indexWhere((p) => p.id == petId);
+    if (petIndex == -1) return;
+
+    final pet = _user.pets.pets[petIndex];
+    if (!pet.canHatch || pet.isHatched) return;
+
+    final updatedPet = pet.copyWith(isHatched: true);
+
+    final updatedPetsList = List<Pet>.from(_user.pets.pets);
+    updatedPetsList[petIndex] = updatedPet;
+
+    _user = _user.copyWith(
+      pets: _user.pets.copyWith(pets: updatedPetsList),
+    );
+
+    await _saveUser();
+    notifyListeners();
+  }
+
+  /// Add gold to user
+  Future<void> addGold(int amount) async {
+    _user = _user.copyWith(gold: _user.gold + amount);
+    await _saveUser();
+    notifyListeners();
+  }
+
+  /// Claim daily reward
+  Future<bool> claimDailyReward() async {
+    final progress = _user.dailyRewardProgress;
+    if (!progress.canClaimToday) return false;
+
+    // Check if streak is broken (missed a day) - reset to day 1
+    final effectiveStreak = progress.isStreakBroken ? 0 : progress.currentStreak;
+    final reward = DailyRewardSystem.getRewardForDay(effectiveStreak + 1);
+
+    _user = _user.copyWith(
+      gold: _user.gold + reward.goldAmount,
+      dailyRewardProgress: progress.copyWith(
+        currentStreak: effectiveStreak + 1,
+        lastClaimedDate: DateTime.now(),
+        totalLifetimeClaims: progress.totalLifetimeClaims + 1,
+      ),
+    );
+
+    await addXp(reward.xpAmount);
+    await _saveUser();
+    notifyListeners();
+    return true;
+  }
+
+  /// Update boss quest progress (merges with existing progress)
+  Future<void> updateBossProgress(UserBossProgress newProgress) async {
+    _user = _user.copyWith(
+      bossProgress: _user.bossProgress.copyWith(
+        activeBossId: newProgress.activeBossId,
+        bossCurrentHealth: newProgress.bossCurrentHealth,
+        lastDamagedAt: newProgress.lastDamagedAt,
+        defeatedBossIds: newProgress.defeatedBossIds.isNotEmpty
+            ? newProgress.defeatedBossIds
+            : _user.bossProgress.defeatedBossIds,
+      ),
+    );
+    await _saveUser();
+    notifyListeners();
   }
 }

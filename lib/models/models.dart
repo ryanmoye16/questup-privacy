@@ -1,4 +1,8 @@
 import 'package:uuid/uuid.dart';
+import 'inventory.dart';
+import 'pets.dart';
+import 'boss.dart';
+import 'rewards.dart';
 
 enum HabitType { daily, weekly, todo }
 
@@ -9,8 +13,8 @@ enum HabitStatus { active, completed, failed }
 // Streak tier — earned once per tier, persists even after streak breaks
 enum StreakTier {
   keeper,      // 7-day streak
-  burner,      // 14-day streak  
-  unstopable,  // 30-day streak
+  burner,      // 14-day streak
+  unstoppable,  // 30-day streak
   inferno,     // 60-day streak
   legendary,   // 100-day streak
   immortal,    // 365-day streak
@@ -21,7 +25,7 @@ extension StreakTierExtension on StreakTier {
     switch (this) {
       case StreakTier.keeper:    return 'Flame Keeper';
       case StreakTier.burner:    return 'On Fire';
-      case StreakTier.unstopable:return 'Unstopable';
+      case StreakTier.unstoppable:return 'Unstoppable';
       case StreakTier.inferno:   return 'Inferno';
       case StreakTier.legendary: return 'Legendary Streak';
       case StreakTier.immortal: return 'Immortal';
@@ -32,7 +36,7 @@ extension StreakTierExtension on StreakTier {
     switch (this) {
       case StreakTier.keeper:    return '🔥';
       case StreakTier.burner:    return '🔥';
-      case StreakTier.unstopable:return '💫';
+      case StreakTier.unstoppable:return '💫';
       case StreakTier.inferno:   return '🌟';
       case StreakTier.legendary: return '👑';
       case StreakTier.immortal: return '⚡';
@@ -43,7 +47,7 @@ extension StreakTierExtension on StreakTier {
     switch (this) {
       case StreakTier.keeper:    return 7;
       case StreakTier.burner:    return 14;
-      case StreakTier.unstopable:return 30;
+      case StreakTier.unstoppable:return 30;
       case StreakTier.inferno:   return 60;
       case StreakTier.legendary: return 100;
       case StreakTier.immortal:  return 365;
@@ -304,8 +308,12 @@ class Habit {
 
   bool isCompletedToday() {
     final now = DateTime.now();
-    return completionHistory.any((d) =>
-      d.year == now.year && d.month == now.month && d.day == now.day);
+    // Normalize to local date to avoid timezone issues
+    final todayNormalized = DateTime(now.year, now.month, now.day);
+    return completionHistory.any((d) {
+      final completionNormalized = DateTime(d.year, d.month, d.day);
+      return completionNormalized.isAtSameMomentAs(todayNormalized);
+    });
   }
 
   /// Check if habit should be shown today (considering schedule)
@@ -400,6 +408,16 @@ class UserProfile {
   final String? activeSeasonId;
   /// Seasons completed (list of season IDs)
   final List<String> seasonsCompleted;
+  /// Gold currency
+  final int gold;
+  /// User's inventory
+  final UserInventory inventory;
+  /// User's pets
+  final UserPets pets;
+  /// Boss quest progress
+  final UserBossProgress bossProgress;
+  /// Daily reward progress
+  final UserDailyRewardProgress dailyRewardProgress;
 
   UserProfile({
     String? id,
@@ -421,12 +439,21 @@ class UserProfile {
     List<String>? streakTiers,
     this.activeSeasonId,
     List<String>? seasonsCompleted,
+    this.gold = 100,
+    UserInventory? inventory,
+    UserPets? pets,
+    UserBossProgress? bossProgress,
+    UserDailyRewardProgress? dailyRewardProgress,
   })  : id = id ?? const Uuid().v4(),
         createdAt = createdAt ?? DateTime.now(),
         achievements = achievements ?? [],
         stats = stats ?? {},
         streakTiers = streakTiers ?? [],
-        seasonsCompleted = seasonsCompleted ?? [];
+        seasonsCompleted = seasonsCompleted ?? [],
+        inventory = inventory ?? const UserInventory(),
+        pets = pets ?? const UserPets(),
+        bossProgress = bossProgress ?? const UserBossProgress(),
+        dailyRewardProgress = dailyRewardProgress ?? const UserDailyRewardProgress();
 
   /// Title based on current level
   UserTitle get title => UserTitleExtension.forLevel(level);
@@ -454,6 +481,11 @@ class UserProfile {
     List<String>? streakTiers,
     String? activeSeasonId,
     List<String>? seasonsCompleted,
+    int? gold,
+    UserInventory? inventory,
+    UserPets? pets,
+    UserBossProgress? bossProgress,
+    UserDailyRewardProgress? dailyRewardProgress,
   }) {
     return UserProfile(
       id: id,
@@ -475,6 +507,11 @@ class UserProfile {
       streakTiers: streakTiers ?? this.streakTiers,
       activeSeasonId: activeSeasonId ?? this.activeSeasonId,
       seasonsCompleted: seasonsCompleted ?? this.seasonsCompleted,
+      gold: gold ?? this.gold,
+      inventory: inventory ?? this.inventory,
+      pets: pets ?? this.pets,
+      bossProgress: bossProgress ?? this.bossProgress,
+      dailyRewardProgress: dailyRewardProgress ?? this.dailyRewardProgress,
     );
   }
 
@@ -499,6 +536,11 @@ class UserProfile {
       'streakTiers': streakTiers,
       'activeSeasonId': activeSeasonId,
       'seasonsCompleted': seasonsCompleted,
+      'gold': gold,
+      'inventory': inventory.toJson(),
+      'pets': pets.toJson(),
+      'bossProgress': bossProgress.toJson(),
+      'dailyRewardProgress': dailyRewardProgress.toJson(),
     };
   }
 
@@ -516,14 +558,40 @@ class UserProfile {
       maxMana: json['maxMana'] ?? 50,
       totalQuestsCompleted: json['totalQuestsCompleted'] ?? 0,
       longestStreak: json['longestStreak'] ?? 0,
-      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : DateTime.now(),
+      createdAt: _parseDateTime(json['createdAt']),
       onboardingCompleted: json['onboardingCompleted'] ?? false,
       achievements: List<String>.from(json['achievements'] ?? []),
       stats: Map<String, int>.from(json['stats'] ?? {}),
       streakTiers: List<String>.from(json['streakTiers'] ?? []),
       activeSeasonId: json['activeSeasonId'],
       seasonsCompleted: List<String>.from(json['seasonsCompleted'] ?? []),
+      gold: json['gold'] ?? 100,
+      inventory: json['inventory'] != null
+          ? UserInventory.fromJson(json['inventory'])
+          : const UserInventory(),
+      pets: json['pets'] != null
+          ? UserPets.fromJson(json['pets'])
+          : const UserPets(),
+      bossProgress: json['bossProgress'] != null
+          ? UserBossProgress.fromJson(json['bossProgress'])
+          : const UserBossProgress(),
+      dailyRewardProgress: json['dailyRewardProgress'] != null
+          ? UserDailyRewardProgress.fromJson(json['dailyRewardProgress'])
+          : const UserDailyRewardProgress(),
     );
+  }
+
+  static DateTime _parseDateTime(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.parse(value);
+    // Firestore Timestamp
+    if (value is Map && value['seconds'] != null) {
+      return DateTime.fromMillisecondsSinceEpoch(
+        value['seconds'] * 1000 + (value['nanoseconds'] ?? 0) ~/ 1000000,
+      );
+    }
+    return DateTime.now();
   }
 }
 

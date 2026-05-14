@@ -70,7 +70,7 @@ class QuestChainListScreen extends StatelessWidget {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
+            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
           ),
         ),
         const SizedBox(width: 8),
@@ -104,7 +104,7 @@ class QuestChainListScreen extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+          color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.limeGreen.withValues(alpha: 0.3)),
         ),
@@ -124,7 +124,7 @@ class QuestChainListScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : AppColors.textPrimary,
+                          color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                         ),
                       ),
                       Text(
@@ -184,7 +184,7 @@ class QuestChainListScreen extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+          color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -200,7 +200,7 @@ class QuestChainListScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : AppColors.textPrimary,
+                      color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),

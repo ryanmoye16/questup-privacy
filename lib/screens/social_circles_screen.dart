@@ -168,7 +168,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -183,7 +183,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                 ),
               ),
             ],
@@ -279,7 +279,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.limeGreen.withValues(alpha: 0.2)),
       ),
@@ -309,7 +309,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        color: isDark ? Colors.white : AppColors.textPrimary,
+                        color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),

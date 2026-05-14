@@ -193,7 +193,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ? AppColors.limeGreen 
               : isToday 
                   ? AppColors.limeGreen.withValues(alpha: isDark ? 0.3 : 0.1)
-                  : (isDark ? const Color(0xFF2D2D44) : null),
+                  : (isDark ? AppColors.parchmentCardDark : null),
           borderRadius: BorderRadius.circular(8),
           border: isToday && !isSelected 
               ? Border.all(color: AppColors.limeGreen, width: 1)
@@ -226,10 +226,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   List<Habit> _getCompletionsForDate(List<Habit> habits, DateTime date) {
+    // Normalize to local date to avoid timezone issues
+    final normalizedDate = DateTime(date.year, date.month, date.day);
     return habits.where((h) {
-      return h.completionHistory.any((d) => 
-        d.year == date.year && d.month == date.month && d.day == date.day
-      );
+      return h.completionHistory.any((d) {
+        final normalizedCompletion = DateTime(d.year, d.month, d.day);
+        return normalizedCompletion.isAtSameMomentAs(normalizedDate);
+      });
     }).toList();
   }
 
@@ -303,7 +306,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2D2D44) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -319,7 +322,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               border: Border.all(
                 color: isCompleted 
                     ? AppColors.limeGreen 
-                    : (isDark ? Colors.white54 : AppColors.textSecondary),
+                    : (isDark ? AppColors.textWarmSecondaryLight : AppColors.textSecondary),
                 width: 2,
               ),
             ),
@@ -364,12 +367,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
               height: 80,
               decoration: BoxDecoration(
                 color: isDark 
-                    ? const Color(0xFF2D1B4E).withOpacity(0.3)
+                    ? const Color(0xFF2D1B4E).withValues(alpha: 0.3)
                     : const Color(0xFFFAF6F0),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFFFD700).withOpacity(0.2),
+                    color: const Color(0xFFFFD700).withValues(alpha: 0.2),
                     blurRadius: 20,
                   ),
                 ],
@@ -391,7 +394,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : AppColors.textPrimary,
+                color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),

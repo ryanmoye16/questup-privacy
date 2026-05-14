@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:provider/provider.dart';
+import '../providers/user_provider.dart';
 import '../services/cloud_sync_service.dart';
 import '../services/premium_service.dart';
 import '../theme/colors.dart';
@@ -82,6 +85,8 @@ class _AuthScreenState extends State<AuthScreen> {
               const SizedBox(height: 24),
               _buildDivider(isDark),
               const SizedBox(height: 16),
+              _buildGoogleButton(isDark),
+              const SizedBox(height: 12),
               _buildSkipButton(isDark),
             ],
           ),
@@ -112,7 +117,7 @@ class _AuthScreenState extends State<AuthScreen> {
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
+            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -319,7 +324,7 @@ class _AuthScreenState extends State<AuthScreen> {
             'or',
             style: TextStyle(
               fontSize: 12,
-              color: isDark ? Colors.white54 : AppColors.textSecondary,
+              color: isDark ? AppColors.textWarmTertiaryLight : AppColors.textSecondary,
             ),
           ),
         ),
@@ -331,6 +336,92 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
       ],
     );
+  }
+
+  Widget _buildGoogleButton(bool isDark) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton(
+        onPressed: _isLoading ? null : _handleGoogleSignIn,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
+          side: BorderSide(
+            color: isDark ? Colors.white24 : Colors.grey.shade300,
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: Image.network(
+                'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg',
+                errorBuilder: (_, __, ___) => const Icon(Icons.g_mobiledata, size: 20),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Continue with Google',
+              style: TextStyle(fontSize: 14),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final googleSignIn = GoogleSignIn(
+        scopes: ['email', 'profile'],
+      );
+      final googleUser = await googleSignIn.signIn();
+      if (googleUser == null) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Google sign in was cancelled';
+        });
+        return;
+      }
+
+      final googleAuth = await googleUser.authentication;
+      final result = await CloudSyncService.signInWithGoogle(
+        idToken: googleAuth.idToken!,
+        accessToken: googleAuth.accessToken!,
+      );
+
+      if (!mounted) return;
+
+      if (result.success) {
+        await PremiumService().init();
+        // Reload user provider to get Google display name from cloud
+        if (mounted) {
+          await context.read<UserProvider>().loadFromCloud();
+        }
+        _navigateToMain();
+      } else {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = result.message;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Google sign in failed: $e';
+      });
+    }
   }
 
   Widget _buildSkipButton(bool isDark) {

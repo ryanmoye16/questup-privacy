@@ -4,6 +4,7 @@ import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../models/models.dart';
 import '../theme/colors.dart';
+import 'custom_icons.dart';
 
 class StreakBanner extends StatelessWidget {
   const StreakBanner({super.key});
@@ -48,11 +49,7 @@ class StreakBanner extends StatelessWidget {
               color: AppColors.streakFire.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
-              Icons.local_fire_department,
-              color: AppColors.streakFire,
-              size: 20,
-            ),
+            child: const StreakFireIcon(size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(

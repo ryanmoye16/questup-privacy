@@ -77,7 +77,7 @@ class EpicButton extends StatelessWidget {
         backgroundColor: const Color(0xFFFFD700),
         foregroundColor: const Color(0xFF1E1E1E),
         elevation: 4,
-        shadowColor: const Color(0xFFFFD700).withOpacity(0.4),
+        shadowColor: const Color(0xFFFFD700).withValues(alpha: 0.4),
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -112,12 +112,12 @@ class EpicCard extends StatelessWidget {
             : Colors.white),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFFFD700).withOpacity(isDark ? 0.3 : 0.2),
+          color: const Color(0xFFFFD700).withValues(alpha: isDark ? 0.3 : 0.2),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFFD700).withOpacity(isDark ? 0.1 : 0.05),
+            color: const Color(0xFFFFD700).withValues(alpha: isDark ? 0.1 : 0.05),
             blurRadius: 20,
             offset: const Offset(0, -5),
           ),
@@ -152,7 +152,7 @@ class XpBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFFD700).withOpacity(0.3),
+            color: const Color(0xFFFFD700).withValues(alpha: 0.3),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -203,8 +203,6 @@ class StreakBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
@@ -216,7 +214,7 @@ class StreakBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFEF8354).withOpacity(0.3),
+            color: const Color(0xFFEF8354).withValues(alpha: 0.3),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -310,7 +308,7 @@ class LevelProgressBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Theme.of(context).brightness == Brightness.dark
                     ? Colors.white10
-                    : Colors.black.withOpacity(0.1),
+                    : Colors.black.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
@@ -326,7 +324,7 @@ class LevelProgressBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFD700).withOpacity(0.4),
+                      color: const Color(0xFFFFD700).withValues(alpha: 0.4),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -431,7 +429,7 @@ class EmptyStateWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFD700).withOpacity(0.1),
+                color: const Color(0xFFFFD700).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(

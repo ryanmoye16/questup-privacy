@@ -25,10 +25,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
   @override
   void initState() {
     super.initState();
-    _loadAll();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadAll());
   }
 
   void _loadAll() {
+    if (!mounted) return;
     final habits = context.read<HabitProvider>().habits;
     setState(() {
       _insights = _engine.generateInsights(habits);
@@ -90,15 +91,15 @@ class _InsightsScreenState extends State<InsightsScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: isDark
-                      ? [const Color(0xFF2D1B4E), const Color(0xFF1E1E1E)]
-                      : [const Color(0xFFFAF6F0), const Color(0xFFE8DCC8)],
+                      ? [AppColors.royalPurple, AppColors.parchmentDark]
+                      : [AppColors.parchmentLight, AppColors.parchmentCardLight],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFFFD700).withOpacity(0.3),
+                    color: const Color(0xFFFFD700).withValues(alpha: 0.3),
                     blurRadius: 30,
                     spreadRadius: 5,
                   ),
@@ -121,7 +122,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : AppColors.textPrimary,
+                color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
@@ -190,7 +191,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
@@ -245,7 +246,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -352,7 +353,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       style: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.bold,
-        color: isDark ? Colors.white : AppColors.textPrimary,
+        color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
       ),
     );
   }
@@ -387,7 +388,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                 ),
               ),
             ],
@@ -485,7 +486,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: statusColor.withValues(alpha: 0.3)),
       ),
@@ -509,7 +510,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : AppColors.textPrimary,
+                    color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                   ),
                 ),
                 if (_balance!.suggestion != null) ...[
@@ -550,7 +551,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -573,7 +574,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : AppColors.textPrimary,
+                    color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                   ),
                 ),
                 Text(
@@ -622,7 +623,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: severityColor.withValues(alpha: 0.3),
@@ -657,7 +658,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   insight.message,
                   style: TextStyle(
                     fontSize: 14,
-                    color: isDark ? Colors.white : AppColors.textPrimary,
+                    color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
                   ),
                 ),
               ],
@@ -701,7 +702,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.limeGreen.withValues(alpha: 0.2)),
       ),

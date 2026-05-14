@@ -49,8 +49,8 @@ class QuestChainProvider extends ChangeNotifier {
   void startQuestChain(QuestChain quest) {
     final started = quest.copyWith(startedAt: DateTime.now());
     _activeQuests.add(started);
-    notifyListeners();
     _saveQuests();
+    notifyListeners();
   }
 
   void completeStep(String questId, int stepIndex) {
@@ -80,8 +80,8 @@ class QuestChainProvider extends ChangeNotifier {
       _completedQuests.add(updatedQuest);
     }
 
-    notifyListeners();
     _saveQuests();
+    notifyListeners();
   }
 
   void skipStep(String questId, int stepIndex) {
@@ -100,14 +100,14 @@ class QuestChainProvider extends ChangeNotifier {
     );
 
     _activeQuests[questIndex] = updatedQuest;
-    notifyListeners();
     _saveQuests();
+    notifyListeners();
   }
 
   void abandonQuest(String questId) {
     _activeQuests.removeWhere((q) => q.id == questId);
-    notifyListeners();
     _saveQuests();
+    notifyListeners();
   }
 
   void resetQuest(String questId) {
@@ -126,7 +126,7 @@ class QuestChainProvider extends ChangeNotifier {
 
     _completedQuests.removeAt(index);
     _activeQuests.add(resetQuest);
-    notifyListeners();
     _saveQuests();
+    notifyListeners();
   }
 }

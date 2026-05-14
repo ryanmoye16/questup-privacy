@@ -72,15 +72,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: isDark
-                    ? [const Color(0xFF2D1B4E), const Color(0xFF1E1E1E)]
-                    : [const Color(0xFFFAF6F0), const Color(0xFFE8DCC8)],
+                    ? [AppColors.royalPurple, AppColors.parchmentDark]
+                    : [AppColors.parchmentLight, AppColors.parchmentCardLight],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFD700).withOpacity(0.4),
+                  color: const Color(0xFFFFD700).withValues(alpha: 0.4),
                   blurRadius: 50,
                   spreadRadius: 10,
                 ),
@@ -118,7 +118,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             'Transform your habits into epic quests.\nLevel up your life, one quest at a time.',
             style: TextStyle(
               fontSize: 17,
-              color: isDark ? Colors.white70 : Colors.black54,
+              color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textWarmSecondaryDark,
               height: 1.5,
             ),
             textAlign: TextAlign.center,
@@ -274,7 +274,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFD700).withOpacity(0.3),
+                  color: const Color(0xFFFFD700).withValues(alpha: 0.3),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -289,7 +289,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : const Color(0xFF1E1E1E),
+                color: isDark ? AppColors.textWarmLight : AppColors.textWarmDark,
               ),
             ),
           ),
