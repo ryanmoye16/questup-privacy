@@ -379,15 +379,18 @@ class ProfileScreen extends StatelessWidget {
 
   void _handleRestorePurchases(BuildContext context) async {
     final scaffold = ScaffoldMessenger.of(context);
+    
+    // Clear any existing snackbar first
+    scaffold.hideCurrentSnackBar();
 
     final success = await PremiumService().restorePurchases();
     if (context.mounted) {
       if (success) {
         scaffold.showSnackBar(
-          const SnackBar(
-            content: Text('Purchases restored! Premium is active.'),
+          SnackBar(
+            content: const Text('Purchases restored! Premium is active.'),
             behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 4),
+            duration: const Duration(seconds: 3),
           ),
         );
       } else {
@@ -395,9 +398,10 @@ class ProfileScreen extends StatelessWidget {
           SnackBar(
             content: const Text('No purchases found to restore.'),
             behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 4),
+            duration: const Duration(seconds: 3),
             action: SnackBarAction(
-              label: 'Dismiss',
+              label: 'DISMISS ✕',
+              textColor: Colors.white,
               onPressed: () {},
             ),
           ),
