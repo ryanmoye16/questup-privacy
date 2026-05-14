@@ -2,7 +2,7 @@
 
 **A modern gamified habit tracker that turns your daily habits into epic quests.**
 
-Build better habits, level up your life, and have fun doing it. QuestUp gamifies your productivity with XP, streaks, achievements, and a character progression system that makes checking off tasks actually satisfying.
+Build better habits, level up your life, and have fun doing it. QuestUp gamifies your productivity with XP, streaks, achievements, equipment, pets, and a character progression system that makes checking off tasks actually satisfying.
 
 > **Note:** Cloud sync via Firebase is wired up. Set up your Firebase project and add credentials before building for release. See [Firebase Setup](#-firebase-setup) below.
 
@@ -11,12 +11,25 @@ Build better habits, level up your life, and have fun doing it. QuestUp gamifies
 ### 🎮 Gamification That Actually Works
 - **XP & Leveling** — Earn experience points for completing quests and level up your character
 - **Streaks** — Build momentum with daily streak tracking (with real break logic)
-- **Achievements** — Unlock 15 unique achievements like "Week Warrior" and "Quest Master"
-- **Health & Mana** — Your character's vitals, affected by your performance
+- **Achievements** — Unlock 15+ unique achievements like "Week Warrior" and "Quest Master"
+- **Equipment Shop** — Buy gear with gold earned from completing quests
+- **Avatar Evolution** — Unlock and equip different character avatars as you level up
+- **Pets** — Hatch and collect pets that accompany your journey
 - **Quest Chains** — Pre-built habit journeys (21-Day New Habit, Morning Routine Builder, etc.)
 
+### ⚔️ Equipment & Inventory
+- **Gear System** — Equip weapons, armor, head gear, and shields
+- **Rarity Tiers** — Common, Uncommon, Rare, Legendary, Mythic items
+- **Stats** — Each item provides Strength, Intelligence, Constitution, Perception, or Speed bonuses
+- **Level Requirements** — Higher-level gear requires more character levels to equip
+
+### 🐾 Pets & Companions
+- **Hatch Eggs** — Collect mysterious eggs that hatch into pets
+- **Pet Levels** — Pets gain XP and level up alongside you
+- **Collection** — Build a full collection of unique companions
+
 ### ☁️ Cloud Sync (Firebase)
-- **Email/password accounts** — Sign up, sign in, and access your data on any device
+- **Email/password & Google sign-in** — Sign up, sign in, and access your data on any device
 - **Anonymous mode** — Start using the app immediately, upgrade to a permanent account later
 - **Premium stored in cloud** — Purchase status syncs across devices
 - **Habits & profile in Firestore** — All data backed up and synced automatically
@@ -79,7 +92,7 @@ flutter build web
 2. Add an Android app: package name `com.ryanmoye.questup`, add SHA-1 from `keytool -list -v -keystore ~/.android/debug.keystore`
 3. Download `google-services.json` → place at `android/app/google-services.json`
 4. Add an iOS app: bundle ID `com.ryanmoye.questup`, download `GoogleService-Info.plist` → place at `ios/Runner/GoogleService-Info.plist`
-5. Enable **Authentication** → Email/Password sign-in provider
+5. Enable **Authentication** → Email/Password and Google sign-in providers
 6. Enable **Firestore** → Start in test mode (lock down rules before launch)
 7. Replace the placeholder config values in `android/app/google-services.json`
 
@@ -87,11 +100,13 @@ flutter build web
 
 1. **Create a quest** — Add a habit or task you want to build
 2. **Complete it** — Check off quests as you do them
-3. **Earn XP** — Get experience points for each completion
+3. **Earn XP & Gold** — Get experience points and gold for each completion
 4. **Level up** — Accumulate XP to level up your character
 5. **Build streaks** — Complete quests consistently to build streaks
 6. **Unlock achievements** — Earn badges for milestones
-7. **Don't break the chain** — Missing a day breaks your streak
+7. **Buy gear** — Spend gold in the equipment shop to boost your stats
+8. **Hatch pets** — Collect eggs and grow companions
+9. **Evolve your avatar** — Unlock new character looks as you progress
 
 ## 🏆 Achievement List
 
@@ -129,17 +144,18 @@ flutter build web
 ```
 lib/
 ├── main.dart                  # App entry point
-├── main_navigation.dart       # Bottom tab navigation
 ├── models/
-│   ├── models.dart            # Habit, UserProfile, Quest
+│   ├── models.dart            # Habit, UserProfile, Quest, Item, Pet
 │   ├── quest_chain.dart       # Pre-built habit journeys
 │   ├── achievements.dart      # Achievement definitions
-│   └── avatar.dart            # Avatar evolution system
+│   ├── avatar.dart            # Avatar evolution system
+│   ├── inventory.dart         # Equipment & items
+│   ├── pets.dart              # Pet collection & hatching
+│   └── rewards.dart           # Milestone rewards
 ├── providers/
 │   ├── habit_provider.dart    # Habit state + CRUD
-│   ├── user_provider.dart     # User profile + XP
-│   ├── quest_chain_provider.dart
-│   └── theme_provider.dart
+│   ├── user_provider.dart     # User profile + XP + inventory
+│   └── quest_chain_provider.dart
 ├── screens/
 │   ├── home_screen.dart       # Today's quests
 │   ├── insights_screen.dart   # Stats + AI insights
@@ -150,17 +166,20 @@ lib/
 │   ├── auth_screen.dart       # Sign in / sign up
 │   ├── premium_screen.dart     # Premium upgrade
 │   ├── achievements_screen.dart
+│   ├── shop_screen.dart        # Equipment & consumables shop
+│   ├── inventory_screen.dart   # View owned equipment
+│   ├── pet_screen.dart         # Pet collection & eggs
 │   └── settings_screen.dart
 ├── services/
 │   ├── premium_service.dart   # Premium tier management
 │   ├── cloud_sync_service.dart # Firebase Auth + Firestore
-│   ├── reminder_service.dart  # Local notifications
-│   ├── insights_engine.dart   # AI pattern analysis
-│   ├── prediction_engine.dart # Streak forecasting
-│   ├── notification_service.dart
-│   └── sound_service.dart
+│   └── celebration_service.dart # Level-up celebrations
+├── widgets/
+│   ├── custom_icons.dart       # Custom painted icons
+│   ├── epic_widgets.dart      # Themed UI components
+│   └── epic_illustrations.dart # Custom artwork
 └── theme/
-    └── colors.dart
+    └── colors.dart            # Epic gold/purple theme colors
 ```
 
 ## 🤝 Contributing
