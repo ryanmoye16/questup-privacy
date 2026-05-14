@@ -558,6 +558,55 @@ class UserProvider extends ChangeNotifier {
     return bonus;
   }
 
+  /// Deal damage to active boss when a habit is completed
+  /// Returns damage dealt, or 0 if no active boss
+  Future<int> damageActiveBoss() async {
+    final activeBossId = _user.bossProgress.activeBossId;
+    if (activeBossId == null) return 0;
+
+    final boss = BossQuestLibrary.getBossById(activeBossId);
+    if (boss == null) return 0;
+
+    // Calculate damage: base + level bonus + equipment strength bonus
+    final baseDamage = 10;
+    final levelBonus = _user.level * 2;
+    final equipmentBonus = (totalEquipmentStats.strength * 0.5).round();
+    final damage = baseDamage + levelBonus + equipmentBonus;
+
+    final newHealth = (_user.bossProgress.bossCurrentHealth - damage).clamp(0, boss.maxHealth);
+    final bossDefeated = newHealth <= 0;
+
+    final updatedProgress = _user.bossProgress.copyWith(
+      bossCurrentHealth: newHealth,
+      lastDamagedAt: DateTime.now(),
+      defeatedBossIds: bossDefeated
+          ? [..._user.bossProgress.defeatedBossIds, activeBossId]
+          : _user.bossProgress.defeatedBossIds,
+      activeBossId: bossDefeated ? null : activeBossId,
+    );
+
+    _user = _user.copyWith(bossProgress: updatedProgress);
+
+    // Award boss defeat rewards if defeated
+    if (bossDefeated) {
+      _user = _user.copyWith(
+        gold: _user.gold + boss.goldReward,
+      );
+      await addXp(boss.xpReward);
+    }
+
+    await _saveUser();
+    notifyListeners();
+    return bossDefeated ? -damage : damage; // negative if defeated
+  }
+
+  /// Get current active boss
+  BossQuest? get activeBoss {
+    final id = _user.bossProgress.activeBossId;
+    if (id == null) return null;
+    return BossQuestLibrary.getBossById(id);
+  }
+
   /// Add gold to user
   Future<void> addGold(int amount) async {
     _user = _user.copyWith(gold: _user.gold + amount);

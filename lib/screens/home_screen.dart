@@ -47,8 +47,44 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      // Refresh data when app resumes
+      // Check for missed habits and apply health damage
+      _checkMissedHabits();
       setState(() {});
+    }
+  }
+
+  void _checkMissedHabits() async {
+    final habitProvider = context.read<HabitProvider>();
+    final userProvider = context.read<UserProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final isMounted = mounted;
+
+    final missedCount = habitProvider.getMissedDailyHabitsCount();
+    if (missedCount > 0 && isMounted) {
+      // Apply health damage: 10 HP per missed habit, max 30 damage per day
+      final damage = (missedCount * 10).clamp(0, 30);
+      await userProvider.damage(damage);
+
+      messenger.showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.favorite, color: AppColors.healthRed, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  missedCount == 1
+                      ? 'You missed 1 daily quest! -$damage HP'
+                      : 'You missed $missedCount daily quests! -$damage HP',
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: AppColors.healthRed,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 4),
+        ),
+      );
     }
   }
 
@@ -614,6 +650,53 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       HabitPriority.low => 1,
     };
     await userProvider.addGold(goldReward);
+
+    // Deal damage to active boss if one is active
+    final bossDamage = await userProvider.damageActiveBoss();
+    if (bossDamage != 0 && context.mounted) {
+      if (bossDamage < 0) {
+        // Boss was defeated - show victory
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Text('🏆', style: TextStyle(fontSize: 20)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Boss defeated! You earned bonus XP!',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.xpGold,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else {
+        // Show boss damage indicator
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Text('⚔️', style: TextStyle(fontSize: 18)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '+$bossDamage damage to boss!',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.healthRed.withValues(alpha: 0.8),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    }
 
     // Check for time-based achievements
     await userProvider.checkAndAwardTimeAchievements();

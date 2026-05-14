@@ -79,6 +79,40 @@ class HabitProvider extends ChangeNotifier {
     }
   }
 
+  /// Get count of missed daily habits (not completed yesterday)
+  /// Called when app resumes to calculate health damage
+  int getMissedDailyHabitsCount() {
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    int missed = 0;
+
+    for (final habit in _habits) {
+      if (habit.type == HabitType.daily && !habit.isArchived && habit.shouldShowToday()) {
+        // Check if habit was completed yesterday
+        bool completedYesterday = false;
+        for (final completion in habit.completionHistory) {
+          final completionDate = DateTime(completion.year, completion.month, completion.day);
+          if (completionDate.isAtSameMomentAs(yesterday)) {
+            completedYesterday = true;
+            break;
+          }
+        }
+        // Also check lastCompleted
+        if (!completedYesterday && habit.lastCompleted != null) {
+          final lastDate = DateTime(habit.lastCompleted!.year, habit.lastCompleted!.month, habit.lastCompleted!.day);
+          // If last completion was before yesterday, it's missed
+          if (lastDate.isBefore(yesterday)) {
+            missed++;
+          }
+        } else if (!completedYesterday && habit.lastCompleted == null) {
+          // Never completed - counts as missed if it's a daily habit that should show
+          missed++;
+        }
+      }
+    }
+    return missed;
+  }
+
   Future<void> _saveHabits() async {
     final habitsJson = jsonEncode(_habits.map((h) => h.toJson()).toList());
     await _prefs?.setString(_habitsKey, habitsJson);
