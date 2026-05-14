@@ -1,3 +1,21 @@
+class DeathResult {
+  final int xpLost;
+  final int goldLost;
+  final int newLevel;
+  final bool leveledDown;
+  final int streakLost;
+  final bool bossWiped;
+
+  const DeathResult({
+    required this.xpLost,
+    required this.goldLost,
+    required this.newLevel,
+    required this.leveledDown,
+    required this.streakLost,
+    required this.bossWiped,
+  });
+}
+
 class DailyReward {
   final int dayNumber;
   final String icon;

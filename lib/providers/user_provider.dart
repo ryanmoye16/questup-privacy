@@ -116,7 +116,7 @@ class UserProvider extends ChangeNotifier {
     
     if (newHealth == 0 && !wasFullHealth) {
       // User "died" - could trigger game over state
-      await _handleDeath();
+      await handleDeath();
     }
     
     await _saveUser();
@@ -152,15 +152,61 @@ class UserProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _handleDeath() async {
-    // Death penalty: lose some XP and reset health
-    final xpLost = (_user.totalXpEarned * 0.05).round(); // 5% XP loss
+  /// Handle death when health reaches 0
+  /// Catastrophic penalty: 25% XP, streak reset, 50% gold, -2 levels, boss progress wiped
+  Future<DeathResult> handleDeath() async {
+    final xpLost = (_user.totalXpEarned * 0.25).round();
+    final goldLost = (_user.gold * 0.5).round();
+    final oldLevel = _user.level;
+    final oldStreak = _user.longestStreak;
+    final oldBossId = _user.bossProgress.activeBossId;
+
+    // Strip 25% XP and 50% gold
     _user = _user.copyWith(
       health: _user.maxHealth,
       currentXp: (_user.currentXp - xpLost).clamp(0, _user.totalXpEarned),
       totalXpEarned: (_user.totalXpEarned - xpLost).clamp(0, _user.totalXpEarned),
+      gold: (_user.gold - goldLost).clamp(0, _user.gold),
     );
+
+    // Force demotion of at least 2 levels
+    int newLevel = (_user.level - 2).clamp(1, _user.level);
+    if (_user.totalXpEarned < XpProgression.xpForLevel(newLevel - 1)) {
+      // Find actual level based on remaining XP
+      newLevel = 1;
+      int cumulativeXp = 0;
+      while (cumulativeXp + XpProgression.xpForLevel(newLevel) <= _user.totalXpEarned) {
+        cumulativeXp += XpProgression.xpForLevel(newLevel);
+        newLevel++;
+      }
+    }
+    final newCurrentXp = _user.totalXpEarned - XpProgression.xpForLevel(newLevel - 1);
+    _user = _user.copyWith(
+      level: newLevel,
+      currentXp: newCurrentXp.clamp(0, XpProgression.xpForLevel(newLevel) - 1),
+      xpToNextLevel: XpProgression.xpForLevel(newLevel),
+      longestStreak: 0, // Streak completely reset
+    );
+
+    // Wipe boss progress
+    final wipedBossProgress = _user.bossProgress.copyWith(
+      activeBossId: null,
+      bossCurrentHealth: 0,
+      lastDamagedAt: null,
+    );
+    _user = _user.copyWith(bossProgress: wipedBossProgress);
+
     await _saveUser();
+    notifyListeners();
+
+    return DeathResult(
+      xpLost: xpLost,
+      goldLost: goldLost,
+      newLevel: _user.level,
+      leveledDown: _user.level < oldLevel,
+      streakLost: oldStreak,
+      bossWiped: oldBossId != null,
+    );
   }
 
   Future<void> incrementQuestsCompleted() async {
