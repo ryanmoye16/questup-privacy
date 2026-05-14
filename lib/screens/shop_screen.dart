@@ -666,9 +666,9 @@ class _ShopScreenState extends State<ShopScreen> with SingleTickerProviderStateM
             else
               ElevatedButton(
                 onPressed: item.buyPrice <= userProvider.user.gold
-                    ? () {
-                        userProvider.buyItem(item);
-                        Navigator.pop(context);
+                    ? () async {
+                        await userProvider.buyItem(item);
+                        if (context.mounted) Navigator.pop(context);
                       }
                     : null,
                 style: ElevatedButton.styleFrom(
