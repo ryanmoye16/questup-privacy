@@ -21,6 +21,7 @@ class HabitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final habitProvider = context.watch<HabitProvider>();
     final isCompletedToday = habitProvider.isCompletedToday(habit.id);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GestureDetector(
       onTap: onTap,
@@ -30,7 +31,7 @@ class HabitCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: isCompletedToday
               ? AppColors.limeGreen.withValues(alpha: 0.1)
-              : AppColors.cardBackground,
+              : (isDark ? AppColors.parchmentCardDark : AppColors.cardBackground),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isCompletedToday
@@ -63,8 +64,8 @@ class HabitCard extends StatelessWidget {
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: isCompletedToday
-                                ? AppColors.textSecondary
-                                : AppColors.textPrimary,
+                                ? (isDark ? Colors.white54 : AppColors.textSecondary)
+                                : (isDark ? AppColors.textWarmLight : AppColors.textPrimary),
                             decoration: isCompletedToday
                                 ? TextDecoration.lineThrough
                                 : null,
@@ -80,7 +81,7 @@ class HabitCard extends StatelessWidget {
                       habit.description,
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: isDark ? Colors.white60 : AppColors.textSecondary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

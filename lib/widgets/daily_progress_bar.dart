@@ -10,6 +10,7 @@ class DailyProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Consumer<HabitProvider>(
       builder: (context, habitProvider, _) {
         final allHabits = habitProvider.habits
@@ -25,7 +26,7 @@ class DailyProgressBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: isComplete
                 ? AppColors.limeGreen.withValues(alpha: 0.12)
-                : AppColors.cardBackground,
+                : (isDark ? AppColors.parchmentCardDark : AppColors.cardBackground),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isComplete
@@ -50,7 +51,7 @@ class DailyProgressBar extends StatelessWidget {
                             : Icon(
                                 Icons.radio_button_unchecked,
                                 size: 16,
-                                color: AppColors.textSecondary,
+                                color: isDark ? Colors.white54 : AppColors.textSecondary,
                               ),
                       ),
                       const SizedBox(width: 6),
@@ -61,7 +62,7 @@ class DailyProgressBar extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                           color: isComplete
                               ? AppColors.limeGreen
-                              : AppColors.textPrimary,
+                              : (isDark ? AppColors.textWarmLight : AppColors.textPrimary),
                         ),
                       ),
                     ],
@@ -73,7 +74,7 @@ class DailyProgressBar extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       color: isComplete
                           ? AppColors.limeGreen
-                          : AppColors.textSecondary,
+                          : (isDark ? Colors.white70 : AppColors.textSecondary),
                     ),
                   ),
                 ],
