@@ -11,11 +11,13 @@ Build better habits, level up your life, and have fun doing it. QuestUp gamifies
 ### 🎮 Gamification That Actually Works
 - **XP & Leveling** — Earn experience points for completing quests and level up your character
 - **Streaks** — Build momentum with daily streak tracking (with real break logic)
+- **Death & Penalties** — Lose 25% XP, 50% gold, streak reset, -2 levels, and wipe your boss progress when health hits zero
 - **Achievements** — Unlock 15+ unique achievements like "Week Warrior" and "Quest Master"
 - **Equipment Shop** — Buy gear with gold earned from completing quests
 - **Avatar Evolution** — Unlock and equip different character avatars as you level up
 - **Pets** — Hatch and collect pets that accompany your journey
 - **Quest Chains** — Pre-built habit journeys (21-Day New Habit, Morning Routine Builder, etc.)
+- **Boss Fights** — Challenge powerful bosses; every quest you complete deals damage to the active boss
 
 ### ⚔️ Equipment & Inventory
 - **Gear System** — Equip weapons, armor, head gear, and shields
@@ -35,11 +37,10 @@ Build better habits, level up your life, and have fun doing it. QuestUp gamifies
 - **Habits & profile in Firestore** — All data backed up and synced automatically
 
 ### 💰 Premium Features
-- **Deep AI Insights** — On-device streak forecasts and pattern analysis
-- **Unlimited Accountability Buddies** — Connect with more friends
-- **Advanced Statistics** — Detailed charts and weekly trends
-- **Exclusive Themes** — Premium-only color palettes
-- **Unlimited Data Export** — Export without limits
+- **Deep AI Insights** — On-device streak forecasts, habit pattern analysis, early bird/night owl clustering
+- **Unlimited Accountability Buddies** — Connect with more friends to stay motivated
+- **Unlimited Quests** — Create as many habits as you want — no cap, no limits
+- **No Ads** — The entire app is ad-free; premium is purely an upgrade for more features
 
 ### 📱 Modern Mobile Experience
 - **Native iOS/Android** — Built with Flutter for smooth, fast performance
@@ -103,10 +104,12 @@ flutter build web
 3. **Earn XP & Gold** — Get experience points and gold for each completion
 4. **Level up** — Accumulate XP to level up your character
 5. **Build streaks** — Complete quests consistently to build streaks
-6. **Unlock achievements** — Earn badges for milestones
-7. **Buy gear** — Spend gold in the equipment shop to boost your stats
-8. **Hatch pets** — Collect eggs and grow companions
-9. **Evolve your avatar** — Unlock new character looks as you progress
+6. **Watch your health** — Each missed day costs HP; at zero HP you suffer a death penalty
+7. **Fight bosses** — Engage bosses from the Quest tab; every quest completion deals damage
+8. **Unlock achievements** — Earn badges for milestones
+9. **Buy gear** — Spend gold in the equipment shop to boost your stats
+10. **Hatch pets** — Collect eggs and grow companions
+11. **Evolve your avatar** — Unlock new character looks as you progress
 
 ## 🏆 Achievement List
 
