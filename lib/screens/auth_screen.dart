@@ -419,7 +419,14 @@ class _AuthScreenState extends State<AuthScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Google sign in failed: $e';
+        final err = e.toString();
+        if (err.contains('sign_in_failed') || err.contains('keychain')) {
+          _errorMessage = 'Google sign in failed. Please try again or skip.';
+        } else if (err.contains('network')) {
+          _errorMessage = 'Network error. Please check your connection.';
+        } else {
+          _errorMessage = 'Sign in failed. Please try again.';
+        }
       });
     }
   }

@@ -303,7 +303,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Text('Unlock streak forecasts, pattern analysis, habit clustering, and personalized tips powered by on-device AI.', style: TextStyle(fontSize: 13, color: isDark ? Colors.white70 : AppColors.textSecondary)),
+          Text('Get streak risk forecasts, your Early Bird/Night Owl pattern, habit group correlations, smart tips, and weekly XP predictions — all on-device and private.', style: TextStyle(fontSize: 13, color: isDark ? Colors.white70 : AppColors.textSecondary)),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,

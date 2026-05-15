@@ -12,6 +12,7 @@ class HabitProvider extends ChangeNotifier {
   List<Habit> _habits = [];
   SharedPreferences? _prefs;
   static const String _habitsKey = 'habits';
+  static const int _freeHabitLimit = 3; // Free users can have up to 3 habits
   Completer<void>? _loadCompleter;
 
   List<Habit> get habits => _habits;
@@ -41,6 +42,12 @@ class HabitProvider extends ChangeNotifier {
   /// Todo items that should show today
   List<Habit> get todos =>
       habitsForToday.where((h) => h.type == HabitType.todo).toList();
+
+  /// Number of active (non-archived) habits
+  int get activeHabitCount => _habits.where((h) => !h.isArchived).length;
+
+  /// True if free user has hit their habit limit
+  bool get isAtHabitLimit => activeHabitCount >= _freeHabitLimit;
 
   HabitProvider() {
     _loadHabits();

@@ -39,7 +39,7 @@ class PremiumService extends ChangeNotifier {
   static const List<String> premiumFeatures = [
     'ai_insights',
     'unlimited_buddies',
-    'exclusive_themes',
+    'unlimited_habits',
   ];
 
   /// Initialize: load local cache → sync from cloud → verify with RevenueCat
@@ -222,7 +222,7 @@ class PremiumService extends ChangeNotifier {
         key: 'ai_insights',
         name: 'Deep AI Insights',
         description:
-            'Streak forecasts, pattern analysis, and smart habit tips powered by on-device AI',
+            'Streak risk forecasts, smart habit tips, early bird/night owl clustering, and pattern analysis powered by on-device AI',
         icon: Icons.psychology,
         freeAccess: false,
       ),
@@ -234,12 +234,11 @@ class PremiumService extends ChangeNotifier {
         freeAccess: false,
       ),
       PremiumFeatureInfo(
-        key: 'stats',
-        name: 'Advanced Statistics',
-        description: 'Detailed charts, weekly trends, and personal records',
-        icon: Icons.bar_chart,
-        freeAccess: true, // Already free for all users
-        comingSoon: false,
+        key: 'unlimited_habits',
+        name: 'Unlimited Quests',
+        description: 'Create as many habits as you want — no cap, no limits',
+        icon: Icons.add_task,
+        freeAccess: false,
       ),
           ];
   }

@@ -168,24 +168,26 @@ class _PremiumScreenState extends State<PremiumScreen> {
   Widget _buildHeader(bool isDark) {
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColors.levelPurple.withValues(alpha: 0.3),
-                AppColors.levelPurple.withValues(alpha: 0.1),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+        Center(
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.levelPurple.withValues(alpha: 0.3),
+                  AppColors.levelPurple.withValues(alpha: 0.1),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              shape: BoxShape.circle,
             ),
-            shape: BoxShape.circle,
+            child: Icon(Icons.star_border, size: 48, color: AppColors.levelPurple),
           ),
-          child: Icon(Icons.star_border, size: 48, color: AppColors.levelPurple),
         ),
         const SizedBox(height: 16),
         Text(
-          'Unlock Your Full Potential',
+          'Never Lose a Streak Again',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -194,11 +196,14 @@ class _PremiumScreenState extends State<PremiumScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Choose the plan that works for you',
+          'Predict streak risks, know your best habit times, build unlimited quests, '
+          'and connect with more accountability buddies.',
           style: TextStyle(
             fontSize: 14,
             color: isDark ? Colors.white70 : AppColors.textSecondary,
+            height: 1.4,
           ),
+          textAlign: TextAlign.center,
         ),
       ],
     );
@@ -254,7 +259,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
           ),
           const SizedBox(height: 8),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
+            crossAxisAlignment: CrossAxisAlignment.center,
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
@@ -294,9 +299,16 @@ class _PremiumScreenState extends State<PremiumScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: const Text(
-                'Buy Lifetime — \$29.99',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('💰', style: TextStyle(fontSize: 18)),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Buy Lifetime — \$29.99',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ],
               ),
             ),
           ),
@@ -326,7 +338,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
           ),
           const SizedBox(height: 8),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
+            crossAxisAlignment: CrossAxisAlignment.center,
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(

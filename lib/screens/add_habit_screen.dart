@@ -4,6 +4,8 @@ import '../providers/habit_provider.dart';
 import '../models/models.dart';
 import '../models/habit_template.dart' show HabitTemplate;
 import '../theme/colors.dart';
+import '../services/premium_service.dart';
+import 'premium_screen.dart';
 
 class AddHabitScreen extends StatefulWidget {
   final Habit? habit;
@@ -503,6 +505,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       );
       provider.updateHabit(updated);
     } else {
+      // Check habit limit for free users
+      final premium = PremiumService();
+      if (!premium.isPremium && provider.isAtHabitLimit) {
+        _showHabitLimitDialog(context);
+        return;
+      }
       final habit = Habit(
         name: _nameController.text,
         description: _descriptionController.text,
@@ -517,6 +525,47 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     }
 
     Navigator.pop(context);
+  }
+
+  void _showHabitLimitDialog(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Icon(Icons.lock, color: AppColors.xpGold),
+            const SizedBox(width: 8),
+            const Text('Quest Limit Reached'),
+          ],
+        ),
+        content: Text(
+          'Free users can create up to 3 quests.\n\nUpgrade to Premium for unlimited quests and AI insights.',
+          style: TextStyle(
+            color: isDark ? Colors.white70 : AppColors.textSecondary,
+            height: 1.4,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Maybe Later'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumScreen()));
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.xpGold,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Upgrade'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _deleteHabit(BuildContext context) {

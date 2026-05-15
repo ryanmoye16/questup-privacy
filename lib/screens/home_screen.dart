@@ -13,6 +13,7 @@ import '../widgets/streak_banner.dart';
 import '../widgets/daily_progress_bar.dart';
 import '../widgets/season_banner.dart';
 import '../widgets/custom_icons.dart';
+import '../services/premium_service.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
 import '../services/celebration_service.dart';
@@ -323,11 +324,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _buildStatCard(
-            icon: QuestIcon(size: 26, primaryColor: AppColors.cyan, accentColor: AppColors.levelPurple),
-            value: '${habitProvider.dailyHabits.length}',
-            label: 'Active',
-            color: AppColors.cyan,
+          child: Consumer<PremiumService>(
+            builder: (context, premium, child) {
+              final atLimit = !premium.isPremium && habitProvider.isAtHabitLimit;
+              return _buildStatCard(
+                icon: Stack(
+                  children: [
+                    QuestIcon(size: 26, primaryColor: AppColors.cyan, accentColor: AppColors.levelPurple),
+                    if (atLimit)
+                      Positioned(
+                        right: -2,
+                        bottom: -2,
+                        child: Icon(Icons.lock, size: 10, color: AppColors.textSecondary),
+                      ),
+                  ],
+                ),
+                value: '${habitProvider.activeHabitCount}',
+                label: 'Active',
+                color: AppColors.cyan,
+              );
+            },
           ),
         ),
       ],
