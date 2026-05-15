@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import '../providers/quest_chain_provider.dart';
+import '../providers/user_provider.dart';
 import '../models/quest_chain.dart';
+import '../models/boss.dart';
 import '../theme/colors.dart';
 import 'quest_chain_detail_screen.dart';
+import 'boss_quest_screen.dart';
 
 class QuestChainListScreen extends StatelessWidget {
   const QuestChainListScreen({super.key});
@@ -15,6 +18,40 @@ class QuestChainListScreen extends StatelessWidget {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Quest Chains'),
+        actions: [
+          Consumer<UserProvider>(
+            builder: (context, userProvider, _) {
+              final hasActive = userProvider.user.bossProgress.activeBossId != null;
+              return IconButton(
+                icon: Stack(
+                  children: [
+                    const Icon(Icons.sports_mma),
+                    if (hasActive)
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: AppColors.healthRed,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 1),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                tooltip: 'Boss Quests',
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const BossQuestScreen()),
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: Consumer<QuestChainProvider>(
         builder: (context, provider, _) {
@@ -27,6 +64,8 @@ class QuestChainListScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                _buildBossSection(context),
+                const SizedBox(height: 24),
                 if (provider.activeQuests.isNotEmpty) ...[
                   _buildSectionHeader(context, 'Active Quests', provider.activeCount),
                   const SizedBox(height: 12),
@@ -294,6 +333,134 @@ class QuestChainListScreen extends StatelessWidget {
             child: const Text('Repeat'),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildBossSection(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final userProvider = context.watch<UserProvider>();
+    final activeBossId = userProvider.user.bossProgress.activeBossId;
+    final boss = activeBossId != null ? BossQuestLibrary.getBossById(activeBossId) : null;
+
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const BossQuestScreen()),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: boss != null
+                ? [AppColors.healthRed.withValues(alpha: 0.3), AppColors.healthRed.withValues(alpha: 0.1)]
+                : [AppColors.levelPurple.withValues(alpha: 0.2), AppColors.levelPurple.withValues(alpha: 0.05)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: boss != null
+                ? AppColors.healthRed.withValues(alpha: 0.5)
+                : AppColors.levelPurple.withValues(alpha: 0.3),
+            width: 2,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: boss != null
+                        ? AppColors.healthRed.withValues(alpha: 0.2)
+                        : AppColors.levelPurple.withValues(alpha: 0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.sports_mma,
+                    color: boss != null ? AppColors.healthRed : AppColors.levelPurple,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '⚔️ Boss Quests',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        boss != null
+                            ? 'Fight: ${boss.name}'
+                            : 'Challenge powerful bosses for big rewards',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark ? Colors.white70 : AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  color: boss != null ? AppColors.healthRed : AppColors.levelPurple,
+                ),
+              ],
+            ),
+            if (boss != null) ...[
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: userProvider.user.bossProgress.bossCurrentHealth / boss.maxHealth,
+                  minHeight: 8,
+                  backgroundColor: AppColors.healthRed.withValues(alpha: 0.2),
+                  valueColor: AlwaysStoppedAnimation(AppColors.healthRed),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${userProvider.user.bossProgress.bossCurrentHealth.toInt()} / ${boss.maxHealth} HP',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.healthRed,
+                    ),
+                  ),
+                  Text(
+                    '🏆 ${boss.xpReward} XP  💰 ${boss.goldReward}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.xpGold,
+                    ),
+                  ),
+                ],
+              ),
+            ] else ...[
+              const SizedBox(height: 8),
+              Text(
+                'Start fighting now — each quest you complete deals damage!',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: isDark ? Colors.white70 : AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
