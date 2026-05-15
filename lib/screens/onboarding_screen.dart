@@ -301,6 +301,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
   }
 
   Widget _buildNamePage() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
@@ -318,22 +319,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
               color: AppColors.levelPurple,
             ),
           ),
-          const SizedBox(height: 48),
-          const Text(
+          SizedBox(height: 48),
+          Text(
             'What should we call you?',
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(
             'This will be your adventurer name.',
             style: TextStyle(
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: isDark ? Colors.white70 : AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -431,7 +432,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
   }
 
   Widget _buildFeatureRow(IconData icon, String text) {
-    final isDark = Theme.of(context as dynamic).brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),

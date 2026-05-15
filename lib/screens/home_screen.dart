@@ -94,6 +94,36 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
       );
     }
+
+    // Boss counter-damage: active boss deals damagePerTick each day
+    if (isMounted) {
+      final bossResult = await userProvider.applyBossDamagePerTick();
+      if (bossResult != null && mounted) {
+        if (bossResult.healthLost > 0) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Row(
+                children: [
+                  const Icon(Icons.sports_mma, color: AppColors.healthRed, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${bossResult.bossName} strikes back! -${bossResult.healthLost} HP',
+                    ),
+                  ),
+                ],
+              ),
+              backgroundColor: AppColors.healthRed,
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 4),
+            ),
+          );
+        }
+        if (bossResult.deathResult != null && mounted) {
+          _showGameOverDialog(bossResult.deathResult!);
+        }
+      }
+    }
   }
 
   void _showGameOverDialog(DeathResult result) {

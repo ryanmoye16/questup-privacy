@@ -160,7 +160,10 @@ class CloudSyncService {
       );
       final currentUser = _instance._auth?.currentUser;
 
-      // If there's an anonymous user, link Google to preserve local data
+      // If there's an anonymous user, link Google to preserve local data.
+      // linkWithCredential converts anonymous → permanent Google user.
+      // The anonymous UID is preserved after linking, so Firestore data
+      // stored under that UID (habits, profile) remains accessible.
       if (currentUser != null && currentUser.isAnonymous) {
         try {
           final result = await currentUser.linkWithCredential(credential);
@@ -307,15 +310,11 @@ class CloudSyncService {
   }
 
   Future<void> _mergeAnonymousData(User user) async {
-    // When an anonymous account is linked, merge any local data
-    // The anonymous data was stored with the old UID, which is no longer accessible
-    // This is a placeholder - in production you'd have stored anonymous data locally
-    // and now need to migrate it. For now, we just log it.
+    // When linking anonymous to Google, use linkWithCredential which preserves the
+    // anonymous UID, so Firestore data stored under that UID remains accessible.
+    // Habits sync to Firestore via UserProvider in real-time, so no separate local
+    // data migration is needed here.
     debugPrint('Merged anonymous data for ${user.uid}');
-
-    // TODO: If the app stores data locally before sign-in, migrate it here.
-    // For now, anonymous users have no local data to migrate since habits are
-    // stored in SharedPreferences with no user association.
   }
 
   // ─── User data ────────────────────────────────────────────────────────────

@@ -23,11 +23,11 @@ class _PremiumScreenState extends State<PremiumScreen> {
       appBar: AppBar(
         title: const Text('Premium Pass'),
         actions: [
-          if (context.watch<PremiumService>().isPremium && !_isRestoring)
+          if (!_isRestoring)
             TextButton(
               onPressed: () => _handleRestore(),
               child: Text(
-                'Restore',
+                'Restore Purchases',
                 style: TextStyle(color: AppColors.limeGreen),
               ),
             ),

@@ -430,6 +430,35 @@ class UserProvider extends ChangeNotifier {
     return true;
   }
 
+  /// Use a consumable item (removes from inventory)
+  Future<String?> useItem(String itemId) async {
+    if (!_user.inventory.ownedItemIds.contains(itemId)) return 'Item not owned';
+    final item = ItemLibrary.getById(itemId);
+    if (item == null || item.type != ItemType.consumable) return 'Not a consumable';
+
+    final newOwnedItems = _user.inventory.ownedItemIds.where((id) => id != itemId).toList();
+    _user = _user.copyWith(
+      inventory: _user.inventory.copyWith(ownedItemIds: newOwnedItems),
+    );
+
+    switch (itemId) {
+      case 'potion_health':
+        await heal(25);
+        break;
+      case 'potion_mana':
+        await restoreMana();
+        break;
+      case 'potion_xp':
+        await addXp(25);
+        break;
+      // pet_food is handled by pet feeding system
+    }
+
+    await _saveUser();
+    notifyListeners();
+    return null; // success
+  }
+
   /// Toggle equip/unequip an owned item
   Future<void> toggleEquipItem(String itemId) async {
     if (!_user.inventory.ownedItemIds.contains(itemId)) return;
@@ -645,6 +674,26 @@ class UserProvider extends ChangeNotifier {
     await _saveUser();
     notifyListeners();
     return bossDefeated ? -damage : damage; // negative if defeated
+  }
+
+  /// Apply boss counter-damage (damagePerTick) to player when they return to the app.
+  /// Returns BossDamageResult with health lost, boss name, and death result if any.
+  Future<BossDamageResult?> applyBossDamagePerTick() async {
+    final activeBossId = _user.bossProgress.activeBossId;
+    if (activeBossId == null) return null;
+
+    final boss = BossQuestLibrary.getBossById(activeBossId);
+    if (boss == null) return null;
+
+    final healthLost = boss.damagePerTick;
+    if (healthLost <= 0) return null;
+
+    final deathResult = await damage(healthLost);
+    return BossDamageResult(
+      healthLost: healthLost,
+      bossName: boss.name,
+      deathResult: deathResult,
+    );
   }
 
   /// Get current active boss

@@ -13,6 +13,7 @@ class InventoryScreen extends StatefulWidget {
 
 class _InventoryScreenState extends State<InventoryScreen> {
   EquipmentSlot? _selectedSlot;
+  bool _showConsumables = false;
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +229,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Widget _buildOwnedGrid(List<Item> owned, Map<String, bool> equipped, bool isDark, UserProvider userProvider) {
-    final slots = [null, EquipmentSlot.weapon, EquipmentSlot.armor, EquipmentSlot.head, EquipmentSlot.shield, EquipmentSlot.background];
+    // Separate equipment and consumables
+    final equipmentSlots = [null, EquipmentSlot.weapon, EquipmentSlot.armor, EquipmentSlot.head, EquipmentSlot.shield, EquipmentSlot.background];
 
     return Column(
       children: [
@@ -236,39 +238,70 @@ class _InventoryScreenState extends State<InventoryScreen> {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
-            children: slots.map((slot) {
-              final isSelected = _selectedSlot == slot;
-              final label = slot?.displayName ?? 'All';
-              final icon = slot?.icon ?? '📦';
+            children: [
+              ...equipmentSlots.map((slot) {
+                final isSelected = _selectedSlot == slot;
+                final label = slot?.displayName ?? 'All';
+                final icon = slot?.icon ?? '📦';
 
-              return Padding(
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    selected: isSelected,
+                    label: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(icon, style: const TextStyle(fontSize: 14)),
+                        const SizedBox(width: 4),
+                        Text(label),
+                      ],
+                    ),
+                    onSelected: (selected) {
+                      setState(() {
+                        _selectedSlot = selected ? slot : null;
+                        _showConsumables = false;
+                      });
+                    },
+                    backgroundColor: isDark ? AppColors.parchmentCardDark : AppColors.parchmentCardLight,
+                    selectedColor: AppColors.goldPrimary.withValues(alpha: 0.2),
+                    checkmarkColor: AppColors.goldPrimary,
+                    labelStyle: TextStyle(
+                      color: isSelected
+                          ? AppColors.goldPrimary
+                          : (isDark ? Colors.white70 : AppColors.textSecondary),
+                    ),
+                  ),
+                );
+              }),
+              Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
-                  selected: isSelected,
+                  selected: _showConsumables,
                   label: Row(
                     mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(icon, style: const TextStyle(fontSize: 14)),
-                      const SizedBox(width: 4),
-                      Text(label),
+                    children: const [
+                      Text('🧪', style: TextStyle(fontSize: 14)),
+                      SizedBox(width: 4),
+                      Text('Items'),
                     ],
                   ),
                   onSelected: (selected) {
                     setState(() {
-                      _selectedSlot = selected ? slot : null;
+                      _showConsumables = selected;
+                      if (selected) _selectedSlot = null;
                     });
                   },
                   backgroundColor: isDark ? AppColors.parchmentCardDark : AppColors.parchmentCardLight,
                   selectedColor: AppColors.goldPrimary.withValues(alpha: 0.2),
                   checkmarkColor: AppColors.goldPrimary,
                   labelStyle: TextStyle(
-                    color: isSelected
+                    color: _showConsumables
                         ? AppColors.goldPrimary
                         : (isDark ? Colors.white70 : AppColors.textSecondary),
                   ),
                 ),
-              );
-            }).toList(),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -285,8 +318,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
               final item = owned[index];
               final isEquipped = equipped[item.id] ?? false;
 
-              if (_selectedSlot != null && item.slot != _selectedSlot) {
-                return const SizedBox();
+              // Filter by slot
+              if (_showConsumables) {
+                if (item.type != ItemType.consumable) return const SizedBox();
+              } else if (_selectedSlot != null) {
+                if (item.slot != _selectedSlot) return const SizedBox();
+              } else {
+                // "All" — exclude consumables (they have their own tab)
+                if (item.type == ItemType.consumable) return const SizedBox();
               }
 
               return _buildOwnedItem(item, isEquipped, isDark, userProvider);
@@ -354,12 +393,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   void _showItemDetails(Item item, bool isOwned, bool isEquipped, bool isDark, UserProvider userProvider) {
     final rarityColor = _getRarityColor(item.rarity);
+    final isConsumable = item.type == ItemType.consumable;
 
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => Container(
+      builder: (ctx) => Container(
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
@@ -417,6 +457,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ],
             ),
             const SizedBox(height: 16),
+            if (item.description.isNotEmpty) ...[
+              Text(
+                item.description,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: isDark ? Colors.white70 : AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             if (item.stats != ItemStats.zero) ...[
               _buildStatsRow(item.stats, isDark),
               const SizedBox(height: 16),
@@ -425,26 +475,67 @@ class _InventoryScreenState extends State<InventoryScreen> {
               children: [
                 _buildInfoChip('📊 Lvl ${item.levelRequired}', isDark),
                 const SizedBox(width: 8),
-                _buildInfoChip('💰 ${item.sellPrice} sell', isDark),
+                if (!isConsumable) _buildInfoChip('💰 ${item.sellPrice} sell', isDark),
               ],
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                userProvider.toggleEquipItem(item.id);
-                Navigator.pop(context);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isEquipped ? Colors.grey : AppColors.limeGreen,
-                foregroundColor: AppColors.textPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            if (isConsumable)
+              ElevatedButton(
+                onPressed: () async {
+                  final error = await userProvider.useItem(item.id);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  if (error != null && ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(
+                        content: Text(error),
+                        backgroundColor: AppColors.healthRed,
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  } else if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(
+                        content: Text('Used ${item.name}!'),
+                        backgroundColor: AppColors.limeGreen,
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.limeGreen,
+                  foregroundColor: AppColors.textPrimary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: Text(
+                  item.id == 'potion_health'
+                      ? '❤️ Use (Restore 25 HP)'
+                      : item.id == 'potion_mana'
+                          ? '💙 Use (Restore Mana)'
+                          : item.id == 'potion_xp'
+                              ? '⭐ Use (+25 XP)'
+                              : '🧪 Use',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              )
+            else
+              ElevatedButton(
+                onPressed: () {
+                  userProvider.toggleEquipItem(item.id);
+                  Navigator.pop(ctx);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isEquipped ? Colors.grey : AppColors.limeGreen,
+                  foregroundColor: AppColors.textPrimary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: Text(
+                  isEquipped ? '✓ Unequip' : '⚔️ Equip',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
               ),
-              child: Text(
-                isEquipped ? '✓ Unequip' : '⚔️ Equip',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-            ),
           ],
         ),
       ),

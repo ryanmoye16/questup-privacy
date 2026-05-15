@@ -1,4 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'reminder_service.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._();
@@ -44,8 +45,14 @@ class NotificationService {
     required int hour,
     required int minute,
   }) async {
-    // Scheduling disabled - requires timezone package with compatible API
-    // Can be re-enabled later
+    // Delegate to ReminderService which has full timezone support
+    await ReminderService().scheduleDailyReminder(
+      id: id,
+      title: title,
+      body: body,
+      hour: hour,
+      minute: minute,
+    );
   }
 
   Future<void> cancelNotification(int id) async {

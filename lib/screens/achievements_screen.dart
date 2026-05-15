@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
 import '../models/achievements.dart';
+import '../providers/user_provider.dart';
 import '../theme/colors.dart';
 
 class AchievementsScreen extends StatefulWidget {
@@ -13,27 +14,16 @@ class AchievementsScreen extends StatefulWidget {
 class _AchievementsScreenState extends State<AchievementsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  List<String> _unlockedIds = [];
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
-    _loadUnlocked();
   }
 
-  Future<void> _loadUnlocked() async {
-    final prefs = await SharedPreferences.getInstance();
-    final ids = prefs.getStringList('achievements_unlocked') ?? [];
-    setState(() {
-      _unlockedIds = ids;
-    });
-  }
-
-  int _getTotalUnlocked() => _unlockedIds.length;
-  int _getTotalXpFromAchievements() {
+  int _getTotalXpFromAchievements(List<String> unlockedIds) {
     int total = 0;
-    for (final id in _unlockedIds) {
+    for (final id in unlockedIds) {
       final achievement = AchievementDefinitions.getById(id);
       if (achievement != null) {
         total += achievement.xpReward;
@@ -60,31 +50,36 @@ class _AchievementsScreenState extends State<AchievementsScreen>
           indicatorColor: AppColors.limeGreen,
         ),
       ),
-      body: Column(
-        children: [
-          _buildProgressHeader(context),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildAchievementGrid(context, AchievementDefinitions.all),
-                _buildAchievementGrid(
-                    context, AchievementDefinitions.getByType(AchievementType.completion)),
-                _buildAchievementGrid(
-                    context, AchievementDefinitions.getByType(AchievementType.streak)),
-                _buildAchievementGrid(
-                    context, AchievementDefinitions.getByType(AchievementType.level)),
-              ],
-            ),
-          ),
-        ],
+      body: Consumer<UserProvider>(
+        builder: (context, userProvider, _) {
+          final unlockedIds = userProvider.achievements;
+          return Column(
+            children: [
+              _buildProgressHeader(context, unlockedIds),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildAchievementGrid(context, AchievementDefinitions.all, unlockedIds),
+                    _buildAchievementGrid(
+                        context, AchievementDefinitions.getByType(AchievementType.completion), unlockedIds),
+                    _buildAchievementGrid(
+                        context, AchievementDefinitions.getByType(AchievementType.streak), unlockedIds),
+                    _buildAchievementGrid(
+                        context, AchievementDefinitions.getByType(AchievementType.level), unlockedIds),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _buildProgressHeader(BuildContext context) {
+  Widget _buildProgressHeader(BuildContext context, List<String> unlockedIds) {
     final total = AchievementDefinitions.all.length;
-    final unlocked = _getTotalUnlocked();
+    final unlocked = unlockedIds.length;
     final progress = total > 0 ? unlocked / total : 0.0;
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -93,7 +88,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
+        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -113,7 +108,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                     ),
                   ),
                   Text(
-                    '${_getTotalXpFromAchievements()} XP earned',
+                    '${_getTotalXpFromAchievements(unlockedIds)} XP earned',
                     style: TextStyle(
                       color: AppColors.xpGold,
                       fontWeight: FontWeight.w500,
@@ -152,7 +147,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
     );
   }
 
-  Widget _buildAchievementGrid(BuildContext context, List<Achievement> achievements) {
+  Widget _buildAchievementGrid(BuildContext context, List<Achievement> achievements, List<String> unlockedIds) {
     return GridView.builder(
       padding: const EdgeInsets.all(16),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -164,7 +159,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
       itemCount: achievements.length,
       itemBuilder: (context, index) {
         final achievement = achievements[index];
-        final isUnlocked = _unlockedIds.contains(achievement.id);
+        final isUnlocked = unlockedIds.contains(achievement.id);
         return _buildAchievementCard(context, achievement, isUnlocked);
       },
     );
@@ -175,12 +170,12 @@ class _AchievementsScreenState extends State<AchievementsScreen>
     final rarityColor = AchievementDefinitions.getRarityColor(achievement.rarity);
 
     return GestureDetector(
-      onTap: () => _showAchievementDetails(achievement, isUnlocked),
+      onTap: () => _showAchievementDetails(context, achievement, isUnlocked),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isDark
-              ? (isUnlocked ? const Color(0xFF2A2A2A) : const Color(0xFF2A2A2A).withValues(alpha: 0.5))
+              ? (isUnlocked ? AppColors.parchmentCardDark : AppColors.parchmentCardDark.withValues(alpha: 0.5))
               : (isUnlocked
                   ? AppColors.cardBackground
                   : AppColors.cardBackground.withValues(alpha: 0.5)),
@@ -216,7 +211,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
                 color: isUnlocked
-                    ? (isDark ? Colors.white : AppColors.textPrimary)
+                    ? (isDark ? AppColors.textWarmLight : AppColors.textPrimary)
                     : AppColors.textSecondary,
               ),
               maxLines: 1,
@@ -257,7 +252,8 @@ class _AchievementsScreenState extends State<AchievementsScreen>
     );
   }
 
-  void _showAchievementDetails(Achievement achievement, bool isUnlocked) {
+  void _showAchievementDetails(BuildContext context, Achievement achievement, bool isUnlocked) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final rarityColor = AchievementDefinitions.getRarityColor(achievement.rarity);
 
     showModalBottomSheet(
@@ -286,9 +282,10 @@ class _AchievementsScreenState extends State<AchievementsScreen>
             const SizedBox(height: 16),
             Text(
               achievement.name,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
+                color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -313,7 +310,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
-                color: AppColors.textSecondary,
+                color: isDark ? Colors.white70 : AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 16),

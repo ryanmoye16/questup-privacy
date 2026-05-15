@@ -127,10 +127,16 @@ class RevenueCatService {
       );
     }
 
-    final monthlyPackage = offering.availablePackages.firstWhere(
-      (p) => p.packageType == PackageType.monthly,
-      orElse: () => throw Exception('Monthly package not found'),
-    );
+    final monthlyPackage = offering.availablePackages
+        .where((p) => p.packageType == PackageType.monthly)
+        .firstOrNull;
+    if (monthlyPackage == null) {
+      return PurchaseResult(
+        success: false,
+        message: 'Monthly package not configured in RevenueCat dashboard',
+        customerInfo: null,
+      );
+    }
 
     return purchasePackage(monthlyPackage);
   }
@@ -155,10 +161,16 @@ class RevenueCatService {
       );
     }
 
-    final lifetimePackage = offering.availablePackages.firstWhere(
-      (p) => p.packageType == PackageType.lifetime,
-      orElse: () => throw Exception('Lifetime package not found'),
-    );
+    final lifetimePackage = offering.availablePackages
+        .where((p) => p.packageType == PackageType.lifetime)
+        .firstOrNull;
+    if (lifetimePackage == null) {
+      return PurchaseResult(
+        success: false,
+        message: 'Lifetime package not configured in RevenueCat dashboard',
+        customerInfo: null,
+      );
+    }
 
     return purchasePackage(lifetimePackage);
   }

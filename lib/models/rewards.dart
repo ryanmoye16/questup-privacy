@@ -16,6 +16,18 @@ class DeathResult {
   });
 }
 
+class BossDamageResult {
+  final int healthLost;
+  final String bossName;
+  final DeathResult? deathResult;
+
+  const BossDamageResult({
+    required this.healthLost,
+    required this.bossName,
+    this.deathResult,
+  });
+}
+
 class DailyReward {
   final int dayNumber;
   final String icon;
