@@ -17,8 +17,7 @@ class RevenueCatService {
     if (envKey != null && envKey.isNotEmpty) {
       return envKey;
     }
-    // Fallback to test key for development
-    return 'test_wnODXgMmBjLLoSvmaJVHDaHfgEt';
+    throw Exception('REVENUECAT_API_KEY not set in .env');
   }
   static const String _entitlementId = 'QuestUp Pro';
 
