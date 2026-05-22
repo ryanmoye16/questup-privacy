@@ -383,18 +383,19 @@ class PetScreen extends StatelessWidget {
           : null,
       child: Container(
         width: 100,
+        height: 110,
         margin: const EdgeInsets.only(right: 12),
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: rarityColor.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: rarityColor.withValues(alpha: 0.4)),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(egg.icon, style: const TextStyle(fontSize: 32)),
-            const SizedBox(height: 8),
+            Text(egg.icon, style: const TextStyle(fontSize: 28)),
             Text(
               egg.name,
               style: TextStyle(
@@ -404,18 +405,21 @@ class PetScreen extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
               maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-            const Spacer(),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('💰', style: TextStyle(fontSize: 12, color: canAfford ? AppColors.goldPrimary : Colors.grey)),
-                Text(
-                  ' ${egg.buyPrice}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: canAfford ? AppColors.goldPrimary : Colors.grey,
+                Text('💰', style: TextStyle(fontSize: 11, color: canAfford ? AppColors.goldPrimary : Colors.grey)),
+                Flexible(
+                  child: Text(
+                    ' ${egg.buyPrice}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: canAfford ? AppColors.goldPrimary : Colors.grey,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

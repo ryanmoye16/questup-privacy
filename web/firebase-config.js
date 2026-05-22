@@ -1,10 +1,14 @@
 // Firebase configuration for QuestUp Web
+// Credentials loaded from environment at build time for security
+// During development: flutter run -d chrome
+// For production: set FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, etc. in .env or build environment
+
 const firebaseConfig = {
-  apiKey: "AIzaSyCQDlITv1ezoG5CDLik0ZDUhhMB3XePb8I",
-  authDomain: "questup-6ede2.firebaseapp.com",
-  projectId: "questup-6ede2",
-  storageBucket: "questup-6ede2.firebasestorage.app",
-  messagingSenderId: "55992580618",
-  appId: "1:55992580618:web:a8669dcee07c03d4a03df3",
-  measurementId: "G-JVJ3E0Q7LC"
+  apiKey: window.env?.FIREBASE_API_KEY || "",
+  authDomain: window.env?.FIREBASE_AUTH_DOMAIN || "",
+  projectId: window.env?.FIREBASE_PROJECT_ID || "",
+  storageBucket: window.env?.FIREBASE_STORAGE_BUCKET || "",
+  messagingSenderId: window.env?.FIREBASE_MESSAGING_SENDER_ID || "",
+  appId: window.env?.FIREBASE_APP_ID || "",
+  measurementId: window.env?.FIREBASE_MEASUREMENT_ID || ""
 };

@@ -1,3 +1,5 @@
+import 'package:uuid/uuid.dart';
+
 class DeathResult {
   final int xpLost;
   final int goldLost;
@@ -214,14 +216,22 @@ class Mount {
     'isEquipped': isEquipped,
   };
 
-  factory Mount.fromJson(Map<String, dynamic> json) => Mount(
-    id: json['id'],
-    name: json['name'],
-    type: MountType.values[json['type'] ?? 0],
-    speedBonus: json['speedBonus'] ?? 5,
-    isOwned: json['isOwned'] ?? false,
-    isEquipped: json['isEquipped'] ?? false,
-  );
+  factory Mount.fromJson(Map<String, dynamic> json) {
+    final typeIndex = json['type'] as int? ?? 0;
+    // Bounds check to prevent RangeError if enum values change
+    final safeType = typeIndex >= 0 && typeIndex < MountType.values.length
+        ? MountType.values[typeIndex]
+        : MountType.horse;
+
+    return Mount(
+      id: json['id'] ?? const Uuid().v4(),
+      name: json['name'] ?? 'Unknown Mount',
+      type: safeType,
+      speedBonus: (json['speedBonus'] as int?)?.clamp(0, 100) ?? 5,
+      isOwned: json['isOwned'] ?? false,
+      isEquipped: json['isEquipped'] ?? false,
+    );
+  }
 }
 
 class MountLibrary {

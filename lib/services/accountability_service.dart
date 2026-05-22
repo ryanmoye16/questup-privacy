@@ -143,26 +143,35 @@ class AccountabilityService extends ChangeNotifier {
   Future<void> syncBuddyData() async {
     final uid = _uid;
     if (uid == null) return;
+    if (_buddies.isEmpty) return;
+
     try {
+      // Batch all buddy user doc reads first
+      final userDocs = await Future.wait(
+        _buddies.map((b) => _fs.collection('users').doc(b.id).get()),
+      );
+
+      // Then batch all habit doc reads
+      final habitDocs = await Future.wait(
+        _buddies.map((b) => _fs.collection('users').doc(b.id).collection('habits').doc('all_habits').get()),
+      );
+
+      final now = DateTime.now();
       for (int i = 0; i < _buddies.length; i++) {
         final buddy = _buddies[i];
-        final [userDoc, habitsSnap] = await Future.wait([
-          _fs.collection('users').doc(buddy.id).get(),
-          _fs.collection('users').doc(buddy.id).collection('habits').doc('all_habits').get(),
-        ]);
-        final d = userDoc.data();
-        final habitsData = habitsSnap.data()?['habits'] as List?;
+        final d = userDocs[i].data();
+        final habitsData = habitDocs[i].data()?['habits'] as List?;
         int completedToday = 0;
         int totalHabits = 0;
+
         if (habitsData != null) {
-          final now = DateTime.now();
           for (final h in habitsData) {
             final history = (h['completionHistory'] as List?)?.cast<String>() ?? [];
             final isToday = history.any((dateStr) {
               try {
-                final d = DateTime.parse(dateStr);
-                return d.year == now.year && d.month == now.month && d.day == now.day;
-              } catch (e) {
+                final dt = DateTime.parse(dateStr);
+                return dt.year == now.year && dt.month == now.month && dt.day == now.day;
+              } catch (_) {
                 return false;
               }
             });
@@ -170,6 +179,7 @@ class AccountabilityService extends ChangeNotifier {
             totalHabits++;
           }
         }
+
         _buddies[i] = buddy.copyWith(
           name: d?['displayName'] ?? buddy.name,
           level: d?['level'] ?? buddy.level,
@@ -194,11 +204,6 @@ class AccountabilityService extends ChangeNotifier {
     } catch (e) {
       debugPrint('Failed to remove buddy: $e');
     }
-  }
-
-  // Legacy signature kept for backwards compatibility
-  Future<void> addBuddy(String name, String userId) async {
-    // no-op for legacy callers — use addBuddyByEmail instead
   }
 
   Future<bool> _addBuddyInvite(String email) async {

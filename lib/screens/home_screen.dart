@@ -196,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -220,14 +220,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       const SizedBox(height: 16),
                       _buildBossHealthBar(context),
                       const SizedBox(height: 16),
-                      const DailyProgressBar(),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 100),
+                        child: const DailyProgressBar(),
+                      ),
                     ],
                   ),
                 ),
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 16, left: 20, right: 20),
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
                   child: _buildSectionHeader('Today\'s Quests', context),
                 ),
               ),
@@ -242,7 +245,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   }
                   
                   return SliverPadding(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 260), // Large space for FAB
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate(
                         (context, index) {
@@ -263,13 +266,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 },
               ),
               const SliverToBoxAdapter(
-                child: SizedBox(height: 100),
+                child: SizedBox(height: 200), // Bottom padding for FAB
               ),
             ],
           ),
         ),
       ),
       floatingActionButton: _buildFab(context),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 

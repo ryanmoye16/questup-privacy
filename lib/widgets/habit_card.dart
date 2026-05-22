@@ -169,11 +169,11 @@ class HabitCard extends StatelessWidget {
     
     switch (habit.priority) {
       case HabitPriority.high:
-        color = AppColors.coral;
+        color = AppColors.fireAmber;  // Was coral - warm amber fits high priority
         label = 'High';
         break;
       case HabitPriority.medium:
-        color = AppColors.cyan;
+        color = AppColors.royalPurple;  // Was cyan - royal purple for medium
         label = 'Med';
         break;
       case HabitPriority.low:
@@ -231,9 +231,9 @@ class HabitCard extends StatelessWidget {
   Color _getTypeColor() {
     switch (habit.type) {
       case HabitType.daily:
-        return AppColors.limeGreen;
+        return AppColors.emerald;  // Was limeGreen - success/completion
       case HabitType.weekly:
-        return AppColors.cyan;
+        return AppColors.royalPurple;  // Was cyan - purple for weekly
       case HabitType.todo:
         return AppColors.levelPurple;
     }

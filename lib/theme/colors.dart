@@ -36,12 +36,12 @@ class AppColors {
   static const Color textWarmSecondaryLight = Color(0xFFE7E5E4);
   static const Color textWarmTertiaryLight = Color(0xFFA8A29E);
 
-  // ===== LEGACY COLORS (keeping for compatibility) =====
-  // Old primary - kept for reference
-  static const Color limeGreen = Color(0xFFB8FF00);
-  static const Color limeGreenDark = Color(0xFFD4FF66);
-  static const Color cyan = Color(0xFF22D3EE);
-  static const Color coral = Color(0xFFFF6B6B);
+  // ===== LEGACY COLORS (mapped to epic theme for compatibility) =====
+  // Old primary - mapped to new epic theme equivalents
+  static const Color limeGreen = emerald;        // Was (0xFFB8FF00) → mapped to emerald for success
+  static const Color limeGreenDark = emeraldLight;
+  static const Color cyan = royalPurple;         // Was (0xFF22D3EE) → mapped to purple
+  static const Color coral = fireAmber;         // Was (0xFFFF6B6B) → mapped to warm amber
 
   // Legacy light mode
   static const Color lightBackground = Color(0xFFF8F9FA);

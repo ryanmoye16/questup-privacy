@@ -395,6 +395,13 @@ class _AuthScreenState extends State<AuthScreen> {
       }
 
       final googleAuth = await googleUser.authentication;
+      if (googleAuth.idToken == null || googleAuth.accessToken == null) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Google sign in failed. Please try again.';
+        });
+        return;
+      }
       final result = await CloudSyncService.signInWithGoogle(
         idToken: googleAuth.idToken!,
         accessToken: googleAuth.accessToken!,

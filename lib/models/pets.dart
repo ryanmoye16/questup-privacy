@@ -151,19 +151,31 @@ class Pet {
     'eggItemId': eggItemId,
   };
 
-  factory Pet.fromJson(Map<String, dynamic> json) => Pet(
-    id: json['id'],
-    name: json['name'],
-    icon: json['icon'],
-    type: PetType.values[json['type'] ?? 0],
-    rarity: PetRarity.values[json['rarity'] ?? 0],
-    happiness: json['happiness'] ?? 50,
-    hunger: json['hunger'] ?? 100,
-    isHatched: json['isHatched'] ?? false,
-    hatchTime: json['hatchTime'] != null ? DateTime.parse(json['hatchTime']) : null,
-    lastFed: json['lastFed'] != null ? DateTime.parse(json['lastFed']) : null,
-    eggItemId: json['eggItemId'],
-  );
+  factory Pet.fromJson(Map<String, dynamic> json) {
+    final typeIndex = json['type'] as int? ?? 0;
+    final rarityIndex = json['rarity'] as int? ?? 0;
+    // Bounds check to prevent RangeError if enum values change
+    final safeType = typeIndex >= 0 && typeIndex < PetType.values.length
+        ? PetType.values[typeIndex]
+        : PetType.fire;
+    final safeRarity = rarityIndex >= 0 && rarityIndex < PetRarity.values.length
+        ? PetRarity.values[rarityIndex]
+        : PetRarity.common;
+
+    return Pet(
+      id: json['id'] ?? const Uuid().v4(),
+      name: json['name'] ?? 'Unknown Pet',
+      icon: json['icon'] ?? '🐾',
+      type: safeType,
+      rarity: safeRarity,
+      happiness: (json['happiness'] as int?)?.clamp(0, 100) ?? 50,
+      hunger: (json['hunger'] as int?)?.clamp(0, 100) ?? 100,
+      isHatched: json['isHatched'] ?? false,
+      hatchTime: json['hatchTime'] != null ? DateTime.tryParse(json['hatchTime']) : null,
+      lastFed: json['lastFed'] != null ? DateTime.tryParse(json['lastFed']) : null,
+      eggItemId: json['eggItemId'],
+    );
+  }
 
   String get statusEmoji {
     if (hunger <= 0) return '💀';
@@ -214,14 +226,26 @@ class PetEgg {
     'buyPrice': buyPrice,
   };
 
-  factory PetEgg.fromJson(Map<String, dynamic> json) => PetEgg(
-    id: json['id'],
-    name: json['name'],
-    icon: json['icon'],
-    type: PetType.values[json['type'] ?? 0],
-    rarity: PetRarity.values[json['rarity'] ?? 0],
-    buyPrice: json['buyPrice'] ?? 0,
-  );
+  factory PetEgg.fromJson(Map<String, dynamic> json) {
+    final typeIndex = json['type'] as int? ?? 0;
+    final rarityIndex = json['rarity'] as int? ?? 0;
+    // Bounds check to prevent RangeError if enum values change
+    final safeType = typeIndex >= 0 && typeIndex < PetType.values.length
+        ? PetType.values[typeIndex]
+        : PetType.fire;
+    final safeRarity = rarityIndex >= 0 && rarityIndex < PetRarity.values.length
+        ? PetRarity.values[rarityIndex]
+        : PetRarity.common;
+
+    return PetEgg(
+      id: json['id'] ?? '',
+      name: json['name'] ?? 'Unknown Egg',
+      icon: json['icon'] ?? '🥚',
+      type: safeType,
+      rarity: safeRarity,
+      buyPrice: (json['buyPrice'] as int?)?.clamp(0, 999999) ?? 0,
+    );
+  }
 }
 
 class PetLibrary {

@@ -11,10 +11,7 @@ enum SoundType {
 }
 
 class SoundService {
-  static final SoundService _instance = SoundService._();
-  factory SoundService() => _instance;
-  SoundService._();
-
+  static SoundService? _instance;
   final AudioPlayer _player = AudioPlayer();
   bool _soundEnabled = true;
   double _volume = 0.7;
@@ -22,6 +19,15 @@ class SoundService {
   bool get soundEnabled => _soundEnabled;
   double get volume => _volume;
 
+  /// Get singleton instance, creating if needed.
+  factory SoundService() {
+    _instance ??= SoundService._();
+    return _instance!;
+  }
+
+  SoundService._();
+
+  /// Initialize the sound service. Call once before use.
   Future<void> initialize() async {
     await _player.setVolume(_volume);
   }
@@ -43,54 +49,19 @@ class SoundService {
     try {
       switch (type) {
         case SoundType.complete:
-          // Short ascending tone
-          await _player.play(
-            AssetSource('sounds/complete.mp3'),
-            volume: _volume,
-          );
-          break;
+          await _player.play(AssetSource('sounds/complete.mp3'), volume: _volume);
         case SoundType.achievement:
-          // Fanfare
-          await _player.play(
-            AssetSource('sounds/achievement.mp3'),
-            volume: _volume,
-          );
-          break;
+          await _player.play(AssetSource('sounds/achievement.mp3'), volume: _volume);
         case SoundType.levelUp:
-          // Victory fanfare
-          await _player.play(
-            AssetSource('sounds/levelup.mp3'),
-            volume: _volume,
-          );
-          break;
+          await _player.play(AssetSource('sounds/levelup.mp3'), volume: _volume);
         case SoundType.streakBreak:
-          // Descending tone
-          await _player.play(
-            AssetSource('sounds/streakbreak.mp3'),
-            volume: _volume,
-          );
-          break;
+          await _player.play(AssetSource('sounds/streakbreak.mp3'), volume: _volume);
         case SoundType.coinEarn:
-          // Coin sound
-          await _player.play(
-            AssetSource('sounds/coin.mp3'),
-            volume: _volume,
-          );
-          break;
+          await _player.play(AssetSource('sounds/coin.mp3'), volume: _volume);
         case SoundType.questComplete:
-          // Grand completion
-          await _player.play(
-            AssetSource('sounds/questcomplete.mp3'),
-            volume: _volume,
-          );
-          break;
+          await _player.play(AssetSource('sounds/questcomplete.mp3'), volume: _volume);
         case SoundType.click:
-          // Subtle click
-          await _player.play(
-            AssetSource('sounds/click.mp3'),
-            volume: _volume * 0.5,
-          );
-          break;
+          await _player.play(AssetSource('sounds/click.mp3'), volume: _volume * 0.5);
       }
     } catch (e) {
       // Sound file not found - this is expected since we don't have files yet
@@ -106,27 +77,9 @@ class SoundService {
   Future<void> playQuestComplete() => play(SoundType.questComplete);
   Future<void> playClick() => play(SoundType.click);
 
+  /// Release audio resources. Call when sound service is no longer needed.
   void dispose() {
     _player.dispose();
-  }
-}
-
-// Placeholder sound files generator for assets directory
-// In a real app, you'd add actual MP3 files to assets/sounds/
-class SoundAssetsChecker {
-  static const List<String> requiredSounds = [
-    'complete.mp3',
-    'achievement.mp3',
-    'levelup.mp3',
-    'streakbreak.mp3',
-    'coin.mp3',
-    'questcomplete.mp3',
-    'click.mp3',
-  ];
-
-  static Future<bool> checkSounds() async {
-    // This would check if sound files exist
-    // For now, return false since we don't have files
-    return false;
+    _instance = null;
   }
 }

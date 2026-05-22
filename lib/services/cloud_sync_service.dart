@@ -61,8 +61,9 @@ class CloudSyncService {
       await _instance._auth?.signInAnonymously();
     } catch (e) {
       debugPrint('Anonymous sign-in failed: $e');
+    } finally {
+      _instance._isSigningIn = false;
     }
-    _instance._isSigningIn = false;
   }
 
   void _onAuthStateChanged(User? user) {
@@ -146,11 +147,12 @@ class CloudSyncService {
     }
   }
 
-  /// Sign out and sign in anonymously (keeps local data accessible)
+  /// Sign out — clears the Firebase session entirely.
+  /// The app will show the auth screen; anonymous mode is not re-created
+  /// automatically. This gives users a proper "signed out" state.
   static Future<void> signOut() async {
     try {
       await _instance._auth?.signOut();
-      await _signInAnonymouslyIfNeeded();
     } catch (e) {
       debugPrint('Sign out failed: $e');
     }

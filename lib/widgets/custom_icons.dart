@@ -19,10 +19,13 @@ class QuestIcon extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _QuestIconPainter(
-          primaryColor ?? const Color(0xFFFFD700),
-          accentColor ?? const Color(0xFF10B981),
+      child: Semantics(
+        label: 'Quest icon',
+        child: CustomPaint(
+          painter: _QuestIconPainter(
+            primaryColor ?? const Color(0xFFFFD700),
+            accentColor ?? const Color(0xFF10B981),
+          ),
         ),
       ),
     );
@@ -89,25 +92,8 @@ class _QuestIconPainter extends CustomPainter {
       radius * 0.08,
       highlightPaint,
     );
-
-    // Sparkles
-    _drawSparkle(canvas, Offset(center.dx - radius * 0.7, center.dy - radius * 0.7), 3);
-    _drawSparkle(canvas, Offset(center.dx + radius * 0.7, center.dy - radius * 0.6), 4);
-    _drawSparkle(canvas, Offset(center.dx + radius * 0.5, center.dy + radius * 0.5), 3);
-  }
-
-  void _drawSparkle(Canvas canvas, Offset pos, double size) {
-    final sparklePaint = Paint()..color = gold;
-    canvas.drawLine(
-      Offset(pos.dx - size, pos.dy),
-      Offset(pos.dx + size, pos.dy),
-      sparklePaint..strokeWidth = 1.5,
-    );
-    canvas.drawLine(
-      Offset(pos.dx, pos.dy - size),
-      Offset(pos.dx, pos.dy + size),
-      sparklePaint..strokeWidth = 1.5,
-    );
+    
+    // Remove sparkles that may cause crosshair artifacts
   }
 
   @override
@@ -132,10 +118,13 @@ class TrophyIcon extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _TrophyIconPainter(
-          primaryColor ?? const Color(0xFFFFD700),
-          accentColor ?? const Color(0xFF6B46C1),
+      child: Semantics(
+        label: 'Achievement trophy',
+        child: CustomPaint(
+          painter: _TrophyIconPainter(
+            primaryColor ?? const Color(0xFFFFD700),
+            accentColor ?? const Color(0xFF6B46C1),
+          ),
         ),
       ),
     );
@@ -578,22 +567,19 @@ class _PetEggPainter extends CustomPainter {
     );
     canvas.drawPath(shinePath, Paint()..color = Colors.white.withValues(alpha: 0.5));
 
-    // Sparkle
-    _drawSparkle(canvas, Offset(center.dx + radiusX * 0.5, center.dy - radiusY * 0.5), 4);
-  }
-
-  void _drawSparkle(Canvas canvas, Offset pos, double size) {
-    final paint = Paint()..color = gold;
-    canvas.drawLine(
-      Offset(pos.dx - size, pos.dy),
-      Offset(pos.dx + size, pos.dy),
-      paint..strokeWidth = 1.5,
-    );
-    canvas.drawLine(
-      Offset(pos.dx, pos.dy - size),
-      Offset(pos.dx, pos.dy + size),
-      paint..strokeWidth = 1.5,
-    );
+    // Sparkle - diamond shape
+    final eggSparklePaint = Paint()
+      ..color = gold.withValues(alpha: 0.6)
+      ..style = PaintingStyle.fill;
+    
+    final eggSparklePath = Path();
+    eggSparklePath.moveTo(center.dx + radiusX * 0.5, center.dy - radiusY * 0.5 - 4);
+    eggSparklePath.lineTo(center.dx + radiusX * 0.5 + 3, center.dy - radiusY * 0.5);
+    eggSparklePath.lineTo(center.dx + radiusX * 0.5, center.dy - radiusY * 0.5 + 4);
+    eggSparklePath.lineTo(center.dx + radiusX * 0.5 - 3, center.dy - radiusY * 0.5);
+    eggSparklePath.close();
+    
+    canvas.drawPath(eggSparklePath, eggSparklePaint);
   }
 
   @override

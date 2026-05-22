@@ -1,6 +1,12 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'reminder_service.dart';
 
+/// Shared notification initialization helpers.
+/// Both NotificationService and ReminderService use this for consistent setup.
+FlutterLocalNotificationsPlugin createNotificationsPlugin() {
+  return FlutterLocalNotificationsPlugin();
+}
+
 class NotificationService {
   static final NotificationService _instance = NotificationService._();
   factory NotificationService() => _instance;
@@ -11,31 +17,13 @@ class NotificationService {
 
   Future<void> initialize() async {
     if (_initialized) return;
-
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
-
-    const initSettings = InitializationSettings(
-      android: androidSettings,
-      iOS: iosSettings,
-    );
-
-    await _notifications.initialize(initSettings);
+    // Delegate to ReminderService which has full timezone support
+    await ReminderService().initialize();
     _initialized = true;
   }
 
   Future<bool> requestPermissions() async {
-    final androidPlugin = _notifications.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    if (androidPlugin != null) {
-      final granted = await androidPlugin.requestNotificationsPermission();
-      return granted ?? false;
-    }
-    return true;
+    return ReminderService().requestPermissions();
   }
 
   Future<void> scheduleDailyReminder({
@@ -45,7 +33,6 @@ class NotificationService {
     required int hour,
     required int minute,
   }) async {
-    // Delegate to ReminderService which has full timezone support
     await ReminderService().scheduleDailyReminder(
       id: id,
       title: title,

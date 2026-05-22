@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/user_provider.dart';
 import '../providers/theme_provider.dart';
+import '../providers/habit_provider.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
 import '../services/reminder_service.dart';
@@ -282,8 +283,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Schedule a daily reminder for all active habits
     // Use mounted check to safely access context across async gap
     if (!mounted) return;
-    final habitProvider = context.read<dynamic>();
-    final habits = habitProvider.habits as List;
+    final habitProvider = context.read<HabitProvider>();
+    final habits = habitProvider.habits;
     for (final habit in habits) {
       if (habit.reminderEnabled && !habit.isArchived) {
         await reminderService.scheduleHabitReminder(

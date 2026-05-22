@@ -45,14 +45,22 @@ class QuestStep {
     'status': status.index,
   };
 
-  factory QuestStep.fromJson(Map<String, dynamic> json) => QuestStep(
-    id: json['id'],
-    title: json['title'],
-    description: json['description'],
-    dayOffset: json['dayOffset'],
-    xpReward: json['xpReward'] ?? 10,
-    status: QuestStepStatus.values[json['status'] ?? 0],
-  );
+  factory QuestStep.fromJson(Map<String, dynamic> json) {
+    final statusIndex = json['status'] as int? ?? 0;
+    // Bounds check to prevent RangeError if enum values change
+    final safeStatus = statusIndex >= 0 && statusIndex < QuestStepStatus.values.length
+        ? QuestStepStatus.values[statusIndex]
+        : QuestStepStatus.pending;
+
+    return QuestStep(
+      id: json['id'] ?? const Uuid().v4(),
+      title: json['title'] ?? 'Unknown Step',
+      description: json['description'] ?? '',
+      dayOffset: json['dayOffset'] ?? 0,
+      xpReward: (json['xpReward'] as int?)?.clamp(0, 9999) ?? 10,
+      status: safeStatus,
+    );
+  }
 }
 
 class QuestChain {

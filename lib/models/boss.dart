@@ -1,3 +1,5 @@
+import 'package:uuid/uuid.dart';
+
 class UserBossProgress {
   final String? activeBossId;
   final int bossCurrentHealth;
@@ -76,15 +78,15 @@ class BossQuest {
   };
 
   factory BossQuest.fromJson(Map<String, dynamic> json) => BossQuest(
-    id: json['id'],
-    name: json['name'],
+    id: json['id'] ?? const Uuid().v4(),
+    name: json['name'] ?? 'Unknown Boss',
     description: json['description'] ?? '',
     icon: json['icon'] ?? '👿',
-    maxHealth: json['maxHealth'] ?? 100,
-    damagePerTick: json['damagePerTick'] ?? 10,
-    xpReward: json['xpReward'] ?? 0,
-    goldReward: json['goldReward'] ?? 0,
-    requiredLevel: json['requiredLevel'] ?? 1,
+    maxHealth: (json['maxHealth'] as int?)?.clamp(1, 999999) ?? 100,
+    damagePerTick: (json['damagePerTick'] as int?)?.clamp(0, 9999) ?? 10,
+    xpReward: (json['xpReward'] as int?)?.clamp(0, 999999) ?? 0,
+    goldReward: (json['goldReward'] as int?)?.clamp(0, 999999) ?? 0,
+    requiredLevel: (json['requiredLevel'] as int?)?.clamp(1, 999) ?? 1,
   );
 }
 

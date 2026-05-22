@@ -15,6 +15,7 @@ import 'services/premium_service.dart';
 import 'services/revenuecat_service.dart';
 import 'services/season_service.dart';
 import 'services/widget_service.dart';
+import 'services/sound_service.dart';
 import 'screens/onboarding_screen.dart';
 import 'main_navigation.dart';
 
@@ -61,6 +62,9 @@ void main() async {
   // Initialize AccountabilityService and wire it to premium status
   final accountabilityService = AccountabilityService();
   accountabilityService.watchPremium(premiumService);
+
+  // Initialize SoundService for audio feedback
+  SoundService().initialize();
 
   runApp(
     MultiProvider(

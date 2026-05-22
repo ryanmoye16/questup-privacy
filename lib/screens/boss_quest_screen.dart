@@ -433,6 +433,11 @@ class BossQuestScreen extends StatelessWidget {
     final boss = BossQuestLibrary.getBossById(userProvider.user.bossProgress.activeBossId!);
     if (boss == null) return;
 
+    // Guard against already defeated boss
+    if (userProvider.user.bossProgress.defeatedBossIds.contains(boss.id)) {
+      return;
+    }
+
     final damage = _calculateDamage(userProvider.user.level);
     final newHealth = (userProvider.user.bossProgress.bossCurrentHealth - damage).clamp(0, boss.maxHealth);
 

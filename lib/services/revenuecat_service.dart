@@ -98,9 +98,11 @@ class RevenueCatService {
           customerInfo: null,
         );
       }
+      // Preserve actual error for debugging
+      debugPrint('Purchase error: $e');
       return PurchaseResult(
         success: false,
-        message: 'Purchase failed',
+        message: 'Purchase failed: $e',
         customerInfo: null,
       );
     }

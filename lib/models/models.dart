@@ -174,11 +174,16 @@ class HabitSchedule {
   }
 
   factory HabitSchedule.fromJson(Map<String, dynamic> json) {
+    final typeIndex = json['type'] as int? ?? 0;
+    // Bounds check to prevent RangeError if enum values change
+    final safeType = typeIndex >= 0 && typeIndex < HabitScheduleType.values.length
+        ? HabitScheduleType.values[typeIndex]
+        : HabitScheduleType.everyday;
     return HabitSchedule(
-      type: HabitScheduleType.values[json['type'] ?? 0],
+      type: safeType,
       targetDaysPerWeek: json['targetDaysPerWeek'],
-      specificWeekdays: json['specificWeekdays'] != null 
-          ? List<int>.from(json['specificWeekdays']) 
+      specificWeekdays: json['specificWeekdays'] != null
+          ? List<int>.from(json['specificWeekdays'])
           : null,
     );
   }
@@ -360,18 +365,31 @@ class Habit {
   }
 
   factory Habit.fromJson(Map<String, dynamic> json) {
+    final typeIndex = json['type'] as int? ?? 0;
+    final priorityIndex = json['priority'] as int? ?? 1;
+    // Bounds check to prevent RangeError if enum values change
+    final safeType = typeIndex >= 0 && typeIndex < HabitType.values.length
+        ? HabitType.values[typeIndex]
+        : HabitType.daily;
+    final safePriority = priorityIndex >= 0 && priorityIndex < HabitPriority.values.length
+        ? HabitPriority.values[priorityIndex]
+        : HabitPriority.medium;
+
     return Habit(
       id: json['id'],
-      name: json['name'],
+      name: json['name'] ?? 'Unknown Habit',
       description: json['description'] ?? '',
-      type: HabitType.values[json['type']],
-      priority: HabitPriority.values[json['priority']],
+      type: safeType,
+      priority: safePriority,
       xpReward: json['xpReward'] ?? 10,
       streak: json['streak'] ?? 0,
       totalCompletions: json['totalCompletions'] ?? 0,
-      createdAt: DateTime.parse(json['createdAt']),
+      createdAt: UserProfile._parseDateTime(json['createdAt']),
       lastCompleted: json['lastCompleted'] != null ? DateTime.parse(json['lastCompleted']) : null,
-      completionHistory: (json['completionHistory'] as List?)?.map((e) => DateTime.parse(e)).toList() ?? [],
+      completionHistory: (json['completionHistory'] as List?)?.map((e) {
+        if (e is String) return DateTime.parse(e);
+        return DateTime.now();
+      }).toList() ?? [],
       tags: List<String>.from(json['tags'] ?? []),
       isArchived: json['isArchived'] ?? false,
       categoryId: json['categoryId'],
@@ -399,6 +417,8 @@ class UserProfile {
   final int totalQuestsCompleted;
   final int longestStreak;
   final DateTime createdAt;
+  /// Last time user profile was updated locally (for sync conflict resolution)
+  final DateTime updatedAt;
   final bool onboardingCompleted;
   final List<String> achievements;
   final Map<String, int> stats;
@@ -433,6 +453,7 @@ class UserProfile {
     this.totalQuestsCompleted = 0,
     this.longestStreak = 0,
     DateTime? createdAt,
+    DateTime? updatedAt,
     this.onboardingCompleted = false,
     List<String>? achievements,
     Map<String, int>? stats,
@@ -446,6 +467,7 @@ class UserProfile {
     UserDailyRewardProgress? dailyRewardProgress,
   })  : id = id ?? const Uuid().v4(),
         createdAt = createdAt ?? DateTime.now(),
+        updatedAt = updatedAt ?? DateTime.now(),
         achievements = achievements ?? [],
         stats = stats ?? {},
         streakTiers = streakTiers ?? [],
@@ -475,6 +497,7 @@ class UserProfile {
     int? maxMana,
     int? totalQuestsCompleted,
     int? longestStreak,
+    DateTime? updatedAt,
     bool? onboardingCompleted,
     List<String>? achievements,
     Map<String, int>? stats,
@@ -501,6 +524,7 @@ class UserProfile {
       totalQuestsCompleted: totalQuestsCompleted ?? this.totalQuestsCompleted,
       longestStreak: longestStreak ?? this.longestStreak,
       createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       achievements: achievements ?? this.achievements,
       stats: stats ?? this.stats,
@@ -530,6 +554,7 @@ class UserProfile {
       'totalQuestsCompleted': totalQuestsCompleted,
       'longestStreak': longestStreak,
       'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
       'onboardingCompleted': onboardingCompleted,
       'achievements': achievements,
       'stats': stats,
@@ -559,6 +584,7 @@ class UserProfile {
       totalQuestsCompleted: json['totalQuestsCompleted'] ?? 0,
       longestStreak: json['longestStreak'] ?? 0,
       createdAt: _parseDateTime(json['createdAt']),
+      updatedAt: _parseDateTime(json['updatedAt']),
       onboardingCompleted: json['onboardingCompleted'] ?? false,
       achievements: List<String>.from(json['achievements'] ?? []),
       stats: Map<String, int>.from(json['stats'] ?? {}),
@@ -584,12 +610,23 @@ class UserProfile {
   static DateTime _parseDateTime(dynamic value) {
     if (value == null) return DateTime.now();
     if (value is DateTime) return value;
-    if (value is String) return DateTime.parse(value);
-    // Firestore Timestamp
-    if (value is Map && value['seconds'] != null) {
-      return DateTime.fromMillisecondsSinceEpoch(
-        value['seconds'] * 1000 + (value['nanoseconds'] ?? 0) ~/ 1000000,
-      );
+    if (value is String && value.isNotEmpty) {
+      try {
+        return DateTime.parse(value);
+      } catch (_) {
+        return DateTime.now();
+      }
+    }
+    // Firestore Timestamp - validate structure before accessing
+    if (value is Map) {
+      final seconds = value['seconds'];
+      if (seconds is int) {
+        final nanos = value['nanoseconds'];
+        final nanosVal = nanos is int ? nanos : 0;
+        return DateTime.fromMillisecondsSinceEpoch(
+          seconds * 1000 + nanosVal ~/ 1000000,
+        );
+      }
     }
     return DateTime.now();
   }

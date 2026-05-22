@@ -226,21 +226,38 @@ class Item {
     'levelRequired': levelRequired,
   };
 
-  factory Item.fromJson(Map<String, dynamic> json) => Item(
-    id: json['id'],
-    name: json['name'],
-    description: json['description'] ?? '',
-    icon: json['icon'],
-    type: ItemType.values[json['type'] ?? 0],
-    rarity: ItemRarity.values[json['rarity'] ?? 0],
-    buyPrice: json['buyPrice'] ?? 0,
-    sellPrice: json['sellPrice'] ?? 0,
-    isOwned: json['isOwned'] ?? false,
-    isEquipped: json['isEquipped'] ?? false,
-    slot: json['slot'] != null ? EquipmentSlot.values[json['slot']] : null,
-    stats: json['stats'] != null ? ItemStats.fromJson(json['stats']) : const ItemStats(),
-    levelRequired: json['levelRequired'] ?? 1,
-  );
+  factory Item.fromJson(Map<String, dynamic> json) {
+    final typeIndex = json['type'] as int? ?? 0;
+    final rarityIndex = json['rarity'] as int? ?? 0;
+    final slotIndex = json['slot'] as int?;
+    // Bounds check to prevent RangeError if enum values change
+    final safeType = typeIndex >= 0 && typeIndex < ItemType.values.length
+        ? ItemType.values[typeIndex]
+        : ItemType.equipment;
+    final safeRarity = rarityIndex >= 0 && rarityIndex < ItemRarity.values.length
+        ? ItemRarity.values[rarityIndex]
+        : ItemRarity.common;
+    EquipmentSlot? safeSlot;
+    if (slotIndex != null && slotIndex >= 0 && slotIndex < EquipmentSlot.values.length) {
+      safeSlot = EquipmentSlot.values[slotIndex];
+    }
+
+    return Item(
+      id: json['id'] ?? const Uuid().v4(),
+      name: json['name'] ?? 'Unknown Item',
+      description: json['description'] ?? '',
+      icon: json['icon'] ?? '📦',
+      type: safeType,
+      rarity: safeRarity,
+      buyPrice: (json['buyPrice'] as int?)?.clamp(0, 999999) ?? 0,
+      sellPrice: (json['sellPrice'] as int?)?.clamp(0, 999999) ?? 0,
+      isOwned: json['isOwned'] ?? false,
+      isEquipped: json['isEquipped'] ?? false,
+      slot: safeSlot,
+      stats: json['stats'] != null ? ItemStats.fromJson(json['stats']) : const ItemStats(),
+      levelRequired: (json['levelRequired'] as int?)?.clamp(1, 999) ?? 1,
+    );
+  }
 }
 
 // Equipment definitions - all items in the game

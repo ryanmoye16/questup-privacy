@@ -30,6 +30,14 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
 
   bool get isEditing => widget.habit != null;
 
+  /// Safely get HabitType with bounds checking
+  HabitType _safeHabitType(int index) {
+    if (index >= 0 && index < HabitType.values.length) {
+      return HabitType.values[index];
+    }
+    return HabitType.daily;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -39,7 +47,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     _descriptionController = TextEditingController(
       text: widget.habit?.description ?? widget.template?.description ?? '',
     );
-    _selectedType = widget.habit?.type ?? (widget.template != null ? HabitType.values[widget.template!.typeIndex] : HabitType.daily);
+    _selectedType = widget.habit?.type ?? (widget.template != null
+        ? _safeHabitType(widget.template!.typeIndex)
+        : HabitType.daily);
     _selectedPriority = widget.habit?.priority ?? HabitPriority.medium;
     _xpReward = widget.habit?.xpReward ?? 10;
     _reminderEnabled = widget.habit?.reminderEnabled ?? false;

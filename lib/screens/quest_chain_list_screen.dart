@@ -249,7 +249,7 @@ class QuestChainListScreen extends StatelessWidget {
                       fontSize: 11,
                       color: isDark ? Colors.white70 : AppColors.textSecondary,
                     ),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
