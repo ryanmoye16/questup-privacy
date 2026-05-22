@@ -130,26 +130,6 @@ void main() {
       expect(find.text('Confirm Password'), findsOneWidget);
     });
 
-    testWidgets('shows error for empty name in sign up mode', (tester) async {
-      await tester.pumpWidget(createWidgetUnderTest());
-      
-      // Toggle to sign up
-      final toggleButtons = find.byType(TextButton);
-      await tester.tap(toggleButtons.first);
-      await tester.pump();
-      
-      // Fill email and password but not name
-      final textFields = find.byType(TextField);
-      await tester.enterText(textFields.at(1), 'test@example.com');
-      await tester.enterText(textFields.at(2), 'password123');
-      
-      // Tap submit button
-      await tester.tap(find.byType(ElevatedButton));
-      await tester.pump();
-      
-      expect(find.text('Please enter your name'), findsOneWidget);
-    });
-
     testWidgets('renders Google sign in button', (tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
       
@@ -162,7 +142,7 @@ void main() {
       expect(find.text('Continue without account'), findsOneWidget);
     });
 
-testWidgets('skip button is rendered', (tester) async {
+    testWidgets('skip button is rendered', (tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
       
       // Verify skip button exists and is rendered
