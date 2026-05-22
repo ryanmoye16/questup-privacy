@@ -116,6 +116,7 @@ class _QuestScreenState extends State<QuestScreen> with SingleTickerProviderStat
               padding: const EdgeInsets.only(bottom: 12),
               child: HabitCard(
                 habit: habit,
+                isCompletedToday: provider.isCompletedToday(habit.id),
                 onComplete: () => _completeHabit(context, habit),
                 onTap: () => Navigator.push(
                   context,

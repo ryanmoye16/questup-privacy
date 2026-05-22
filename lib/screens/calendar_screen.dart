@@ -170,7 +170,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildDayCell(int day, DateTime date, bool isToday, bool isSelected) {
-    final habits = context.watch<HabitProvider>().habits;
+    // Use read() instead of watch() to avoid rebuilding entire grid on habit changes
+    // The grid only needs to show completion dots, not be reactive to other changes
+    final habits = context.read<HabitProvider>().habits;
     final completions = _getCompletionsForDate(habits, date);
     final hasCompletion = completions.isNotEmpty;
     
@@ -237,9 +239,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildSelectedDateHabits() {
-    final habits = context.watch<HabitProvider>().habits;
+    // Use read() instead of watch() to avoid unnecessary rebuilds
+    final habits = context.read<HabitProvider>().habits;
     final completedHabits = _getCompletionsForDate(habits, _selectedDate);
-    final incompleteHabits = habits.where((h) => 
+    final incompleteHabits = habits.where((h) =>
       !completedHabits.any((c) => c.id == h.id) &&
       !h.isArchived &&
       (h.type == HabitType.daily || h.type == HabitType.weekly)

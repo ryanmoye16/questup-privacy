@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:questup/providers/habit_provider.dart';
 import 'package:questup/widgets/habit_card.dart';
 import 'package:questup/models/models.dart';
 
@@ -10,40 +7,28 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('HabitCard Widget', () {
-    late HabitProvider habitProvider;
-
-    setUp(() async {
-      SharedPreferences.setMockInitialValues({});
-      habitProvider = HabitProvider();
-      await Future.delayed(Duration.zero);
-    });
-
-    Widget createWidgetUnderTest(Habit habit, {VoidCallback? onTap}) {
+    Widget createWidgetUnderTest(Habit habit, {bool isCompletedToday = false, VoidCallback? onTap}) {
       return MaterialApp(
         theme: ThemeData.light(),
         home: Scaffold(
-          body: ChangeNotifierProvider<HabitProvider>.value(
-            value: habitProvider,
-            child: HabitCard(
-              habit: habit,
-              onComplete: () {},
-              onTap: onTap,
-            ),
+          body: HabitCard(
+            habit: habit,
+            isCompletedToday: isCompletedToday,
+            onComplete: () {},
+            onTap: onTap,
           ),
         ),
       );
     }
 
-    Widget createWidgetUnderTestDark(Habit habit) {
+    Widget createWidgetUnderTestDark(Habit habit, {bool isCompletedToday = false}) {
       return MaterialApp(
         theme: ThemeData.dark(),
         home: Scaffold(
-          body: ChangeNotifierProvider<HabitProvider>.value(
-            value: habitProvider,
-            child: HabitCard(
-              habit: habit,
-              onComplete: () {},
-            ),
+          body: HabitCard(
+            habit: habit,
+            isCompletedToday: isCompletedToday,
+            onComplete: () {},
           ),
         ),
       );
@@ -181,15 +166,13 @@ void main() {
         MaterialApp(
           theme: ThemeData.light(),
           home: Scaffold(
-            body: ChangeNotifierProvider<HabitProvider>.value(
-              value: habitProvider,
-              child: HabitCard(
-                habit: habit,
-                onComplete: () {},
-                onTap: () {
-                  tapCalled = true;
-                },
-              ),
+            body: HabitCard(
+              habit: habit,
+              isCompletedToday: false,
+              onComplete: () {},
+              onTap: () {
+                tapCalled = true;
+              },
             ),
           ),
         ),
@@ -210,7 +193,7 @@ void main() {
         completionHistory: [now],
       );
       
-      await tester.pumpWidget(createWidgetUnderTest(habit));
+      await tester.pumpWidget(createWidgetUnderTest(habit, isCompletedToday: true));
       
       // The habit should show as completed (has checkmark)
       expect(find.text('Completed Today'), findsOneWidget);
@@ -219,7 +202,7 @@ void main() {
     testWidgets('uncompleted habit shows empty circle for completion', (tester) async {
       final habit = Habit(name: 'Not Done', xpReward: 10);
       
-      await tester.pumpWidget(createWidgetUnderTest(habit));
+      await tester.pumpWidget(createWidgetUnderTest(habit, isCompletedToday: false));
       
       // Find AnimatedContainer (used for the complete button)
       final containers = find.byType(AnimatedContainer);

@@ -357,7 +357,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Progress reset. Start fresh!'),
-                    backgroundColor: Color(0xFF1E1E1E),
+                    backgroundColor: AppColors.textWarmDark,
                   ),
                 );
               }

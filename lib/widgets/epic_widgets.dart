@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/colors.dart';
 
 /// Custom SVG Icons for QuestUp - Epic Adventure Theme
 class QuestIcons {
@@ -74,10 +75,10 @@ class EpicButton extends StatelessWidget {
       icon: icon != null ? Icon(icon, size: 20) : const SizedBox.shrink(),
       label: Text(text),
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFFFFD700),
-        foregroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: AppColors.goldPrimary,
+        foregroundColor: AppColors.textWarmDark,
         elevation: 4,
-        shadowColor: const Color(0xFFFFD700).withValues(alpha: 0.4),
+        shadowColor: AppColors.goldPrimary.withValues(alpha: 0.4),
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -170,8 +171,8 @@ class XpBadge extends StatelessWidget {
           if (showLabel) ...[
             Text(
               'Lv.$level',
-              style: const TextStyle(
-                color: Color(0xFF1E1E1E),
+              style: TextStyle(
+                color: AppColors.textWarmDark,
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
               ),
@@ -179,8 +180,8 @@ class XpBadge extends StatelessWidget {
           ] else ...[
             Text(
               '$level',
-              style: const TextStyle(
-                color: Color(0xFF1E1E1E),
+              style: TextStyle(
+                color: AppColors.textWarmDark,
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
               ),
@@ -444,7 +445,7 @@ class EmptyStateWidget extends StatelessWidget {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : const Color(0xFF1E1E1E),
+                color: AppColors.forTextPrimary(context),
               ),
               textAlign: TextAlign.center,
             ),

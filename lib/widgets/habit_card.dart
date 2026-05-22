@@ -1,26 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../models/models.dart';
-import '../providers/habit_provider.dart';
 import '../theme/colors.dart';
 import 'custom_icons.dart';
 
 class HabitCard extends StatelessWidget {
   final Habit habit;
+  final bool isCompletedToday;
   final VoidCallback onComplete;
   final VoidCallback? onTap;
 
   const HabitCard({
     super.key,
     required this.habit,
+    required this.isCompletedToday,
     required this.onComplete,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final habitProvider = context.watch<HabitProvider>();
-    final isCompletedToday = habitProvider.isCompletedToday(habit.id);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GestureDetector(

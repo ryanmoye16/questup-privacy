@@ -254,6 +254,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             padding: const EdgeInsets.only(bottom: 12),
                             child: HabitCard(
                               habit: habit,
+                              isCompletedToday: habitProvider.isCompletedToday(habit.id),
                               onComplete: () => _completeHabit(context, habit),
                               onTap: () => _editHabit(context, habit),
                             ),
@@ -534,31 +535,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFFD700), Color(0xFFD4A400)],
-              ),
+              gradient: AppColors.goldGradient,
               borderRadius: BorderRadius.circular(25),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFD700).withValues(alpha: 0.4),
+                  color: AppColors.goldPrimary.withValues(alpha: 0.4),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.add_circle_outline,
-                  color: Color(0xFF1E1E1E),
+                  color: AppColors.textWarmDark,
                   size: 20,
                 ),
                 SizedBox(width: 8),
                 Text(
                   'Tap + New Quest to begin',
                   style: TextStyle(
-                    color: Color(0xFF1E1E1E),
+                    color: AppColors.textWarmDark,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
@@ -575,10 +574,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return FloatingActionButton.extended(
       heroTag: "home_fab",
       onPressed: () => _showAddOptions(context),
-      backgroundColor: const Color(0xFFFFD700),
-      foregroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: AppColors.goldPrimary,
+      foregroundColor: AppColors.textWarmDark,
       elevation: 8,
-      icon: const QuestIcon(size: 24, primaryColor: Color(0xFF1E1E1E), accentColor: Color(0xFF10B981)),
+      icon: QuestIcon(size: 24, primaryColor: AppColors.textWarmDark, accentColor: AppColors.emerald),
       label: const Text(
         'New Quest',
         style: TextStyle(fontWeight: FontWeight.bold),
