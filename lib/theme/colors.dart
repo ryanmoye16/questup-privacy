@@ -81,6 +81,9 @@ class AppColors {
   static const Color error = fireRed;
   static const Color errorSoft = Color(0xFFFEE2E2);
 
+  // Alias for clarity - dangerRed is same as fireRed for destructive actions
+  static const Color dangerRed = fireRed;
+
   // ===== BACKWARD-COMPAT =====
   static const Color background = lightBackground;
   static const Color surface = lightSurface;
@@ -165,4 +168,36 @@ class AppColors {
 
   static Color forGold(BuildContext context) =>
       isDark(context) ? goldLight : goldPrimary;
+
+  // ===== ADDITIONAL SEMANTIC HELPERS (RPG Theme) =====
+
+  /// For switch active states - emerald for success actions
+  static Color forSwitchActive(BuildContext context) => success;
+
+  /// For completion checkmarks and buttons
+  static Color forCompletion(BuildContext context) => emerald;
+
+  /// For progress indicators (XP bars, etc.)
+  static Color forProgress(BuildContext context) => forGold(context);
+
+  /// For streak indicators
+  static Color forStreak(BuildContext context) => streakFire;
+
+  /// For level badges
+  static Color forLevel(BuildContext context) => levelPurple;
+
+  /// For boss/danger indicators
+  static Color forDanger(BuildContext context) => healthRed;
+
+  /// For subtle backgrounds (completed items, etc.)
+  static Color forSubtleBackground(BuildContext context) =>
+      isDark(context) ? emerald.withValues(alpha: 0.1) : emerald.withValues(alpha: 0.08);
+
+  /// For card borders in light mode
+  static Color forCardBorder(BuildContext context) =>
+      isDark(context) ? goldLight.withValues(alpha: 0.2) : goldPrimary.withValues(alpha: 0.15);
+
+  /// For icon containers (small colored backgrounds for icons)
+  static Color forIconContainer(BuildContext context, Color baseColor) =>
+      isDark(context) ? baseColor.withValues(alpha: 0.2) : baseColor.withValues(alpha: 0.1);
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:questup/models/models.dart';
 import 'package:questup/models/achievements.dart';
@@ -127,8 +126,9 @@ void main() {
   });
 
   group('App Colors Tests', () {
-    test('Lime green is correctly defined', () {
-      expect(AppColors.limeGreen, equals(const Color(0xFFB8FF00)));
+    test('Lime green is correctly defined (mapped to emerald)', () {
+      // limeGreen is mapped to emerald for success/completion theme
+      expect(AppColors.limeGreen, equals(AppColors.emerald));
     });
 
     test('All app core colors are defined', () {

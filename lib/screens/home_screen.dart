@@ -191,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           onRefresh: () async {
             setState(() {});
           },
-          color: AppColors.limeGreen,
+          color: AppColors.success,
           child: CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
@@ -348,7 +348,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             icon: TrophyIcon(size: 26, primaryColor: AppColors.limeGreen),
             value: '$rate%',
             label: 'Today',
-            color: AppColors.limeGreen,
+            color: AppColors.success,
           ),
         ),
         const SizedBox(width: 12),

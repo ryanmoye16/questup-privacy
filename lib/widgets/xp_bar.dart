@@ -67,7 +67,7 @@ class XpBar extends StatelessWidget {
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
-                  color: AppColors.limeGreen,
+                  color: AppColors.emerald,
                 ),
               ),
             ],
@@ -78,8 +78,8 @@ class XpBar extends StatelessWidget {
             child: LinearProgressIndicator(
               value: user.xpProgress / 100,
               minHeight: 8,
-              backgroundColor: AppColors.limeGreen.withValues(alpha: 0.2),
-              valueColor: const AlwaysStoppedAnimation(AppColors.limeGreen),
+              backgroundColor: AppColors.emerald.withValues(alpha: 0.2),
+              valueColor: const AlwaysStoppedAnimation(AppColors.emerald),
             ),
           ),
         ],

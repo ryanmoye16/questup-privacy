@@ -30,12 +30,12 @@ class HabitCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isCompletedToday
-              ? AppColors.limeGreen.withValues(alpha: 0.1)
+              ? AppColors.forSubtleBackground(context)
               : (isDark ? AppColors.parchmentCardDark : AppColors.cardBackground),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isCompletedToday
-                ? AppColors.limeGreen.withValues(alpha: 0.5)
+                ? AppColors.success.withValues(alpha: 0.5)
                 : Colors.transparent,
             width: 2,
           ),
@@ -149,10 +149,10 @@ class HabitCard extends StatelessWidget {
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: isCompleted ? AppColors.limeGreen : Colors.transparent,
+          color: isCompleted ? AppColors.success : Colors.transparent,
           shape: BoxShape.circle,
           border: Border.all(
-            color: isCompleted ? AppColors.limeGreen : AppColors.textSecondary.withValues(alpha: 0.4),
+            color: isCompleted ? AppColors.success : AppColors.textSecondary.withValues(alpha: 0.4),
             width: 2,
           ),
         ),

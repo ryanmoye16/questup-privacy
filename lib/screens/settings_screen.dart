@@ -92,7 +92,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   await ReminderService().cancelAllNotifications();
                 }
               },
-              activeThumbColor: AppColors.limeGreen,
+              activeThumbColor: AppColors.success,
             ),
           ),
           if (_notificationsEnabled) ...[
@@ -115,7 +115,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 await _saveSound(value);
                 SoundService().setSoundEnabled(value);
               },
-              activeThumbColor: AppColors.limeGreen,
+              activeThumbColor: AppColors.success,
             ),
           ),
           const SizedBox(height: 24),
@@ -129,7 +129,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 trailing: Switch(
                   value: themeProvider.isDarkMode,
                   onChanged: (value) => themeProvider.toggleTheme(),
-                  activeThumbColor: AppColors.limeGreen,
+                  activeThumbColor: AppColors.success,
                 ),
               );
             },
@@ -217,12 +217,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: (isDestructive ? AppColors.healthRed : AppColors.limeGreen).withValues(alpha: 0.1),
+            color: AppColors.forIconContainer(context, isDestructive ? AppColors.dangerRed : AppColors.success),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             icon,
-            color: isDestructive ? AppColors.healthRed : AppColors.limeGreen,
+            color: isDestructive ? AppColors.dangerRed : AppColors.success,
             size: 20,
           ),
         ),
@@ -262,7 +262,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: AppColors.limeGreen,
+              primary: AppColors.success,
             ),
           ),
           child: child!,

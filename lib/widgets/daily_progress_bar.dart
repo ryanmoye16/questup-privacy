@@ -25,12 +25,12 @@ class DailyProgressBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: isComplete
-                ? AppColors.limeGreen.withValues(alpha: 0.12)
+                ? AppColors.success.withValues(alpha: 0.12)
                 : (isDark ? AppColors.parchmentCardDark : AppColors.cardBackground),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isComplete
-                  ? AppColors.limeGreen.withValues(alpha: 0.4)
+                  ? AppColors.success.withValues(alpha: 0.4)
                   : Colors.transparent,
               width: 1.5,
             ),
@@ -47,7 +47,7 @@ class DailyProgressBar extends StatelessWidget {
                         width: 16,
                         height: 16,
                         child: isComplete
-                            ? CheckCompleteIcon(size: 16, primaryColor: AppColors.limeGreen)
+                            ? CheckCompleteIcon(size: 16, primaryColor: AppColors.success)
                             : Icon(
                                 Icons.radio_button_unchecked,
                                 size: 16,
@@ -61,7 +61,7 @@ class DailyProgressBar extends StatelessWidget {
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: isComplete
-                              ? AppColors.limeGreen
+                              ? AppColors.success
                               : (isDark ? AppColors.textWarmLight : AppColors.textPrimary),
                         ),
                       ),
@@ -73,7 +73,7 @@ class DailyProgressBar extends StatelessWidget {
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: isComplete
-                          ? AppColors.limeGreen
+                          ? AppColors.success
                           : (isDark ? Colors.white70 : AppColors.textSecondary),
                     ),
                   ),
@@ -87,7 +87,7 @@ class DailyProgressBar extends StatelessWidget {
                   minHeight: 6,
                   backgroundColor: AppColors.textSecondary.withValues(alpha: 0.15),
                   valueColor: AlwaysStoppedAnimation<Color>(
-                    isComplete ? AppColors.limeGreen : AppColors.cyan,
+                    isComplete ? AppColors.success : AppColors.levelPurple,
                   ),
                 ),
               ),

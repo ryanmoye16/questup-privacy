@@ -170,7 +170,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.limeGreen.withValues(alpha: 0.3 + (progress * 0.4)),
+                  color: AppColors.success.withValues(alpha: 0.3 + (progress * 0.4)),
                   blurRadius: 30 + (progress * 20),
                   spreadRadius: 5 + (progress * 10),
                 ),
@@ -186,7 +186,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                       Icon(
                         progress > 0.3 ? Icons.check_circle : Icons.check_circle_outline,
                         size: 48 + (progress * 8),
-                        color: AppColors.limeGreen.withValues(alpha: 0.5 + (progress * 0.5)),
+                        color: AppColors.success.withValues(alpha: 0.5 + (progress * 0.5)),
                       ),
                       if (progress > 0.5) ...[
                         const SizedBox(height: 4),
