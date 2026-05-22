@@ -51,7 +51,7 @@ class ThemeProvider extends ChangeNotifier {
       _isDarkMode
           ? SystemUiOverlayStyle.light.copyWith(
               statusBarColor: Colors.transparent,
-              systemNavigationBarColor: AppColors.parchmentDark,
+              systemNavigationBarColor: AppColors.obsidianDark,
             )
           : SystemUiOverlayStyle.dark.copyWith(
               statusBarColor: Colors.transparent,
@@ -68,42 +68,42 @@ class ThemeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Get theme colors based on selected theme
+// Get theme colors based on selected theme
   _ThemeColors _getThemeColors(String theme, bool isDark) {
     switch (theme) {
       case 'midnight':
         return _ThemeColors(
-          primary: isDark ? const Color(0xFF9F7AEA) : const Color(0xFF6B46C1),
-          secondary: isDark ? const Color(0xFF667EEA) : const Color(0xFF5A67D8),
-          tertiary: isDark ? const Color(0xFF4FD1C5) : const Color(0xFF38B2AC),
-          background: isDark ? const Color(0xFF1A1A2E) : const Color(0xFFF7FAFC),
-          surface: isDark ? const Color(0xFF2D2D44) : const Color(0xFFFFFFFF),
-          onPrimary: isDark ? const Color(0xFF1A1A2E) : Colors.white,
-          onSurface: isDark ? const Color(0xFFF7FAFC) : const Color(0xFF1A202C),
-          onSurfaceSecondary: isDark ? const Color(0xFFCBD5E0) : const Color(0xFF718096),
+          primary: isDark ? const Color(0xFFA78BFA) : const Color(0xFF7C3AED), // purpleLight/royalPurple
+          secondary: isDark ? const Color(0xFF60A5FA) : const Color(0xFF3B82F6), // blue
+          tertiary: isDark ? const Color(0xFF34D399) : const Color(0xFF10B981), // emerald
+          background: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+          surface: isDark ? const Color(0xFF1E293B) : const Color(0xFFFFFFFF),
+          onPrimary: isDark ? const Color(0xFF0F172A) : Colors.white,
+          onSurface: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF1E293B),
+          onSurfaceSecondary: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
         );
       case 'forest':
         return _ThemeColors(
-          primary: isDark ? const Color(0xFF68D391) : const Color(0xFF38A169),
-          secondary: isDark ? const Color(0xFFFFB347) : const Color(0xFFED8936),
-          tertiary: isDark ? const Color(0xFFFC8181) : const Color(0xFFE53E3E),
-          background: isDark ? const Color(0xFF1C1C1C) : const Color(0xFFFAF5F0),
-          surface: isDark ? const Color(0xFF2D2D2D) : const Color(0xFFFFFFFF),
-          onPrimary: isDark ? const Color(0xFF1C1C1C) : Colors.white,
-          onSurface: isDark ? const Color(0xFFFAF5F0) : const Color(0xFF2D3748),
-          onSurfaceSecondary: isDark ? const Color(0xFF9AE6B4) : const Color(0xFF718096),
+          primary: isDark ? const Color(0xFF34D399) : const Color(0xFF10B981), // emerald
+          secondary: isDark ? const Color(0xFFFBBF24) : const Color(0xFFF59E0B), // amber
+          tertiary: isDark ? const Color(0xFFF87171) : const Color(0xFFEF4444), // red
+          background: isDark ? const Color(0xFF1A1C1A) : const Color(0xFFF5F7F5),
+          surface: isDark ? const Color(0xFF262926) : const Color(0xFFFFFFFF),
+          onPrimary: isDark ? const Color(0xFF1A1C1A) : Colors.white,
+          onSurface: isDark ? const Color(0xFFE5E7E5) : const Color(0xFF1A2E1A),
+          onSurfaceSecondary: isDark ? const Color(0xFF9CA3A9) : const Color(0xFF6B7280),
         );
       default:
-        // Epic theme (default gold/purple)
+        // Epic Forge theme (default gold/purple/emerald)
         return _ThemeColors(
           primary: isDark ? AppColors.goldLight : AppColors.goldPrimary,
           secondary: isDark ? AppColors.purpleLight : AppColors.royalPurple,
           tertiary: isDark ? AppColors.emeraldLight : AppColors.emerald,
-          background: isDark ? AppColors.parchmentDark : AppColors.parchmentLight,
-          surface: isDark ? AppColors.parchmentCardDark : AppColors.parchmentCardLight,
-          onPrimary: isDark ? AppColors.parchmentDark : AppColors.textWarmDark,
-          onSurface: isDark ? AppColors.textWarmLight : AppColors.textWarmDark,
-          onSurfaceSecondary: isDark ? AppColors.textWarmSecondaryLight : AppColors.textWarmSecondaryDark,
+          background: isDark ? AppColors.obsidianDark : AppColors.parchmentLight,
+          surface: isDark ? AppColors.obsidianCard : AppColors.parchmentCardLight,
+          onPrimary: isDark ? AppColors.obsidianDark : AppColors.textDark,
+          onSurface: isDark ? AppColors.textLightPrimary : AppColors.textDark,
+          onSurfaceSecondary: isDark ? AppColors.textLightSecondary : AppColors.textMedium,
         );
     }
   }
