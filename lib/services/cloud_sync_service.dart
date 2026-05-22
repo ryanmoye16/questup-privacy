@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -15,6 +16,9 @@ class CloudSyncService {
   FirebaseFirestore? _firestore;
   bool _isInitialized = false;
   bool _isSigningIn = false;
+
+  // Track the auth state listener subscription to prevent memory leaks
+  static StreamSubscription<User?>? _authStateSubscription;
 
   bool get isInitialized => _isInitialized;
   String? get _uid => _auth?.currentUser?.uid;
@@ -36,10 +40,17 @@ class CloudSyncService {
       await _signInAnonymouslyIfNeeded();
 
       // Listen for auth state changes (handles token refresh, sign-out, etc.)
-      _instance._auth?.authStateChanges().listen(_instance._onAuthStateChanged);
+      // Store subscription to prevent memory leak
+      _authStateSubscription = _instance._auth?.authStateChanges().listen(_instance._onAuthStateChanged);
     } catch (e) {
       debugPrint('CloudSyncService init failed: $e');
     }
+  }
+
+  /// Clean up resources - call when shutting down the service
+  static void dispose() {
+    _authStateSubscription?.cancel();
+    _authStateSubscription = null;
   }
 
   static Future<void> _signInAnonymouslyIfNeeded() async {

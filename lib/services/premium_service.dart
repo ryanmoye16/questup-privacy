@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -26,6 +27,9 @@ class PremiumService extends ChangeNotifier {
   String _purchaseType = '';
   DateTime? _premiumSince;
   bool _initialized = false;
+
+  // Store the listener callback for proper cleanup
+  void Function(CustomerInfo)? _customerInfoListener;
 
   int get tier => _tier;
   bool get isPremium => _tier > 0;
@@ -116,9 +120,21 @@ class PremiumService extends ChangeNotifier {
 
   /// Start listening for RevenueCat customer info updates
   void _startListeningForCustomerUpdates() {
-    Purchases.addCustomerInfoUpdateListener((CustomerInfo info) async {
+    // Store the callback to allow removal of the listener
+    _customerInfoListener = (CustomerInfo info) async {
       await _handleCustomerInfoUpdate(info);
-    });
+    };
+    Purchases.addCustomerInfoUpdateListener(_customerInfoListener!);
+  }
+
+  /// Remove the listener to prevent memory leaks
+  @override
+  void dispose() {
+    if (_customerInfoListener != null) {
+      Purchases.removeCustomerInfoUpdateListener(_customerInfoListener!);
+      _customerInfoListener = null;
+    }
+    super.dispose();
   }
 
   Future<void> _handleCustomerInfoUpdate(CustomerInfo info) async {

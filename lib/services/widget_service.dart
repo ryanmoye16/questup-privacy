@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +9,9 @@ import '../providers/user_provider.dart';
 class WidgetService {
   static const String appGroupId = 'group.com.example.questup';
   static const String androidWidgetName = 'QuestUpWidgetProvider';
+
+  // Store the widget click subscription to prevent memory leaks
+  static StreamSubscription<Uri?>? _widgetClickedSubscription;
 
   static Future<void> initialize() async {
     // Initialize the home widget service
@@ -76,7 +80,16 @@ class WidgetService {
 
   /// Register callback when widget is tapped
   static Future<void> registerWidgetCallback(Function(Uri?) callback) async {
-    HomeWidget.widgetClicked.listen(callback);
+    // Cancel any existing subscription to prevent duplicates
+    await _widgetClickedSubscription?.cancel();
+    // Store the new subscription to prevent memory leaks
+    _widgetClickedSubscription = HomeWidget.widgetClicked.listen(callback);
+  }
+
+  /// Clean up resources - call when shutting down the service
+  static Future<void> dispose() async {
+    await _widgetClickedSubscription?.cancel();
+    _widgetClickedSubscription = null;
   }
 }
 

@@ -14,6 +14,7 @@ import 'services/cloud_sync_service.dart';
 import 'services/premium_service.dart';
 import 'services/revenuecat_service.dart';
 import 'services/season_service.dart';
+import 'services/widget_service.dart';
 import 'screens/onboarding_screen.dart';
 import 'main_navigation.dart';
 
@@ -77,8 +78,45 @@ void main() async {
   );
 }
 
-class QuestUpApp extends StatelessWidget {
+class QuestUpApp extends StatefulWidget {
   const QuestUpApp({super.key});
+
+  @override
+  State<QuestUpApp> createState() => _QuestUpAppState();
+}
+
+class _QuestUpAppState extends State<QuestUpApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    // Register lifecycle observer to dispose subscriptions on app termination
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    // Clean up StreamSubscriptions when the app widget is disposed
+    // This is the proper place to ensure singleton services release their subscriptions
+    CloudSyncService.dispose();
+    WidgetService.dispose();
+    PremiumService().dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Handle app lifecycle changes - dispose on termination or paused state
+    if (state == AppLifecycleState.detached || 
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      // Clean up subscriptions when app goes to background or is terminated
+      CloudSyncService.dispose();
+      WidgetService.dispose();
+      // Note: PremiumService dispose is handled in its own dispose() as it extends ChangeNotifier
+      // and is managed by the provider framework
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
