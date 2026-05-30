@@ -625,25 +625,22 @@ class ItemLibrary {
   }
 }
 
-// User inventory and gold
+// User inventory — tracks owned items and equipped status.
+// Gold is stored on UserProfile.gold (the single source of truth).
 class UserInventory {
-  final int gold;
   final List<String> ownedItemIds;
   final Map<String, bool> equippedItems; // itemId -> isEquipped
 
   const UserInventory({
-    this.gold = 100,
     this.ownedItemIds = const [],
     this.equippedItems = const {},
   });
 
   UserInventory copyWith({
-    int? gold,
     List<String>? ownedItemIds,
     Map<String, bool>? equippedItems,
   }) {
     return UserInventory(
-      gold: gold ?? this.gold,
       ownedItemIds: ownedItemIds ?? this.ownedItemIds,
       equippedItems: equippedItems ?? this.equippedItems,
     );
@@ -653,13 +650,11 @@ class UserInventory {
   bool isEquipped(String itemId) => equippedItems[itemId] ?? false;
 
   Map<String, dynamic> toJson() => {
-    'gold': gold,
     'ownedItemIds': ownedItemIds,
     'equippedItems': equippedItems,
   };
 
   factory UserInventory.fromJson(Map<String, dynamic> json) => UserInventory(
-    gold: json['gold'] ?? 100,
     ownedItemIds: List<String>.from(json['ownedItemIds'] ?? []),
     equippedItems: Map<String, bool>.from(json['equippedItems'] ?? {}),
   );

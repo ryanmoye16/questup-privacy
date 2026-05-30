@@ -415,7 +415,7 @@ class _AuthScreenState extends State<AuthScreen> {
         if (mounted) {
           await context.read<UserProvider>().loadFromCloud();
         }
-        _navigateToMain();
+        if (mounted) _navigateToMain();
       } else {
         setState(() {
           _isLoading = false;
@@ -513,7 +513,9 @@ class _AuthScreenState extends State<AuthScreen> {
       if (_isSignUp) {
         // UserProvider loads locally by default — pull the cloud profile
         // to get the real displayName they just signed up with
-        await CloudSyncService.loadUserProfile();
+        if (mounted) {
+          await context.read<UserProvider>().loadFromCloud();
+        }
       }
       _navigateToMain();
     } else {

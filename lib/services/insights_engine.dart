@@ -162,8 +162,13 @@ class InsightsEngine {
       final count = weekdayCounts[i] ?? 0;
       // If this weekday appears in <30% of weeks with this habit
       if (count > 0) {
-        final weeksWithData = totalCompletions / 3; // rough estimate
-        final expectedPerWeek = totalCompletions / weeksWithData;
+        // Calculate actual weeks of data from the date range
+        final earliest = habit.completionHistory
+            .reduce((a, b) => a.isBefore(b) ? a : b);
+        final daysSpan = DateTime.now().difference(earliest).inDays + 1;
+        final weeksSpan = (daysSpan / 7).ceil().toDouble();
+        final expectedPerWeek =
+            weeksSpan > 0 ? totalCompletions / weeksSpan : totalCompletions.toDouble();
         if (count < expectedPerWeek * 0.3) {
           weakDays.add(i);
           dayLabels.add(dayNames[i - 1]);

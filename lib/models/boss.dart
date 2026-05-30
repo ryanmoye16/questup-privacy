@@ -4,12 +4,15 @@ class UserBossProgress {
   final String? activeBossId;
   final int bossCurrentHealth;
   final DateTime? lastDamagedAt;
+  /// Tracks when the boss last damaged the player (for cooldown).
+  final DateTime? lastBossDamageTickDate;
   final List<String> defeatedBossIds;
 
   const UserBossProgress({
     this.activeBossId,
     this.bossCurrentHealth = 0,
     this.lastDamagedAt,
+    this.lastBossDamageTickDate,
     this.defeatedBossIds = const [],
   });
 
@@ -17,12 +20,14 @@ class UserBossProgress {
     String? activeBossId,
     int? bossCurrentHealth,
     DateTime? lastDamagedAt,
+    DateTime? lastBossDamageTickDate,
     List<String>? defeatedBossIds,
   }) {
     return UserBossProgress(
       activeBossId: activeBossId ?? this.activeBossId,
       bossCurrentHealth: bossCurrentHealth ?? this.bossCurrentHealth,
       lastDamagedAt: lastDamagedAt ?? this.lastDamagedAt,
+      lastBossDamageTickDate: lastBossDamageTickDate ?? this.lastBossDamageTickDate,
       defeatedBossIds: defeatedBossIds ?? this.defeatedBossIds,
     );
   }
@@ -31,6 +36,7 @@ class UserBossProgress {
     'activeBossId': activeBossId,
     'bossCurrentHealth': bossCurrentHealth,
     'lastDamagedAt': lastDamagedAt?.toIso8601String(),
+    'lastBossDamageTickDate': lastBossDamageTickDate?.toIso8601String(),
     'defeatedBossIds': defeatedBossIds,
   };
 
@@ -38,6 +44,7 @@ class UserBossProgress {
     activeBossId: json['activeBossId'],
     bossCurrentHealth: json['bossCurrentHealth'] ?? 0,
     lastDamagedAt: json['lastDamagedAt'] != null ? DateTime.parse(json['lastDamagedAt']) : null,
+    lastBossDamageTickDate: json['lastBossDamageTickDate'] != null ? DateTime.parse(json['lastBossDamageTickDate']) : null,
     defeatedBossIds: List<String>.from(json['defeatedBossIds'] ?? []),
   );
 }

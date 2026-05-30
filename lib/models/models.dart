@@ -438,6 +438,8 @@ class UserProfile {
   final UserBossProgress bossProgress;
   /// Daily reward progress
   final UserDailyRewardProgress dailyRewardProgress;
+  /// Date when missed-habit damage was last applied (prevents repeated daily damage).
+  final DateTime? lastMissedHabitDamageDate;
 
   UserProfile({
     String? id,
@@ -465,6 +467,7 @@ class UserProfile {
     UserPets? pets,
     UserBossProgress? bossProgress,
     UserDailyRewardProgress? dailyRewardProgress,
+    this.lastMissedHabitDamageDate,
   })  : id = id ?? const Uuid().v4(),
         createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now(),
@@ -509,6 +512,7 @@ class UserProfile {
     UserPets? pets,
     UserBossProgress? bossProgress,
     UserDailyRewardProgress? dailyRewardProgress,
+    DateTime? lastMissedHabitDamageDate,
   }) {
     return UserProfile(
       id: id,
@@ -536,6 +540,7 @@ class UserProfile {
       pets: pets ?? this.pets,
       bossProgress: bossProgress ?? this.bossProgress,
       dailyRewardProgress: dailyRewardProgress ?? this.dailyRewardProgress,
+      lastMissedHabitDamageDate: lastMissedHabitDamageDate ?? this.lastMissedHabitDamageDate,
     );
   }
 
@@ -566,6 +571,7 @@ class UserProfile {
       'pets': pets.toJson(),
       'bossProgress': bossProgress.toJson(),
       'dailyRewardProgress': dailyRewardProgress.toJson(),
+      'lastMissedHabitDamageDate': lastMissedHabitDamageDate?.toIso8601String(),
     };
   }
 
@@ -604,6 +610,9 @@ class UserProfile {
       dailyRewardProgress: json['dailyRewardProgress'] != null
           ? UserDailyRewardProgress.fromJson(json['dailyRewardProgress'])
           : const UserDailyRewardProgress(),
+      lastMissedHabitDamageDate: json['lastMissedHabitDamageDate'] != null
+          ? DateTime.parse(json['lastMissedHabitDamageDate'])
+          : null,
     );
   }
 

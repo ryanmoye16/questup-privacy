@@ -121,38 +121,51 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final habitProvider = HabitProvider();
       await Future.delayed(Duration.zero);
-      
-      // Add a daily habit that was completed yesterday
+
+      final twoDaysAgo = DateTime.now().subtract(const Duration(days: 2));
       final yesterday = DateTime.now().subtract(const Duration(days: 1));
+
+      // Add a daily habit that was completed yesterday (created 2 days ago, so it existed yesterday)
       final completedYesterday = Habit(
         name: 'Completed Yesterday',
         type: HabitType.daily,
+        createdAt: twoDaysAgo,
         lastCompleted: yesterday,
         completionHistory: [yesterday],
         xpReward: 10,
       );
       await habitProvider.addHabit(completedYesterday);
-      
-      // Add a daily habit never completed
+
+      // Add a daily habit never completed but created before yesterday (should count as missed)
       final neverCompleted = Habit(
         name: 'Never Completed',
         type: HabitType.daily,
+        createdAt: twoDaysAgo,
         xpReward: 10,
       );
       await habitProvider.addHabit(neverCompleted);
-      
+
+      // Add a daily habit created TODAY (should NOT count as missed)
+      final brandNew = Habit(
+        name: 'Brand New Today',
+        type: HabitType.daily,
+        xpReward: 10,
+      );
+      await habitProvider.addHabit(brandNew);
+
       // Add a weekly habit (shouldn't count)
       final weekly = Habit(
         name: 'Weekly Habit',
         type: HabitType.weekly,
+        createdAt: twoDaysAgo,
         xpReward: 20,
       );
       await habitProvider.addHabit(weekly);
-      
+
       final missedCount = habitProvider.getMissedDailyHabitsCount();
-      
-      // Never completed should count as missed
-      expect(missedCount, greaterThanOrEqualTo(1));
+
+      // Only the never-completed habit from 2 days ago should be missed
+      expect(missedCount, 1);
     });
 
     test('habitsForToday returns only habits scheduled for today', () async {

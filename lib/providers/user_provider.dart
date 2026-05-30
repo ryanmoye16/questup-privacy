@@ -670,6 +670,7 @@ class UserProvider extends ChangeNotifier {
   }
 
   /// Apply boss counter-damage (damagePerTick) to player when they return to the app.
+  /// Boss damage is applied at most once per day (checked via lastBossDamageTickDate).
   /// Returns BossDamageResult with health lost, boss name, and death result if any.
   Future<BossDamageResult?> applyBossDamagePerTick() async {
     final activeBossId = _user.bossProgress.activeBossId;
@@ -678,8 +679,27 @@ class UserProvider extends ChangeNotifier {
     final boss = BossQuestLibrary.getBossById(activeBossId);
     if (boss == null) return null;
 
+    // Cooldown: only apply boss tick damage once per day
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    if (_user.bossProgress.lastBossDamageTickDate != null) {
+      final lastTick = DateTime(
+        _user.bossProgress.lastBossDamageTickDate!.year,
+        _user.bossProgress.lastBossDamageTickDate!.month,
+        _user.bossProgress.lastBossDamageTickDate!.day,
+      );
+      if (lastTick.isAtSameMomentAs(today)) return null;
+    }
+
     final healthLost = boss.damagePerTick;
     if (healthLost <= 0) return null;
+
+    // Record the tick date BEFORE damage() since damage updates _user internally
+    _user = _user.copyWith(
+      bossProgress: _user.bossProgress.copyWith(
+        lastBossDamageTickDate: now,
+      ),
+    );
 
     final deathResult = await damage(healthLost);
     return BossDamageResult(
@@ -687,6 +707,13 @@ class UserProvider extends ChangeNotifier {
       bossName: boss.name,
       deathResult: deathResult,
     );
+  }
+
+  /// Record the date when missed-habit damage was last applied (once-per-day cooldown).
+  Future<void> setLastMissedHabitDamageDate(DateTime date) async {
+    _user = _user.copyWith(lastMissedHabitDamageDate: date);
+    await _saveUser();
+    notifyListeners();
   }
 
   /// Get current active boss

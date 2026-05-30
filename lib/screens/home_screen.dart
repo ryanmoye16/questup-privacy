@@ -63,40 +63,54 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final messenger = ScaffoldMessenger.of(context);
     final isMounted = mounted;
 
+    // ── Missed-habit damage (once per day) ──────────────────────────────
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
     final missedCount = habitProvider.getMissedDailyHabitsCount();
     if (missedCount > 0 && isMounted) {
-      // Apply health damage: 10 HP per missed habit, max 30 damage per day
-      final damage = (missedCount * 10).clamp(0, 30);
-      final deathResult = await userProvider.damage(damage);
+      // Cooldown: only apply missed-habit damage once per day
+      final lastDamageDate = userProvider.user.lastMissedHabitDamageDate;
+      final alreadyDamagedToday = lastDamageDate != null &&
+          DateTime(lastDamageDate.year, lastDamageDate.month, lastDamageDate.day)
+              .isAtSameMomentAs(today);
 
-      if (deathResult != null && mounted) {
-        _showGameOverDialog(deathResult);
-      }
+      if (!alreadyDamagedToday) {
+        // Apply health damage: 10 HP per missed habit, max 30 damage per day
+        final damage = (missedCount * 10).clamp(0, 30);
+        final deathResult = await userProvider.damage(damage);
+        // Record that we've applied missed-habit damage today (persistent cooldown)
+        await userProvider.setLastMissedHabitDamageDate(now);
 
-      messenger.showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const Icon(Icons.favorite, color: AppColors.healthRed, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  missedCount == 1
-                      ? 'You missed 1 daily quest! -$damage HP'
-                      : 'You missed $missedCount daily quests! -$damage HP',
+        if (deathResult != null && mounted) {
+          _showGameOverDialog(deathResult);
+        }
+
+        messenger.showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.favorite, color: AppColors.healthRed, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    missedCount == 1
+                        ? 'You missed 1 daily quest! -$damage HP'
+                        : 'You missed $missedCount daily quests! -$damage HP',
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
+            backgroundColor: AppColors.healthRed,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
           ),
-          backgroundColor: AppColors.healthRed,
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 4),
-        ),
-      );
+        );
+      }
     }
 
-    // Boss counter-damage: active boss deals damagePerTick each day
-    if (isMounted) {
+    // ── Boss counter-damage (has its own cooldown) ──────────────────────
+    if (mounted) {
       final bossResult = await userProvider.applyBossDamagePerTick();
       if (bossResult != null && mounted) {
         if (bossResult.healthLost > 0) {

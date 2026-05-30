@@ -86,15 +86,22 @@ class HabitProvider extends ChangeNotifier {
     }
   }
 
-  /// Get count of missed daily habits (not completed yesterday)
-  /// Called when app resumes to calculate health damage
+  /// Get count of missed daily habits (not completed yesterday).
+  /// Called when app resumes to calculate health damage.
+  /// A habit must have been created BEFORE today to be eligible
+  /// (habits created today cannot be "missed" for yesterday).
   int getMissedDailyHabitsCount() {
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final yesterday = DateTime(now.year, now.month, now.day - 1);
     int missed = 0;
 
     for (final habit in _habits) {
       if (habit.type == HabitType.daily && !habit.isArchived && habit.shouldShowToday()) {
+        // Skip habits created today — they haven't had a full day to be "missed" yet
+        final createdDate = DateTime(habit.createdAt.year, habit.createdAt.month, habit.createdAt.day);
+        if (!createdDate.isBefore(today)) continue;
+
         // Check if habit was completed yesterday
         bool completedYesterday = false;
         for (final completion in habit.completionHistory) {
@@ -112,7 +119,7 @@ class HabitProvider extends ChangeNotifier {
             missed++;
           }
         } else if (!completedYesterday && habit.lastCompleted == null) {
-          // Never completed - counts as missed if it's a daily habit that should show
+          // Never completed — counts as missed only if it was created before today
           missed++;
         }
       }
