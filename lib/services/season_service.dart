@@ -6,14 +6,17 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 class SeasonService extends ChangeNotifier {
   Season? _currentSeason;
-  final bool _isLoading = false;
+  bool _isLoading = false;
 
   Season? get currentSeason => _currentSeason;
   bool get isLoading => _isLoading;
   bool get hasActiveSeason => _currentSeason != null && !_currentSeason!.isExpired;
 
   Future<void> init() async {
+    _isLoading = true;
+    notifyListeners();
     _currentSeason = SeasonDefinitions.currentSeason();
+    _isLoading = false;
     notifyListeners();
   }
 

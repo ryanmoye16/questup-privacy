@@ -7,8 +7,9 @@ class PredictionEngine {
   factory PredictionEngine() => _instance;
   PredictionEngine._();
 
-  /// Predict probability of completing a habit today (0.0 - 1.0)
-  double predictTodayCompletion(Habit habit) {
+  /// Predict probability of completing a habit today (0.0 - 1.0).
+  /// Pass [forDate] to predict for a specific date (defaults to today).
+  double predictTodayCompletion(Habit habit, {DateTime? forDate}) {
     if (habit.completionHistory.isEmpty) {
       // New habit - use schedule to estimate
       return habit.schedule.type == HabitScheduleType.everyday ? 0.7 : 0.5;
@@ -16,8 +17,9 @@ class PredictionEngine {
 
     // Calculate base probability from historical data
     final pattern = _analyzeWeeklyPattern(habit);
-    final todayWeekday = DateTime.now().weekday;
-    final weekdayCompletions = pattern[todayWeekday] ?? [];
+    final targetDate = forDate ?? DateTime.now();
+    final weekday = targetDate.weekday;
+    final weekdayCompletions = pattern[weekday] ?? [];
     
     // If we've completed this weekday before, use that rate
     if (weekdayCompletions.isNotEmpty) {
@@ -84,8 +86,8 @@ class PredictionEngine {
         final futureDate = now.add(Duration(days: i));
         if (!habit.schedule.shouldDoToday(futureDate)) continue;
         
-        // Use probability to weight XP prediction
-        final prob = predictTodayCompletion(habit);
+        // Use probability weighted for this specific day
+        final prob = predictTodayCompletion(habit, forDate: futureDate);
         totalXp += (habit.xpReward * prob).round();
       }
     }

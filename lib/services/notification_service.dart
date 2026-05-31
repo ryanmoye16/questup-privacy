@@ -19,6 +19,16 @@ class NotificationService {
     if (_initialized) return;
     // Delegate to ReminderService which has full timezone support
     await ReminderService().initialize();
+    // Also initialize our own plugin instance for cancel/show operations
+    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const ios = DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
+    await _notifications.initialize(
+      const InitializationSettings(android: android, iOS: ios),
+    );
     _initialized = true;
   }
 
@@ -43,10 +53,12 @@ class NotificationService {
   }
 
   Future<void> cancelNotification(int id) async {
+    if (!_initialized) await initialize();
     await _notifications.cancel(id);
   }
 
   Future<void> cancelAllNotifications() async {
+    if (!_initialized) await initialize();
     await _notifications.cancelAll();
   }
 
@@ -55,6 +67,7 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
+    if (!_initialized) await initialize();
     await _notifications.show(
       id,
       title,

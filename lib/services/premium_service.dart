@@ -216,7 +216,7 @@ class PremiumService extends ChangeNotifier {
     final cloudHasPremium = await CloudSyncService.loadPremiumStatus();
     if (cloudHasPremium) {
       _tier = 1;
-      await _loadFromCache();
+      await _saveToCache();
       notifyListeners();
       return true;
     }

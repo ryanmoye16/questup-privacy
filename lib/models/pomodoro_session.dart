@@ -15,6 +15,7 @@ class PomodoroSession {
   int completedSessions = 0;
   int totalFocusMinutes = 0;
   Timer? _timer;
+  PomodoroState _prePauseState = PomodoroState.idle;
   
   final void Function()? onComplete;
   final void Function(int seconds)? onTick;
@@ -77,12 +78,13 @@ class PomodoroSession {
   
   void pause() {
     _timer?.cancel();
+    _prePauseState = state;
     state = PomodoroState.paused;
   }
   
   void resume() {
     if (state == PomodoroState.paused) {
-      state = PomodoroState.working;
+      state = _prePauseState;
       _startTimer();
     }
   }

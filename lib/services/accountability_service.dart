@@ -7,6 +7,8 @@ class AccountabilityService extends ChangeNotifier {
   final List<AccountabilityBuddy> _buddies = [];
   bool _isPremium = false;
   bool _isLoading = false;
+  PremiumService? _watchedPremiumService;
+  VoidCallback? _premiumListener;
 
   List<AccountabilityBuddy> get buddies => _buddies;
   bool get hasBuddy => _buddies.isNotEmpty;
@@ -19,10 +21,26 @@ class AccountabilityService extends ChangeNotifier {
 
   // Call this after premiumService is available, to stay in sync
   void watchPremium(PremiumService premiumService) {
-    premiumService.addListener(() {
-      setPremium(premiumService.isPremium);
-    });
+    // Remove any previous listener to prevent leaks
+    _removePremiumListener();
+    _watchedPremiumService = premiumService;
+    _premiumListener = () => setPremium(premiumService.isPremium);
+    premiumService.addListener(_premiumListener!);
     setPremium(premiumService.isPremium);
+  }
+
+  @override
+  void dispose() {
+    _removePremiumListener();
+    super.dispose();
+  }
+
+  void _removePremiumListener() {
+    if (_watchedPremiumService != null && _premiumListener != null) {
+      _watchedPremiumService!.removeListener(_premiumListener!);
+    }
+    _watchedPremiumService = null;
+    _premiumListener = null;
   }
 
   String? get _uid => FirebaseAuth.instance.currentUser?.uid;
