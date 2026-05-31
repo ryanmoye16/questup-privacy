@@ -204,7 +204,11 @@ class HabitProvider extends ChangeNotifier {
     _habits.add(habit);
     await _saveHabits();
     if (habit.reminderEnabled) {
-      await _scheduleHabitReminder(habit);
+      try {
+        await _scheduleHabitReminder(habit);
+      } catch (e) {
+        debugPrint('addHabit: failed to schedule reminder for ${habit.id}: $e');
+      }
     }
     await _refreshWidgetData();
     notifyListeners();
@@ -344,17 +348,27 @@ class HabitProvider extends ChangeNotifier {
     if (index != -1) {
       _habits[index] = habit;
       await _saveHabits();
-      if (habit.reminderEnabled) {
-        await _scheduleHabitReminder(habit);
-      } else {
-        await _cancelHabitReminder(habit.id);
+      try {
+        if (habit.reminderEnabled) {
+          await _scheduleHabitReminder(habit);
+        } else {
+          await _cancelHabitReminder(habit.id);
+        }
+      } catch (e) {
+        debugPrint('updateHabit: notification operation failed for ${habit.id}: $e');
       }
       notifyListeners();
     }
   }
 
   Future<void> deleteHabit(String id) async {
-    await _cancelHabitReminder(id);
+    // Reminder cancellation is best-effort — deletion must proceed even if it fails
+    // (e.g. MissingPluginException on devices where notifications aren't set up).
+    try {
+      await _cancelHabitReminder(id);
+    } catch (e) {
+      debugPrint('deleteHabit: failed to cancel reminder for $id: $e');
+    }
     _habits.removeWhere((h) => h.id == id);
     await _saveHabits();
     notifyListeners();

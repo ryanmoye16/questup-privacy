@@ -590,10 +590,11 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
-              context.read<HabitProvider>().deleteHabit(widget.habit!.id);
-              Navigator.pop(context); // Close dialog
-              Navigator.pop(context); // Close screen
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              await context.read<HabitProvider>().deleteHabit(widget.habit!.id);
+              navigator.pop(); // Close dialog
+              navigator.pop(); // Close screen
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.healthRed,
