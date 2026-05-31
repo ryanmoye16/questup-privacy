@@ -854,12 +854,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           SnackBar(
             content: Row(
               children: [
-                Text(tier.emoji, style: const TextStyle(fontSize: 20)),
+                Text(tier.emoji, style: const TextStyle(fontSize: 20, color: AppColors.textWarmDark)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Streak tier unlocked: ${tier.displayName}!',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textWarmDark),
                   ),
                 ),
               ],
@@ -887,12 +887,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           SnackBar(
             content: Row(
               children: [
-                Text(ach.icon, style: const TextStyle(fontSize: 20)),
+                Text(ach.icon, style: const TextStyle(fontSize: 20, color: AppColors.textWarmDark)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Season achievement: ${ach.name}!',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textWarmDark),
                   ),
                 ),
               ],
@@ -919,12 +919,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           SnackBar(
             content: Row(
               children: [
-                Text(ach.icon, style: const TextStyle(fontSize: 20)),
+                Text(ach.icon, style: const TextStyle(fontSize: 20, color: AppColors.textWarmDark)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Achievement unlocked: ${ach.name}!',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textWarmDark),
                   ),
                 ),
               ],

@@ -360,7 +360,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       'Progress reset. Start fresh!',
                       style: TextStyle(color: Colors.white),
                     ),
-                    backgroundColor: AppColors.healthRed,
+                    backgroundColor: AppColors.fireRed,
                   ),
                 );
               }
