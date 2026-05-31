@@ -516,7 +516,7 @@ class StatsScreen extends StatelessWidget {
             style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.textWarmDark,
             ),
           ),
         ],

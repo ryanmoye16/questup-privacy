@@ -355,9 +355,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Navigator.pop(context); // Close dialog
                 Navigator.pop(context); // Close settings
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Progress reset. Start fresh!'),
-                    backgroundColor: AppColors.textWarmDark,
+                  SnackBar(
+                    content: const Text(
+                      'Progress reset. Start fresh!',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    backgroundColor: AppColors.healthRed,
                   ),
                 );
               }

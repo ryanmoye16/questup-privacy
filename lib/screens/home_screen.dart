@@ -90,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.favorite, color: AppColors.healthRed, size: 20),
+                const Icon(Icons.favorite, color: Colors.white, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -118,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             SnackBar(
               content: Row(
                 children: [
-                  const Icon(Icons.sports_mma, color: AppColors.healthRed, size: 20),
+                  const Icon(Icons.sports_mma, color: Colors.white, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -942,9 +942,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.star, color: AppColors.xpGold),
+              const Icon(Icons.star, color: AppColors.xpGold, size: 20),
               const SizedBox(width: 8),
-              Text('+$totalXp XP earned!'),
+              Text(
+                '+$totalXp XP earned!',
+                style: const TextStyle(color: Colors.white),
+              ),
             ],
           ),
           backgroundColor: AppColors.parchmentCardDark,
