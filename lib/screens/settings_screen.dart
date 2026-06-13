@@ -85,6 +85,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             trailing: Switch(
               value: _notificationsEnabled,
               onChanged: (value) async {
+                Haptics.selection();
                 await _saveNotifications(value);
                 if (value) {
                   await ReminderService().requestPermissions();
@@ -101,7 +102,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               icon: Icons.access_time,
               title: 'Reminder Time',
               subtitle: _formatTime(_reminderHour, _reminderMinute),
-              onTap: () => _selectTime(context),
+              onTap: () {
+                Haptics.tap();
+                _selectTime(context);
+              },
             ),
           ],
           const SizedBox(height: 24),
@@ -113,6 +117,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             trailing: Switch(
               value: _soundEnabled,
               onChanged: (value) async {
+                Haptics.selection();
                 await _saveSound(value);
                 SoundService().setSoundEnabled(value);
               },
@@ -437,15 +442,21 @@ class _EditNameDialogContentState extends State<_EditNameDialogContent> {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            Haptics.tap();
+            Navigator.pop(context);
+          },
           child: const Text('Cancel'),
         ),
         ElevatedButton(
           onPressed: () {
             final newName = _controller.text.trim();
             if (newName.isNotEmpty) {
+              Haptics.success();
               context.read<UserProvider>().updateDisplayName(newName);
               Navigator.pop(context);
+            } else {
+              Haptics.error();
             }
           },
           child: const Text('Save'),
