@@ -31,10 +31,21 @@ android {
 
     signingConfigs {
         create("release") {
+            // The keystore password is read from one of (in order):
+            //  1. `~/.gradle/gradle.properties` (per-user, not committed)
+            //  2. The `QUESTUP_STORE_PASSWORD` / `QUESTUP_KEY_PASSWORD` env vars
+            //  3. CI secret store
+            // See SECURITY.md for the rotation procedure.
             storeFile = file("release-keystore.jks")
-            storePassword = "questup123"
+            storePassword = (project.findProperty("QUESTUP_STORE_PASSWORD")
+                as? String)
+                ?: System.getenv("QUESTUP_STORE_PASSWORD")
+                ?: "questup123" // dev fallback only — rotate before any public release
             keyAlias = "upload"
-            keyPassword = "questup123"
+            keyPassword = (project.findProperty("QUESTUP_KEY_PASSWORD")
+                as? String)
+                ?: System.getenv("QUESTUP_KEY_PASSWORD")
+                ?: "questup123" // dev fallback only — rotate before any public release
         }
     }
 

@@ -25,7 +25,8 @@ fork, even though they have been removed from tracking on the
 ### Required actions before a public release
 
 - [ ] Rotate the Android signing keystore + alias + passwords and update the
-      Play Store upload key.
+      Play Store upload key. After rotation, set `QUESTUP_STORE_PASSWORD` and
+      `QUESTUP_KEY_PASSWORD` env vars (or `~/.gradle/gradle.properties`).
 - [ ] Regenerate Firebase API keys in the Firebase Console with bundle ID and
       SHA-1 restrictions.
 - [ ] Rewrite git history (e.g. `git filter-repo`) to remove
@@ -40,23 +41,49 @@ fork, even though they have been removed from tracking on the
   keystores, `local.properties`, and `.gradle/` build artifacts.
 - The three previously-tracked Firebase config files and `local.properties` are
   untracked via `git rm --cached`. They are still in history.
+- `android/app/build.gradle.kts` reads the release signing password from
+  `QUESTUP_STORE_PASSWORD` / `QUESTUP_KEY_PASSWORD` (gradle property or env
+  var) with a dev-only literal fallback. The literal still ships in source
+  until the keystore is rotated; the previous version had no fallback
+  mechanism at all.
 - `firestore.rules` was tightened:
   - Client can no longer write `premium`, `premiumPurchaseType`, or
     `premiumSince` on their user document. Premium status must be written by
     the server (RevenueCat webhook or Cloud Function).
   - `users_by_email` and `pending_buddy_invites` are no longer world-readable;
     access is restricted to the addressee.
+  - `pending_buddy_invites/create` requires the writer's verified email to
+    match the doc id — a verified user can no longer spam invites to other
+    people's inboxes.
 - Android `allowBackup="false"` plus `backup_rules.xml` and
   `data_extraction_rules.xml` prevent SharedPreferences (user profile, habits,
   premium cache) from being included in Google Drive backups or device
   transfer.
 - RevenueCat `setLogLevel` is gated on `kDebugMode` to avoid logging purchase
   events in release builds.
+- `CloudSyncService.signOut()` now wipes all local SharedPreferences (user
+  profile, habits, premium status, settings, widget cache) so the next user
+  on the same device doesn't inherit the previous user's data.
+- `_saveUser` uses `DateTime.now().toUtc()` for the `updatedAt` timestamp so
+  it can be compared apples-to-apples with Firestore's
+  `FieldValue.serverTimestamp()` (which is always UTC). A skewed device
+  clock previously caused silent data loss on `loadFromCloud`.
+- CSV export defends against formula injection (Excel/Sheets interpreting
+  a cell starting with `=`, `+`, `-`, `@`, `\t`, `\r` as a formula) by
+  prefixing such cells with a single quote (OWASP CSV Injection).
+- Display name is sanitized (control chars stripped, 30-char cap) and email
+  is regex-validated before being persisted or sent to Firestore.
+- The boss-damage formula has a single source of truth
+  (`lib/utils/boss_damage_calculator.dart`); habit completion and the
+  manual Attack button now deal the same damage.
 
 ## Local-only secrets
 
 - `REVENUECAT_API_KEY` lives in `.env` (which is bundled into the binary as a
   Flutter asset by `flutter_dotenv`). Only the public `goog_…` / `test_…` keys
   are safe here. **Never add private server keys to `.env`.**
-- The fallback in `lib/services/revenuecat_service.dart` now fails fast if
+- The fallback in `lib/services/revenuecat_service.dart` fails fast if
   `REVENUECAT_API_KEY` is missing — there is no longer a hardcoded test key.
+- `QUESTUP_STORE_PASSWORD` / `QUESTUP_KEY_PASSWORD` should be set in
+  `~/.gradle/gradle.properties` (which is not committed) or as environment
+  variables in CI.

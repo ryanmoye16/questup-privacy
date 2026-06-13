@@ -44,14 +44,22 @@ class UserProvider extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     final userJson = _prefs?.getString(_userKey);
     if (userJson != null) {
-      _user = UserProfile.fromJson(jsonDecode(userJson));
+      final loaded = UserProfile.fromJson(jsonDecode(userJson));
+      // Normalize the loaded `updatedAt` to UTC. Pre-Phase-7 writes
+      // stored local time; this line is a one-time migration for
+      // users upgrading from an older version.
+      _user = loaded.copyWith(updatedAt: loaded.updatedAt.toUtc());
       notifyListeners();
     }
   }
 
   Future<void> _saveUser() async {
-    // Update the updatedAt timestamp on every save
-    _user = _user.copyWith(updatedAt: DateTime.now());
+    // Use UTC for `updatedAt` so local time and Firestore server
+    // timestamps (also UTC) can be compared correctly in
+    // `loadFromCloud`. A skewed device clock previously caused silent
+    // data loss: local writes had local-time `updatedAt` while cloud
+    // had UTC, and `isAfter` would always favour the cloud copy.
+    _user = _user.copyWith(updatedAt: DateTime.now().toUtc());
     final userJson = jsonEncode(_user.toJson());
     await _prefs?.setString(_userKey, userJson);
     // Also sync to cloud
