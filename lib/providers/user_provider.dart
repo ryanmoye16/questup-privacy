@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 import '../models/achievements.dart';
-import '../models/progression.dart';
 import '../models/inventory.dart';
 import '../models/pets.dart';
 import '../models/boss.dart';
@@ -12,7 +11,12 @@ import '../services/achievement_service.dart';
 import '../services/cloud_sync_service.dart';
 import '../services/inventory_service.dart';
 import '../services/pet_service.dart';
-import '../utils/boss_damage_calculator.dart';
+import '../services/profile/xp_service.dart';
+import '../services/profile/health_service.dart';
+import '../services/profile/boss_service.dart';
+import '../services/profile/streak_service.dart';
+import '../services/profile/pet_bonus_service.dart';
+import '../services/profile/daily_reward_service.dart';
 import '../utils/input_validation.dart';
 import '../constants/storage_keys.dart';
 
@@ -21,6 +25,12 @@ class UserProvider extends ChangeNotifier {
   final AchievementService _achievements = const AchievementService();
   final InventoryService _inventory = const InventoryService();
   final PetService _pets = const PetService();
+  final XpService _xp = const XpService();
+  final HealthService _health = HealthService();
+  final BossService _boss = const BossService();
+  final StreakService _streak = const StreakService();
+  final PetBonusService _petBonus = const PetBonusService();
+  final DailyRewardService _dailyReward = const DailyRewardService();
   SharedPreferences? _prefs;
   static const String _userKey = StorageKeys.userProfile;
 
@@ -63,151 +73,58 @@ class UserProvider extends ChangeNotifier {
   }
 
   Future<List<String>> addXp(int amount) async {
-    int newXp = _user.currentXp + amount;
-    int newTotalXp = _user.totalXpEarned + amount;
-    int newLevel = _user.level;
-    int xpToNext = _user.xpToNextLevel;
-
-    while (newXp >= xpToNext) {
-      newXp -= xpToNext;
-      newLevel++;
-      xpToNext = _calculateXpForLevel(newLevel);
-    }
-
     final previousLongestStreak = _user.longestStreak;
-    _user = _user.copyWith(
-      currentXp: newXp,
-      totalXpEarned: newTotalXp,
-      level: newLevel,
-      xpToNextLevel: xpToNext,
-    );
-
-    // Check for new achievements
-    final newAchievements = AchievementDefinitions.checkNewAchievements(
+    final result = _xp.addXp(
       user: _user,
-      habits: [],
+      amount: amount,
       previousLongestStreak: previousLongestStreak,
     );
-
-    // Award new achievements
-    if (newAchievements.isNotEmpty) {
-      final updatedAchievements = [..._user.achievements];
-      for (final achievementId in newAchievements) {
-        if (!updatedAchievements.contains(achievementId)) {
-          updatedAchievements.add(achievementId);
-        }
-      }
-      _user = _user.copyWith(achievements: updatedAchievements);
-    }
-
+    _user = result.profile;
     await _saveUser();
     notifyListeners();
-
-    return newAchievements;
-  }
-
-  int _calculateXpForLevel(int level) {
-    return XpProgression.xpForLevel(level);
+    return result.newAchievements;
   }
 
   Future<DeathResult?> damage(int amount) async {
-    final newHealth = (_user.health - amount).clamp(0, _user.maxHealth);
-    _user = _user.copyWith(health: newHealth);
-
-    DeathResult? deathResult;
-    if (newHealth == 0) {
-      deathResult = await handleDeath();
-    }
-
+    final result = _health.applyDamage(user: _user, amount: amount);
+    _user = result.profile;
     await _saveUser();
     notifyListeners();
-    return deathResult;
+    return result.deathResult;
   }
 
   Future<void> heal(int amount) async {
-    final newHealth = (_user.health + amount).clamp(0, _user.maxHealth);
-    _user = _user.copyWith(health: newHealth);
+    _user = _health.heal(user: _user, amount: amount);
     await _saveUser();
     notifyListeners();
   }
 
   Future<void> useMana(int amount) async {
-    final newMana = (_user.mana - amount).clamp(0, _user.maxMana);
-    _user = _user.copyWith(mana: newMana);
+    _user = _health.useMana(user: _user, amount: amount);
     await _saveUser();
     notifyListeners();
   }
 
   Future<void> restoreMana() async {
-    _user = _user.copyWith(mana: _user.maxMana);
+    _user = _health.restoreMana(_user);
     await _saveUser();
     notifyListeners();
   }
 
   Future<void> fullRestore() async {
-    _user = _user.copyWith(
-      health: _user.maxHealth,
-      mana: _user.maxMana,
-    );
+    _user = _health.fullRestore(_user);
     await _saveUser();
     notifyListeners();
   }
 
-  /// Handle death when health reaches 0
-  /// Catastrophic penalty: 25% XP, streak reset, 50% gold, -2 levels, boss progress wiped
+  /// Handle death when health reaches 0.
+  /// Catastrophic penalty: 25% XP, streak reset, 50% gold, -2 levels, boss progress wiped.
   Future<DeathResult> handleDeath() async {
-    final xpLost = (_user.totalXpEarned * 0.25).round();
-    final goldLost = (_user.gold * 0.5).round();
-    final oldLevel = _user.level;
-    final oldStreak = _user.longestStreak;
-    final oldBossId = _user.bossProgress.activeBossId;
-
-    // Strip 25% XP and 50% gold
-    _user = _user.copyWith(
-      health: _user.maxHealth,
-      currentXp: (_user.currentXp - xpLost).clamp(0, _user.totalXpEarned),
-      totalXpEarned: (_user.totalXpEarned - xpLost).clamp(0, _user.totalXpEarned),
-      gold: (_user.gold - goldLost).clamp(0, _user.gold),
-    );
-
-    // Force demotion of at least 2 levels
-    int newLevel = (_user.level - 2).clamp(1, _user.level);
-    if (_user.totalXpEarned < XpProgression.xpForLevel(newLevel - 1)) {
-      // Find actual level based on remaining XP
-      newLevel = 1;
-      int cumulativeXp = 0;
-      while (cumulativeXp + XpProgression.xpForLevel(newLevel) <= _user.totalXpEarned) {
-        cumulativeXp += XpProgression.xpForLevel(newLevel);
-        newLevel++;
-      }
-    }
-    final newCurrentXp = _user.totalXpEarned - XpProgression.xpForLevel(newLevel - 1);
-    _user = _user.copyWith(
-      level: newLevel,
-      currentXp: newCurrentXp.clamp(0, XpProgression.xpForLevel(newLevel) - 1),
-      xpToNextLevel: XpProgression.xpForLevel(newLevel),
-      longestStreak: 0, // Streak completely reset
-    );
-
-    // Wipe boss progress
-    final wipedBossProgress = _user.bossProgress.copyWith(
-      activeBossId: null,
-      bossCurrentHealth: 0,
-      lastDamagedAt: null,
-    );
-    _user = _user.copyWith(bossProgress: wipedBossProgress);
-
+    final result = _health.applyDeathPenalty(_user);
+    _user = result.profile;
     await _saveUser();
     notifyListeners();
-
-    return DeathResult(
-      xpLost: xpLost,
-      goldLost: goldLost,
-      newLevel: _user.level,
-      leveledDown: _user.level < oldLevel,
-      streakLost: oldStreak,
-      bossWiped: oldBossId != null,
-    );
+    return result.deathResult;
   }
 
   Future<void> incrementQuestsCompleted() async {
@@ -219,28 +136,23 @@ class UserProvider extends ChangeNotifier {
   }
 
   Future<void> updateLongestStreak(int streak) async {
-    if (streak > _user.longestStreak) {
-      _user = _user.copyWith(longestStreak: streak);
-      await _saveUser();
-      notifyListeners();
-    }
+    final result = _streak.updateLongestStreak(user: _user, streak: streak);
+    if (!result.changed) return;
+    _user = result.profile;
+    await _saveUser();
+    notifyListeners();
   }
 
   /// Check if a new streak tier was reached and award it.
   /// Returns the newly earned tier id, or null.
   Future<String?> awardStreakTierIfEligible(int newStreak) async {
-    for (final tier in StreakTier.values.reversed) {
-      if (newStreak >= tier.requiredDays &&
-          !_user.streakTiers.contains(tier.name)) {
-        _user = _user.copyWith(
-          streakTiers: [..._user.streakTiers, tier.name],
-        );
-        await _saveUser();
-        notifyListeners();
-        return tier.name;
-      }
-    }
-    return null;
+    final award =
+        _streak.awardStreakTierIfEligible(user: _user, newStreak: newStreak);
+    if (award.awardedTierName == null) return null;
+    _user = award.profile;
+    await _saveUser();
+    notifyListeners();
+    return award.awardedTierName;
   }
 
   Future<void> completeOnboarding() async {
@@ -446,124 +358,63 @@ class UserProvider extends ChangeNotifier {
   }
 
   /// Get the active pet (first hatched, non-hunger-critical pet)
-  Pet? get activePet {
-    final hatchedPets = _user.pets.pets.where((p) => p.isHatched && p.hunger > 20);
-    return hatchedPets.isNotEmpty ? hatchedPets.first : null;
-  }
+  Pet? get activePet => _petBonus.activePetOf(_user);
 
   /// Get XP bonus multiplier from active pet (based on happiness)
   /// Happy pet (80+) = +10%, Content (50+) = +5%, Neutral (20+) = +2%, Sad = 0%
-  double getPetXpBonusMultiplier() {
-    final pet = activePet;
-    if (pet == null) return 1.0;
-    if (pet.happiness >= 80) return 1.10; // +10%
-    if (pet.happiness >= 50) return 1.05; // +5%
-    if (pet.happiness >= 20) return 1.02; // +2%
-    return 1.0;
-  }
+  double getPetXpBonusMultiplier() => _petBonus.multiplier(_user);
 
   /// Get bonus XP from pet (the actual bonus amount, not multiplier)
-  int getPetXpBonus(int baseXp) {
-    final pet = activePet;
-    if (pet == null) return 0;
-    final bonus = (baseXp * getPetXpBonusMultiplier()).round() - baseXp;
-    return bonus;
-  }
+  int getPetXpBonus(int baseXp) =>
+      _petBonus.bonusFor(user: _user, baseXp: baseXp);
 
   /// Deal damage to active boss when a habit is completed
-  /// Returns damage dealt, or 0 if no active boss
+  /// Returns damage dealt (positive), or a negative number if the boss
+  /// was defeated (legacy convention).
   Future<int> damageActiveBoss() async {
-    final activeBossId = _user.bossProgress.activeBossId;
-    if (activeBossId == null) return 0;
-
-    final boss = BossQuestLibrary.getBossById(activeBossId);
-    if (boss == null) return 0;
-
-    final damage = BossDamageCalculator.damage(
-      userLevel: _user.level,
+    final outcome = _boss.applyDamage(
+      user: _user,
       equipmentStrength: totalEquipmentStats.strength,
     );
-
-    final newHealth = (_user.bossProgress.bossCurrentHealth - damage).clamp(0, boss.maxHealth);
-    final bossDefeated = newHealth <= 0;
-
-    final updatedProgress = _user.bossProgress.copyWith(
-      bossCurrentHealth: newHealth,
-      lastDamagedAt: DateTime.now(),
-      defeatedBossIds: bossDefeated
-          ? [..._user.bossProgress.defeatedBossIds, activeBossId]
-          : _user.bossProgress.defeatedBossIds,
-      activeBossId: bossDefeated ? null : activeBossId,
-    );
-
-    _user = _user.copyWith(bossProgress: updatedProgress);
-
-    // Award boss defeat rewards if defeated
-    if (bossDefeated) {
-      _user = _user.copyWith(
-        gold: _user.gold + boss.goldReward,
-      );
-      await addXp(boss.xpReward);
+    if (!outcome.hasActiveBoss) return 0;
+    _user = outcome.profile!;
+    if (outcome.bossDefeated) {
+      final boss =
+          BossQuestLibrary.getBossById(outcome.defeatedBossId!);
+      if (boss != null) {
+        await addXp(boss.xpReward);
+      }
     }
-
     await _saveUser();
     notifyListeners();
-    return bossDefeated ? -damage : damage; // negative if defeated
+    return outcome.damageDealt;
   }
 
   /// Apply boss counter-damage (damagePerTick) to player when they return to the app.
   /// Boss damage is applied at most once per day (checked via lastBossDamageTickDate).
   /// Returns BossDamageResult with health lost, boss name, and death result if any.
   Future<BossDamageResult?> applyBossDamagePerTick() async {
-    final activeBossId = _user.bossProgress.activeBossId;
-    if (activeBossId == null) return null;
-
-    final boss = BossQuestLibrary.getBossById(activeBossId);
-    if (boss == null) return null;
-
-    // Cooldown: only apply boss tick damage once per day
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    if (_user.bossProgress.lastBossDamageTickDate != null) {
-      final lastTick = DateTime(
-        _user.bossProgress.lastBossDamageTickDate!.year,
-        _user.bossProgress.lastBossDamageTickDate!.month,
-        _user.bossProgress.lastBossDamageTickDate!.day,
-      );
-      if (lastTick.isAtSameMomentAs(today)) return null;
-    }
-
-    final healthLost = boss.damagePerTick;
-    if (healthLost <= 0) return null;
-
-    // Record the tick date BEFORE damage() since damage updates _user internally
-    _user = _user.copyWith(
-      bossProgress: _user.bossProgress.copyWith(
-        lastBossDamageTickDate: now,
-      ),
-    );
-
-    final deathResult = await damage(healthLost);
+    final tick = _boss.applyCounterAttackTick(user: _user, today: now);
+    if (tick == null) return null;
+    _user = tick.profile;
+    final deathResult = await damage(tick.healthLost);
     return BossDamageResult(
-      healthLost: healthLost,
-      bossName: boss.name,
+      healthLost: tick.healthLost,
+      bossName: tick.bossName,
       deathResult: deathResult,
     );
   }
 
   /// Record the date when missed-habit damage was last applied (once-per-day cooldown).
   Future<void> setLastMissedHabitDamageDate(DateTime date) async {
-    _user = _user.copyWith(lastMissedHabitDamageDate: date);
+    _user = _streak.recordMissedHabitDamageDate(user: _user, date: date);
     await _saveUser();
     notifyListeners();
   }
 
   /// Get current active boss
-  BossQuest? get activeBoss {
-    final id = _user.bossProgress.activeBossId;
-    if (id == null) return null;
-    return BossQuestLibrary.getBossById(id);
-  }
+  BossQuest? get activeBoss => _boss.activeBossOf(_user);
 
   /// Add gold to user
   Future<void> addGold(int amount) async {
@@ -574,24 +425,10 @@ class UserProvider extends ChangeNotifier {
 
   /// Claim daily reward
   Future<bool> claimDailyReward() async {
-    final progress = _user.dailyRewardProgress;
-    if (!progress.canClaimToday) return false;
-
-    // Check if streak is broken (missed a day) - reset to day 1
-    final effectiveStreak = progress.isStreakBroken ? 0 : progress.currentStreak;
-    final reward = DailyRewardSystem.getRewardForDay(effectiveStreak + 1);
-    if (reward == null) return false;
-
-    _user = _user.copyWith(
-      gold: _user.gold + reward.goldAmount,
-      dailyRewardProgress: progress.copyWith(
-        currentStreak: effectiveStreak + 1,
-        lastClaimedDate: DateTime.now(),
-        totalLifetimeClaims: progress.totalLifetimeClaims + 1,
-      ),
-    );
-
-    await addXp(reward.xpAmount);
+    final claim = _dailyReward.claimToday(user: _user);
+    if (!claim.claimed) return false;
+    _user = claim.profile;
+    await addXp(claim.reward!.xpAmount);
     await _saveUser();
     notifyListeners();
     return true;
@@ -599,16 +436,7 @@ class UserProvider extends ChangeNotifier {
 
   /// Update boss quest progress (merges with existing progress)
   Future<void> updateBossProgress(UserBossProgress newProgress) async {
-    _user = _user.copyWith(
-      bossProgress: _user.bossProgress.copyWith(
-        activeBossId: newProgress.activeBossId,
-        bossCurrentHealth: newProgress.bossCurrentHealth,
-        lastDamagedAt: newProgress.lastDamagedAt,
-        defeatedBossIds: newProgress.defeatedBossIds.isNotEmpty
-            ? newProgress.defeatedBossIds
-            : _user.bossProgress.defeatedBossIds,
-      ),
-    );
+    _user = _boss.mergeBossProgress(user: _user, newProgress: newProgress);
     await _saveUser();
     notifyListeners();
   }

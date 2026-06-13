@@ -17,20 +17,24 @@ class UserBossProgress {
   });
 
   UserBossProgress copyWith({
-    String? activeBossId,
+    Object? activeBossId = _sentinel,
     int? bossCurrentHealth,
     DateTime? lastDamagedAt,
     DateTime? lastBossDamageTickDate,
     List<String>? defeatedBossIds,
   }) {
     return UserBossProgress(
-      activeBossId: activeBossId ?? this.activeBossId,
+      activeBossId: identical(activeBossId, _sentinel)
+          ? this.activeBossId
+          : activeBossId as String?,
       bossCurrentHealth: bossCurrentHealth ?? this.bossCurrentHealth,
       lastDamagedAt: lastDamagedAt ?? this.lastDamagedAt,
       lastBossDamageTickDate: lastBossDamageTickDate ?? this.lastBossDamageTickDate,
       defeatedBossIds: defeatedBossIds ?? this.defeatedBossIds,
     );
   }
+
+  static const Object _sentinel = Object();
 
   Map<String, dynamic> toJson() => {
     'activeBossId': activeBossId,
