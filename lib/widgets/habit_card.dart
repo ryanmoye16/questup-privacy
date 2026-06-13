@@ -29,12 +29,15 @@ class HabitCard extends StatelessWidget {
     return IntrinsicHeight(
       child: Stack(
         children: [
-          // The card body is the "edit this quest" target. Mark it as a
-          // button for screen readers but explicitly *exclude* it from
-          // merging with the complete button's Semantics below.
+          // The card body is the "edit this quest" target. We use a
+          // Semantics wrapper with `onTap` so screen readers announce it
+          // as a separate "Edit Morning Walk" button, and so the
+          // accessibility tree exposes it as a button (which Flutter
+          // requires `button: true` + `onTap` together).
           Semantics(
             button: true,
             label: 'Edit ${habit.name}',
+            onTap: onTap,
             excludeSemantics: true,
             child: GestureDetector(
               onTap: onTap,

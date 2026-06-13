@@ -95,4 +95,48 @@ void main() {
       expect(completeTaps, 0, reason: 'complete button should NOT fire');
     },
   );
+
+  testWidgets(
+    'card has separate Mark complete and Edit semantics for screen readers',
+    (tester) async {
+      final habit = Habit(
+        name: 'Morning Walk',
+        description: 'A test habit',
+        type: HabitType.daily,
+        xpReward: 15,
+        streak: 0,
+        createdAt: DateTime(2026, 6, 1),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 350,
+                child: HabitCard(
+                  habit: habit,
+                  isCompletedToday: false,
+                  onComplete: () {},
+                  onTap: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // Both a "Mark complete" and an "Edit" button should be exposed
+      // separately in the semantics tree so screen readers can announce
+      // them as distinct actions.
+      expect(
+        find.bySemanticsLabel(RegExp(r'Mark complete: Morning Walk')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Edit Morning Walk'),
+        findsOneWidget,
+      );
+    },
+  );
 }
