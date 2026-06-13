@@ -66,8 +66,12 @@ service cloud.firestore {
                           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.invitedEmails
                               != null
                           && email in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.invitedEmails);
+      // A verified user can only create an invite *for themselves* (i.e. the
+      // document id must be their own email). This prevents a verified user
+      // from spamming invites to other people's inboxes.
       allow create: if request.auth != null
-                    && request.auth.token.email_verified == true;
+                    && request.auth.token.email_verified == true
+                    && request.auth.token.email == email;
       allow update, delete: if false;
     }
   }

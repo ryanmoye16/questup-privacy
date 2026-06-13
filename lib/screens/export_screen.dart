@@ -95,10 +95,27 @@ class DataExportService {
   }
 
   static String _escapeCSV(String value) {
-    if (value.contains(',') || value.contains('"') || value.contains('\n')) {
-      return '"${value.replaceAll('"', '""')}"';
+    // Defend against formula injection: if a cell starts with =, +, -, @,
+    // \t, or \r Excel/Sheets will interpret it as a formula. Prefix with a
+    // single quote to neutralize. See OWASP "CSV Injection".
+    var sanitized = value;
+    if (sanitized.isNotEmpty) {
+      final first = sanitized[0];
+      if (first == '=' ||
+          first == '+' ||
+          first == '-' ||
+          first == '@' ||
+          first == '\t' ||
+          first == '\r') {
+        sanitized = "'$sanitized";
+      }
     }
-    return value;
+    if (sanitized.contains(',') ||
+        sanitized.contains('"') ||
+        sanitized.contains('\n')) {
+      return '"${sanitized.replaceAll('"', '""')}"';
+    }
+    return sanitized;
   }
 }
 

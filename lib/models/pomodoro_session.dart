@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../constants/storage_keys.dart';
 
 enum PomodoroState { idle, working, onBreak, paused }
 
@@ -20,7 +21,7 @@ class PomodoroSession {
   final void Function()? onComplete;
   final void Function(int seconds)? onTick;
   
-  static const String _prefsKey = 'pomodoro_stats';
+  static const String _prefsKey = StorageKeys.pomodoroStats;
   
   PomodoroSession({
     this.workDuration = 25,

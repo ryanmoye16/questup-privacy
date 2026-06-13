@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/boss.dart';
 import '../providers/user_provider.dart';
 import '../theme/colors.dart';
+import '../utils/boss_damage_calculator.dart';
 
 class BossQuestScreen extends StatelessWidget {
   const BossQuestScreen({super.key});
@@ -239,7 +240,7 @@ class BossQuestScreen extends StatelessWidget {
                 const Text('⚔️', style: TextStyle(fontSize: 20)),
                 const SizedBox(width: 8),
                 Text(
-                  'Attack! (Deal ${_calculateDamage(userProvider.user.level)} damage)',
+                  'Attack! (Deal ${_calculateDamage(userProvider.user.level, userProvider.totalEquipmentStats.strength)} damage)',
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ],
@@ -466,8 +467,11 @@ class BossQuestScreen extends StatelessWidget {
     userProvider.updateBossProgress(newProgress);
   }
 
-  int _calculateDamage(int level) {
-    return 10 + (level * 2);
+  int _calculateDamage(int level, int strength) {
+    return BossDamageCalculator.damage(
+      userLevel: level,
+      equipmentStrength: strength,
+    );
   }
 
   void _dealDamageToBoss(BuildContext context, UserProvider userProvider) {
@@ -479,7 +483,10 @@ class BossQuestScreen extends StatelessWidget {
       return;
     }
 
-    final damage = _calculateDamage(userProvider.user.level);
+    final damage = _calculateDamage(
+      userProvider.user.level,
+      userProvider.totalEquipmentStats.strength,
+    );
     final newHealth = (userProvider.user.bossProgress.bossCurrentHealth - damage).clamp(0, boss.maxHealth);
 
     if (newHealth <= 0) {

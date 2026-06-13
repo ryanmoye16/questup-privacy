@@ -7,12 +7,14 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import '../models/models.dart';
 import '../services/cloud_sync_service.dart';
+import '../constants/storage_keys.dart';
+import '../constants/game_balance.dart';
 
 class HabitProvider extends ChangeNotifier {
   List<Habit> _habits = [];
   SharedPreferences? _prefs;
-  static const String _habitsKey = 'habits';
-  static const int _freeHabitLimit = 3; // Free users can have up to 3 habits
+  static const String _habitsKey = StorageKeys.habits;
+  static const int _freeHabitLimit = GameBalance.freeHabitLimit;
   Completer<void>? _loadCompleter;
 
   List<Habit> get habits => _habits;

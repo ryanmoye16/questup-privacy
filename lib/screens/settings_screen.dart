@@ -10,6 +10,7 @@ import '../services/reminder_service.dart';
 import '../services/sound_service.dart';
 import '../theme/colors.dart';
 import '../utils/haptics.dart';
+import '../constants/storage_keys.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -19,10 +20,10 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  static const String _notificationsKey = 'notifications_enabled';
-  static const String _reminderHourKey = 'reminder_hour';
-  static const String _reminderMinuteKey = 'reminder_minute';
-  static const String _soundKey = 'sound_enabled';
+  static const String _notificationsKey = StorageKeys.notificationsEnabled;
+  static const String _reminderHourKey = StorageKeys.reminderHour;
+  static const String _reminderMinuteKey = StorageKeys.reminderMinute;
+  static const String _soundKey = StorageKeys.soundEnabled;
 
   bool _notificationsEnabled = true;
   int _reminderHour = 9;

@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/models.dart';
+import '../constants/storage_keys.dart';
 
 /// Central cloud sync service for QuestUp
 /// Handles Firebase Auth, Firestore reads/writes, and cloud data merging
@@ -155,7 +157,13 @@ class CloudSyncService {
     }
   }
 
-  /// Sign out — clears the Firebase session entirely.
+  /// Sign out — clears the Firebase session and wipes all locally-cached
+  /// data (user profile, habits, quest chains, settings, premium status,
+  /// widget data, etc.) so the next user on the same device doesn't
+  /// inherit the previous user's state. The providers hold in-memory copies
+  /// that are replaced on the next app launch when the onboarding flow
+  /// re-creates them.
+  ///
   /// The app will show the auth screen; anonymous mode is not re-created
   /// automatically. This gives users a proper "signed out" state.
   static Future<void> signOut() async {
@@ -163,6 +171,14 @@ class CloudSyncService {
       await _instance._auth?.signOut();
     } catch (e) {
       debugPrint('Sign out failed: $e');
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final key in StorageKeys.all) {
+        await prefs.remove(key);
+      }
+    } catch (e) {
+      debugPrint('Failed to clear local data on sign out: $e');
     }
   }
 

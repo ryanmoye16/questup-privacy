@@ -537,11 +537,14 @@ class _PremiumScreenState extends State<PremiumScreen> {
     );
   }
 
-  void _handleLifetimePurchase(BuildContext context) async {
-    // Show loading
+  Future<void> _handleLifetimePurchase(BuildContext context) async {
+    // Show loading — barrierDismissible is false so the user can't tap
+    // outside to dismiss while the purchase is in flight (which would
+    // break the state machine: the next pop() would dismiss a different
+    // screen rather than the loading dialog).
     showDialog(
       context: context,
-      barrierDismissible: true,
+      barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         content: Row(
           children: [
@@ -587,11 +590,14 @@ class _PremiumScreenState extends State<PremiumScreen> {
     }
   }
 
-  void _handleSubscription(BuildContext context) async {
-    // Show loading
+  Future<void> _handleSubscription(BuildContext context) async {
+    // Show loading — barrierDismissible is false so the user can't tap
+    // outside to dismiss while the purchase is in flight (which would
+    // break the state machine: the next pop() would dismiss a different
+    // screen rather than the loading dialog).
     showDialog(
       context: context,
-      barrierDismissible: true,
+      barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         content: Row(
           children: [

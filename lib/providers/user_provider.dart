@@ -12,6 +12,9 @@ import '../services/achievement_service.dart';
 import '../services/cloud_sync_service.dart';
 import '../services/inventory_service.dart';
 import '../services/pet_service.dart';
+import '../utils/boss_damage_calculator.dart';
+import '../utils/input_validation.dart';
+import '../constants/storage_keys.dart';
 
 class UserProvider extends ChangeNotifier {
   UserProfile _user = UserProfile();
@@ -19,7 +22,7 @@ class UserProvider extends ChangeNotifier {
   final InventoryService _inventory = const InventoryService();
   final PetService _pets = const PetService();
   SharedPreferences? _prefs;
-  static const String _userKey = 'user_profile';
+  static const String _userKey = StorageKeys.userProfile;
 
   UserProfile get user => _user;
 
@@ -320,7 +323,9 @@ class UserProvider extends ChangeNotifier {
   }
 
   Future<void> updateDisplayName(String name) async {
-    _user = _user.copyWith(displayName: name);
+    final cleaned = InputValidation.sanitizeDisplayName(name);
+    if (cleaned.isEmpty) return;
+    _user = _user.copyWith(displayName: cleaned);
     await _saveUser();
     notifyListeners();
   }
@@ -474,11 +479,10 @@ class UserProvider extends ChangeNotifier {
     final boss = BossQuestLibrary.getBossById(activeBossId);
     if (boss == null) return 0;
 
-    // Calculate damage: base + level bonus + equipment strength bonus
-    final baseDamage = 10;
-    final levelBonus = _user.level * 2;
-    final equipmentBonus = (totalEquipmentStats.strength * 0.5).round();
-    final damage = baseDamage + levelBonus + equipmentBonus;
+    final damage = BossDamageCalculator.damage(
+      userLevel: _user.level,
+      equipmentStrength: totalEquipmentStats.strength,
+    );
 
     final newHealth = (_user.bossProgress.bossCurrentHealth - damage).clamp(0, boss.maxHealth);
     final bossDefeated = newHealth <= 0;

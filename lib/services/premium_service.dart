@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'cloud_sync_service.dart';
 import 'revenuecat_service.dart';
+import '../constants/storage_keys.dart';
 
 /// Premium tier management for QuestUp Pro
 ///
@@ -18,9 +19,9 @@ class PremiumService extends ChangeNotifier {
   factory PremiumService() => _instance;
   PremiumService._();
 
-  static const String _tierKey = 'premium_tier';
-  static const String _purchaseTypeKey = 'purchase_type';
-  static const String _premiumSinceKey = 'premium_since';
+  static const String _tierKey = StorageKeys.premiumTier;
+  static const String _purchaseTypeKey = StorageKeys.purchaseType;
+  static const String _premiumSinceKey = StorageKeys.premiumSince;
 
   // Tier: free = 0, premium = 1
   int _tier = 0;

@@ -149,7 +149,12 @@ class _QuestUpAppState extends State<QuestUpApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.detached || state == AppLifecycleState.paused) {
+    // Only dispose when the process is actually being torn down (`detached`).
+    // Doing this on `paused` is too aggressive — it fires every time the
+    // user switches apps, pulls down notifications, or gets a phone call,
+    // and would cancel the auth listener such that cross-device sign-out
+    // and token refreshes aren't detected until the next cold start.
+    if (state == AppLifecycleState.detached) {
       CloudSyncService.dispose();
       WidgetService.dispose();
     }

@@ -5,6 +5,7 @@ import '../router.dart';
 import '../services/premium_service.dart';
 import '../theme/colors.dart';
 import '../utils/haptics.dart';
+import '../utils/input_validation.dart';
 
 class SocialCirclesScreen extends StatefulWidget {
   const SocialCirclesScreen({super.key});
@@ -27,9 +28,11 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
 
   Future<void> _addBuddy() async {
     final email = _emailController.text.trim();
-    if (email.isEmpty) {
+    final emailError = InputValidation.validateEmail(email);
+    if (emailError != null) {
+      Haptics.error();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your buddy\'s email')),
+        SnackBar(content: Text(emailError)),
       );
       return;
     }

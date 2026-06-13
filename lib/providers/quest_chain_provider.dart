@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/quest_chain.dart';
+import '../constants/storage_keys.dart';
 
 class QuestChainProvider extends ChangeNotifier {
   List<QuestChain> _activeQuests = [];
@@ -24,8 +25,8 @@ class QuestChainProvider extends ChangeNotifier {
     notifyListeners();
 
     final prefs = await SharedPreferences.getInstance();
-    final activeJson = prefs.getStringList('activeQuestChains') ?? [];
-    final completedJson = prefs.getStringList('completedQuestChains') ?? [];
+    final activeJson = prefs.getStringList(StorageKeys.activeQuestChains) ?? [];
+    final completedJson = prefs.getStringList(StorageKeys.completedQuestChains) ?? [];
 
     _activeQuests = activeJson.map((j) => QuestChain.fromJson(jsonDecode(j))).toList();
     _completedQuests = completedJson.map((j) => QuestChain.fromJson(jsonDecode(j))).toList();
@@ -37,11 +38,11 @@ class QuestChainProvider extends ChangeNotifier {
   Future<void> _saveQuests() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
-      'activeQuestChains',
+      StorageKeys.activeQuestChains,
       _activeQuests.map((q) => jsonEncode(q.toJson())).toList(),
     );
     await prefs.setStringList(
-      'completedQuestChains',
+      StorageKeys.completedQuestChains,
       _completedQuests.map((q) => jsonEncode(q.toJson())).toList(),
     );
   }

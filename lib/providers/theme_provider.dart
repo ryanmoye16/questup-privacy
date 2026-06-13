@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/colors.dart';
+import '../constants/storage_keys.dart';
 
 class _ThemeColors {
   final Color primary;
@@ -37,8 +38,8 @@ class ThemeProvider extends ChangeNotifier {
   Future<void> init() async {
     if (_initialized) return;
     final prefs = await SharedPreferences.getInstance();
-    _isDarkMode = prefs.getBool('dark_mode') ?? false;
-    _selectedTheme = prefs.getString('selected_theme') ?? 'epic';
+    _isDarkMode = prefs.getBool(StorageKeys.darkMode) ?? false;
+    _selectedTheme = prefs.getString(StorageKeys.selectedTheme) ?? 'epic';
     _initialized = true;
     notifyListeners();
   }
@@ -46,7 +47,7 @@ class ThemeProvider extends ChangeNotifier {
   Future<void> toggleTheme() async {
     _isDarkMode = !_isDarkMode;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('dark_mode', _isDarkMode);
+    await prefs.setBool(StorageKeys.darkMode, _isDarkMode);
     SystemChrome.setSystemUIOverlayStyle(
       _isDarkMode
           ? SystemUiOverlayStyle.light.copyWith(
@@ -64,7 +65,7 @@ class ThemeProvider extends ChangeNotifier {
   Future<void> selectTheme(String theme) async {
     _selectedTheme = theme;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('selected_theme', theme);
+    await prefs.setString(StorageKeys.selectedTheme, theme);
     notifyListeners();
   }
 
