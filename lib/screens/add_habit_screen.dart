@@ -106,6 +106,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   }
 
   Widget _buildNameField() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -120,10 +121,11 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         const SizedBox(height: 8),
         TextFormField(
           controller: _nameController,
+          style: TextStyle(color: AppColors.forTextPrimary(context)),
           decoration: InputDecoration(
             hintText: 'e.g., Morning workout, Read 30 pages...',
             filled: true,
-            fillColor: AppColors.cardBackground,
+            fillColor: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -145,6 +147,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   }
 
   Widget _buildDescriptionField() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -160,10 +163,11 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         TextFormField(
           controller: _descriptionController,
           maxLines: 3,
+          style: TextStyle(color: AppColors.forTextPrimary(context)),
           decoration: InputDecoration(
             hintText: 'Add details about this quest...',
             filled: true,
-            fillColor: AppColors.cardBackground,
+            fillColor: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -232,13 +236,16 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     required Color color,
   }) {
     final isSelected = _selectedType == type;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () => setState(() => _selectedType = type),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.15) : AppColors.cardBackground,
+          color: isSelected
+              ? color.withValues(alpha: 0.15)
+              : (isDark ? AppColors.parchmentCardDark : AppColors.cardBackground),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? color : Colors.transparent,
@@ -286,7 +293,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
               child: _buildPriorityOption(
                 priority: HabitPriority.low,
                 label: 'Low',
-                color: AppColors.textSecondary,
+                color: AppColors.forTextSecondary(context),
               ),
             ),
             const SizedBox(width: 12),
@@ -317,13 +324,16 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     required Color color,
   }) {
     final isSelected = _selectedPriority == priority;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () => setState(() => _selectedPriority = priority),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.15) : AppColors.cardBackground,
+          color: isSelected
+              ? color.withValues(alpha: 0.15)
+              : (isDark ? AppColors.parchmentCardDark : AppColors.cardBackground),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? color : Colors.transparent,
