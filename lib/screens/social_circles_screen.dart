@@ -4,6 +4,7 @@ import '../services/accountability_service.dart';
 import '../router.dart';
 import '../services/premium_service.dart';
 import '../theme/colors.dart';
+import '../utils/haptics.dart';
 
 class SocialCirclesScreen extends StatefulWidget {
   const SocialCirclesScreen({super.key});
@@ -49,10 +50,12 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 
     if (result?['error'] != null) {
+      Haptics.error();
       scaffoldMessenger.showSnackBar(
         SnackBar(content: Text(result!['error'])),
       );
     } else if (result?['invite_sent'] == true) {
+      Haptics.success();
       _emailController.clear();
       scaffoldMessenger.showSnackBar(
         SnackBar(content: Text(
@@ -60,6 +63,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
         )),
       );
     } else {
+      Haptics.success();
       _emailController.clear();
       scaffoldMessenger.showSnackBar(
         SnackBar(content: Text('Buddy added!')),
@@ -70,6 +74,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
   }
 
   Future<void> _removeBuddy(String buddyId) async {
+    Haptics.heavy();
     await context.read<AccountabilityService>().removeBuddy(buddyId);
   }
 

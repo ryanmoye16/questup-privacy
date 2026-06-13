@@ -6,6 +6,7 @@ import '../models/habit_template.dart' show HabitTemplate;
 import '../router.dart';
 import '../theme/colors.dart';
 import '../services/premium_service.dart';
+import '../utils/haptics.dart';
 
 class AddHabitScreen extends StatefulWidget {
   final Habit? habit;
@@ -522,14 +523,17 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   }
 
   void _saveHabit(BuildContext context) {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      Haptics.error();
+      return;
+    }
 
     final provider = context.read<HabitProvider>();
 
     if (isEditing) {
       final updated = widget.habit!.copyWith(
-        name: _nameController.text,
-        description: _descriptionController.text,
+        name: _nameController.text.trim(),
+        description: _descriptionController.text.trim(),
         type: _selectedType,
         priority: _selectedPriority,
         xpReward: _xpReward,
@@ -546,8 +550,8 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         return;
       }
       final habit = Habit(
-        name: _nameController.text,
-        description: _descriptionController.text,
+        name: _nameController.text.trim(),
+        description: _descriptionController.text.trim(),
         type: _selectedType,
         priority: _selectedPriority,
         xpReward: _xpReward,
@@ -558,10 +562,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       provider.addHabit(habit);
     }
 
+    Haptics.success();
     Navigator.pop(context);
   }
 
   void _showHabitLimitDialog(BuildContext context) {
+    Haptics.tap();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
