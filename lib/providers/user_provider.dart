@@ -4,15 +4,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
 import '../models/achievements.dart';
 import '../models/progression.dart';
-import '../models/season.dart';
 import '../models/inventory.dart';
 import '../models/pets.dart';
 import '../models/boss.dart';
 import '../models/rewards.dart';
+import '../services/achievement_service.dart';
 import '../services/cloud_sync_service.dart';
 
 class UserProvider extends ChangeNotifier {
   UserProfile _user = UserProfile();
+  final AchievementService _achievements = const AchievementService();
   SharedPreferences? _prefs;
   static const String _userKey = 'user_profile';
 
@@ -271,113 +272,47 @@ class UserProvider extends ChangeNotifier {
   }
 
   Future<List<String>> checkAndAwardTimeAchievements() async {
-    final newAchievements = <String>[];
-    final allAchievements = AchievementDefinitions.all;
-    
-    for (final achievement in allAchievements) {
-      if (!_user.achievements.contains(achievement.id)) {
-        bool shouldAward = false;
-        
-        if (achievement.type == AchievementType.streak) {
-          if (_user.longestStreak >= achievement.requirement) {
-            shouldAward = true;
-          }
-        }
-        
-        if (achievement.type == AchievementType.level) {
-          if (_user.level >= achievement.requirement) {
-            shouldAward = true;
-          }
-        }
-        
-        if (shouldAward) {
-          _user = _user.copyWith(
-            achievements: [..._user.achievements, achievement.id],
-          );
-          await addXp(achievement.xpReward);
-          newAchievements.add(achievement.id);
-        }
-      }
-    }
-    
-    if (newAchievements.isNotEmpty) {
-      await _saveUser();
-      notifyListeners();
-    }
-    
-    return newAchievements;
+    final ids = _achievements.checkTimeBased(_user);
+    return _awardAchievements(ids);
   }
 
   /// Check and award season achievements based on current completion count.
   Future<List<String>> checkSeasonAchievements(int seasonCompletions, String seasonId) async {
-    if (seasonCompletions == 0) return [];
-    final newAchievements = <String>[];
-    final season = SeasonDefinitions.currentSeason();
-    if (season.id != seasonId) return [];
-
-    for (final achId in season.seasonAchievements) {
-      if (_user.achievements.contains(achId)) continue;
-      final ach = AchievementDefinitions.getById(achId);
-      if (ach != null && seasonCompletions >= ach.requirement) {
-        _user = _user.copyWith(
-          achievements: [..._user.achievements, achId],
-        );
-        await addXp(ach.xpReward);
-        newAchievements.add(achId);
-      }
-    }
-
-    if (newAchievements.isNotEmpty) {
-      await _saveUser();
-      notifyListeners();
-    }
-    return newAchievements;
+    final ids = _achievements.checkSeason(_user, seasonCompletions, seasonId);
+    return _awardAchievements(ids);
   }
 
   Future<List<String>> checkPerfectDayAchievements(
       List<Habit> allHabits, int completedToday) async {
-    final newAchievements = <String>[];
-
-    // Only check if all habits for today are done
-    final scheduledToday = allHabits
-        .where((h) => !h.isArchived && h.shouldShowToday())
-        .length;
-
-    if (scheduledToday > 0 && completedToday >= scheduledToday) {
-      // Perfect day earned!
-      final perfDayAch = AchievementDefinitions.getById('perfect_day');
-      if (perfDayAch != null && !_user.achievements.contains('perfect_day')) {
-        _user = _user.copyWith(
-          achievements: [..._user.achievements, 'perfect_day'],
-        );
-        await addXp(perfDayAch.xpReward);
-        newAchievements.add('perfect_day');
-      }
-
-      // Week of perfection: count how many perfect days we have now
-      // Track via stats map
-      final currentPerfectDays = _user.stats['perfectDays'] ?? 0;
-      final newPerfectCount = currentPerfectDays + 1;
+    final result = _achievements.checkPerfectDay(_user, allHabits, completedToday);
+    if (result.newPerfectDayCount != (_user.stats['perfectDays'] ?? 0)) {
       _user = _user.copyWith(
-        stats: {..._user.stats, 'perfectDays': newPerfectCount},
+        stats: {..._user.stats, 'perfectDays': result.newPerfectDayCount},
       );
       await _saveUser();
-
-      // Check week_perfect
-      final weekAch = AchievementDefinitions.getById('week_perfect');
-      if (weekAch != null && !_user.achievements.contains('week_perfect')) {
-        if (newPerfectCount >= weekAch.requirement) {
-          _user = _user.copyWith(
-            achievements: [..._user.achievements, 'week_perfect'],
-          );
-          await addXp(weekAch.xpReward);
-          newAchievements.add('week_perfect');
-        }
-      }
-      notifyListeners();
     }
+    return _awardAchievements(result.newAchievements);
+  }
 
-    return newAchievements;
+  /// Internal: write the given achievement IDs to the user, award their XP,
+  /// save, and notify. Returns the list that was actually awarded.
+  Future<List<String>> _awardAchievements(List<String> ids) async {
+    if (ids.isEmpty) return const [];
+    final awarded = <String>[];
+    for (final id in ids) {
+      if (_user.achievements.contains(id)) continue;
+      _user = _user.copyWith(
+        achievements: [..._user.achievements, id],
+      );
+      final ach = _achievements.lookup(id);
+      if (ach != null) {
+        await addXp(ach.xpReward);
+      }
+      awarded.add(id);
+    }
+    await _saveUser();
+    notifyListeners();
+    return awarded;
   }
 
   Future<void> updateDisplayName(String name) async {
