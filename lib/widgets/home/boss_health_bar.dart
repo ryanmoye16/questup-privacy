@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/boss.dart';
 import '../../providers/user_provider.dart';
-import '../../screens/boss_quest_screen.dart';
+import '../../router.dart';
 import '../../theme/colors.dart';
 
 /// Active boss health bar. Renders nothing if no boss is active.
@@ -25,10 +25,7 @@ class BossHealthBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const BossQuestScreen()),
-      ),
+      onTap: () => context.pushNamed(RouteName.bossQuest),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(

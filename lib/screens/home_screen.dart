@@ -22,9 +22,9 @@ import '../widgets/home/quick_stats_row.dart';
 import '../widgets/season_banner.dart';
 import '../widgets/streak_banner.dart';
 import '../widgets/xp_bar.dart';
+import '../router.dart';
 import '../services/season_service.dart';
 import 'add_habit_screen.dart';
-import 'season_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -237,10 +237,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   void _openSeasonScreen(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const SeasonScreen()),
-    );
+    context.pushNamed(RouteName.season);
   }
 
   void _editHabit(BuildContext context, Habit habit) {

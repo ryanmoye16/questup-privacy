@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/accountability_service.dart';
+import '../router.dart';
 import '../services/premium_service.dart';
 import '../theme/colors.dart';
-import 'premium_screen.dart';
 
 class SocialCirclesScreen extends StatefulWidget {
   const SocialCirclesScreen({super.key});
@@ -102,7 +102,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumScreen()));
+              context.pushNamed(RouteName.premium);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.xpGold,

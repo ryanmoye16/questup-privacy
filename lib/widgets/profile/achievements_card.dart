@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/achievements.dart';
 import '../../providers/user_provider.dart';
-import '../../screens/achievements_screen.dart';
+import '../../router.dart';
 import '../../theme/colors.dart';
 
 /// Card showing a wrap of unlocked + first few locked achievements.
@@ -67,10 +67,7 @@ class AchievementsCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             TextButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AchievementsScreen()),
-              ),
+              onPressed: () => context.pushNamed(RouteName.achievements),
               child: Text(
                 'View All Achievements',
                 style: TextStyle(color: AppColors.limeGreen),

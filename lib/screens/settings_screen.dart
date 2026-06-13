@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../providers/user_provider.dart';
-import '../providers/theme_provider.dart';
 import '../providers/habit_provider.dart';
+import '../providers/theme_provider.dart';
+import '../providers/user_provider.dart';
+import '../router.dart';
 import '../services/notification_service.dart';
-import '../services/sound_service.dart';
 import '../services/reminder_service.dart';
-import 'export_screen.dart';
+import '../services/sound_service.dart';
 import '../theme/colors.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -155,12 +155,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             icon: Icons.download,
             title: 'Export Data',
             subtitle: 'Download your habits and progress as CSV',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ExportScreen()),
-              );
-            },
+            onTap: () => context.pushNamed(RouteName.export),
           ),
           _buildSettingTile(context, 
             icon: Icons.info,

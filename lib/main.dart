@@ -121,15 +121,15 @@ class _QuestUpAppState extends State<QuestUpApp> with WidgetsBindingObserver {
           builder: (context, userProvider, _) {
             // Show onboarding only if user hasn't completed it
             final showOnboarding = !userProvider.hasCompletedOnboarding;
-            
+
             return MaterialApp(
               title: 'QuestUp',
               debugShowCheckedModeBanner: false,
               theme: themeProvider.lightTheme,
               darkTheme: themeProvider.darkTheme,
               themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-              home: showOnboarding 
-                  ? const OnboardingScreen() 
+              home: showOnboarding
+                  ? const OnboardingScreen()
                   : const MainNavigation(),
             );
           },
