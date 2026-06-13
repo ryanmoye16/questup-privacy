@@ -3,6 +3,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 import '../../providers/user_provider.dart';
 import '../../services/cloud_sync_service.dart';
+import '../../services/snackbar_service.dart';
 import '../../theme/colors.dart';
 
 /// Modal for creating an account or linking an anonymous one to a real
@@ -118,12 +119,7 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
   }
 
   void _showSuccess(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    SnackBars.success(context, message);
   }
 
   @override

@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:intl/intl.dart';
 import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
+import '../services/snackbar_service.dart';
 import '../theme/colors.dart';
 
 class DataExportService {
@@ -238,9 +239,7 @@ class _ExportScreenState extends State<ExportScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e')),
-        );
+        SnackBars.error(context, 'Export failed: $e');
       }
     }
   }
@@ -255,9 +254,7 @@ class _ExportScreenState extends State<ExportScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e')),
-        );
+        SnackBars.error(context, 'Export failed: $e');
       }
     }
   }
@@ -278,9 +275,7 @@ class _ExportScreenState extends State<ExportScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e')),
-        );
+        SnackBars.error(context, 'Export failed: $e');
       }
     }
   }

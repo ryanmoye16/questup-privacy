@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/quest_chain_provider.dart';
 import '../providers/user_provider.dart';
 import '../models/quest_chain.dart';
+import '../services/snackbar_service.dart';
 import '../theme/colors.dart';
 import '../utils/haptics.dart';
 
@@ -331,20 +332,7 @@ class QuestChainDetailScreen extends StatelessWidget {
   }
 
   void _showXpSnackbar(BuildContext context, int xp) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.star, color: AppColors.xpGold),
-            const SizedBox(width: 8),
-            Text('+$xp XP earned!'),
-          ],
-        ),
-        backgroundColor: AppColors.levelPurple,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+    SnackBars.xpEarned(context, xp);
   }
 
   void _showAbandonDialog(BuildContext context, QuestChain quest) {

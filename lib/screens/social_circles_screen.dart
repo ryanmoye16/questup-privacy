@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/accountability_service.dart';
 import '../router.dart';
 import '../services/premium_service.dart';
+import '../services/snackbar_service.dart';
 import '../theme/colors.dart';
 import '../utils/haptics.dart';
 import '../utils/input_validation.dart';
@@ -31,9 +32,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
     final emailError = InputValidation.validateEmail(email);
     if (emailError != null) {
       Haptics.error();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(emailError)),
-      );
+      SnackBars.error(context, emailError);
       return;
     }
 

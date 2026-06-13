@@ -7,6 +7,7 @@ import '../providers/user_provider.dart';
 import '../router.dart';
 import '../services/notification_service.dart';
 import '../services/reminder_service.dart';
+import '../services/snackbar_service.dart';
 import '../services/sound_service.dart';
 import '../theme/colors.dart';
 import '../utils/haptics.dart';
@@ -337,15 +338,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (context.mounted) {
                 Navigator.pop(context); // Close dialog
                 Navigator.pop(context); // Close settings
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text(
-                      'Progress reset. Start fresh!',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                    backgroundColor: AppColors.fireRed,
-                  ),
-                );
+                SnackBars.error(context, 'Progress reset. Start fresh!');
               }
             },
             style: ElevatedButton.styleFrom(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:questup/models/boss.dart';
-import 'package:questup/models/models.dart';
 import 'package:questup/widgets/boss/active_boss_card.dart';
 import 'package:questup/widgets/boss/boss_list_item.dart';
 

@@ -6,6 +6,7 @@ import '../providers/user_provider.dart';
 import '../theme/colors.dart';
 import '../main_navigation.dart';
 import '../services/premium_service.dart';
+import '../services/snackbar_service.dart';
 import 'auth_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -524,12 +525,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
             child: ElevatedButton(
               onPressed: () {
                 if (_currentPage == 1 && _nameController.text.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Please enter your name'),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
+                  SnackBars.error(context, 'Please enter your name');
                   return;
                 }
                 if (_currentPage < 4) {

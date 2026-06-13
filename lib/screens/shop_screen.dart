@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/inventory.dart';
 import '../providers/user_provider.dart';
+import '../services/snackbar_service.dart';
 import '../theme/colors.dart';
 
 class ShopScreen extends StatefulWidget {
@@ -556,16 +557,11 @@ class _ShopScreenState extends State<ShopScreen> with SingleTickerProviderStateM
                         } else {
                           // Show why purchase failed
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  item.levelRequired > userLevel
-                                      ? 'Reach level ${item.levelRequired} to buy this item'
-                                      : 'Not enough gold',
-                                ),
-                                behavior: SnackBarBehavior.floating,
-                                backgroundColor: AppColors.healthRed,
-                              ),
+                            SnackBars.error(
+                              context,
+                              item.levelRequired > userLevel
+                                  ? 'Reach level ${item.levelRequired} to buy this item'
+                                  : 'Not enough gold',
                             );
                           }
                         }
