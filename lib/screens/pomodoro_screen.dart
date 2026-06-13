@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/pomodoro_session.dart';
 import '../models/models.dart';
+import '../constants/game_balance.dart';
 import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../theme/colors.dart';
@@ -56,13 +57,11 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
   void _onPhaseComplete() {
     if (_linkedToHabit && _linkedHabitId != null) {
       final userProvider = context.read<UserProvider>();
-      // Award XP based on session duration (25 min default = 25 XP base)
-      // Longer sessions give more XP
-      final minutesWorked = _session.workDuration ~/ 60;
-      final xpReward = (minutesWorked * 2).clamp(5, 50);
+      final xpReward = (_session.workDuration * GameBalance.pomodoroXpPerMinute)
+          .clamp(GameBalance.pomodoroXpFloor, GameBalance.pomodoroXpCeiling);
       userProvider.addXp(xpReward);
     }
-    setState(() {});
+    if (mounted) setState(() {});
   }
   
   void _startFocus() {

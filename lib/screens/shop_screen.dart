@@ -187,7 +187,7 @@ class _ShopScreenState extends State<ShopScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildItemCard(Item item, bool isOwned, bool isEquipped, bool isDark, UserProvider userProvider) {
-    final rarityColor = _getRarityColor(item.rarity);
+    final rarityColor = item.rarity.color;
 
     return GestureDetector(
       onTap: () => _showItemDetails(item, isOwned, isEquipped, isDark, userProvider),
@@ -329,7 +329,7 @@ class _ShopScreenState extends State<ShopScreen> with SingleTickerProviderStateM
           color: isDark ? AppColors.parchmentCardDark : AppColors.parchmentCardLight,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: _getRarityColor(item.rarity).withValues(alpha: 0.3),
+            color: item.rarity.color.withValues(alpha: 0.3),
           ),
         ),
         child: Column(
@@ -380,7 +380,7 @@ class _ShopScreenState extends State<ShopScreen> with SingleTickerProviderStateM
   }
 
   void _showItemDetails(Item item, bool isOwned, bool isEquipped, bool isDark, UserProvider userProvider) {
-    final rarityColor = _getRarityColor(item.rarity);
+    final rarityColor = item.rarity.color;
     final userLevel = userProvider.user.level;
     final meetsLevelRequirement = item.levelRequired <= userLevel;
     final canAfford = item.buyPrice <= userProvider.user.gold;
@@ -756,18 +756,4 @@ class _ShopScreenState extends State<ShopScreen> with SingleTickerProviderStateM
     );
   }
 
-  Color _getRarityColor(ItemRarity rarity) {
-    switch (rarity) {
-      case ItemRarity.common:
-        return Colors.grey;
-      case ItemRarity.uncommon:
-        return AppColors.emerald;
-      case ItemRarity.rare:
-        return Colors.blue;
-      case ItemRarity.legendary:
-        return Colors.purple;
-      case ItemRarity.mythic:
-        return Colors.orange;
-    }
-  }
 }

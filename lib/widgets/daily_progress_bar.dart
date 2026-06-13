@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/habit_provider.dart';
 import '../theme/colors.dart';
-import 'custom_icons.dart';
+import 'icons/icons.dart';
 
 /// Shows today's completion progress as a filled bar with "3/5 done" label.
 class DailyProgressBar extends StatelessWidget {

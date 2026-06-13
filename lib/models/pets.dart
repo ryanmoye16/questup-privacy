@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 enum PetType {
@@ -79,6 +80,18 @@ extension PetRarityExtension on PetRarity {
       case PetRarity.rare: return 35;
       case PetRarity.legendary: return 50;
       case PetRarity.mythic: return 75;
+    }
+  }
+}
+
+extension PetRarityColorExtension on PetRarity {
+  Color get color {
+    switch (this) {
+      case PetRarity.common: return const Color(0xFF9CA3AF);
+      case PetRarity.uncommon: return const Color(0xFF10B981);
+      case PetRarity.rare: return const Color(0xFF3B82F6);
+      case PetRarity.legendary: return const Color(0xFFA855F7);
+      case PetRarity.mythic: return const Color(0xFFF97316);
     }
   }
 }
@@ -190,13 +203,6 @@ class Pet {
     if (hatchTime == null) return false;
     return DateTime.now().isAfter(hatchTime!);
   }
-
-  int get happinessLevel {
-    if (happiness >= 80) return 3;
-    if (happiness >= 50) return 2;
-    if (happiness >= 20) return 1;
-    return 0;
-  }
 }
 
 // Pet eggs that can be purchased and hatched
@@ -271,14 +277,6 @@ class PetLibrary {
     // Mythic egg
     PetEgg(id: 'egg_mythic', name: 'Mythical Egg', icon: '🥚✨', type: PetType.shadow, rarity: PetRarity.mythic, buyPrice: 1000),
   ];
-
-  static PetEgg? getEggById(String id) {
-    try {
-      return eggs.firstWhere((egg) => egg.id == id);
-    } catch (_) {
-      return null;
-    }
-  }
 
   static Pet createPetFromEgg(PetEgg egg) {
     final petNames = _petNamesForType(egg.type, egg.rarity);

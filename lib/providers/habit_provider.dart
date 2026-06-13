@@ -253,96 +253,6 @@ class HabitProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Adds habits with realistic completion history for screenshots/demo.
-  /// Safe to call multiple times — won't add if habits already exist.
-  Future<void> addScreenshotHabits() async {
-    if (_habits.isNotEmpty) return;
-    final now = DateTime.now();
-
-    // Generate completion history ending TODAY (so screenshots show activity)
-    List<DateTime> makeHistory(int streakDays) {
-      return List.generate(streakDays, (i) {
-        // Last entry is today, work backwards
-        final daysAgo = streakDays - 1 - i;
-        return DateTime(now.year, now.month, now.day - daysAgo);
-      });
-    }
-
-    final screenshotHabits = [
-      Habit(
-        name: 'Morning Workout',
-        description: '30-minute workout to start the day strong',
-        type: HabitType.daily,
-        priority: HabitPriority.high,
-        xpReward: 25,
-        createdAt: now.subtract(const Duration(days: 30)),
-        tags: ['health', 'fitness'],
-        streak: 14,
-        totalCompletions: 14,
-        lastCompleted: now,
-        completionHistory: makeHistory(14),
-      ),
-      Habit(
-        name: 'Read 30 Minutes',
-        description: 'Read a book or article for at least 30 minutes',
-        type: HabitType.daily,
-        priority: HabitPriority.medium,
-        xpReward: 20,
-        createdAt: now.subtract(const Duration(days: 20)),
-        tags: ['learning', 'mind'],
-        streak: 8,
-        totalCompletions: 8,
-        lastCompleted: now,
-        completionHistory: makeHistory(8),
-      ),
-      Habit(
-        name: 'Drink 8 Glasses of Water',
-        description: 'Stay hydrated throughout the day',
-        type: HabitType.daily,
-        priority: HabitPriority.low,
-        xpReward: 10,
-        createdAt: now.subtract(const Duration(days: 15)),
-        tags: ['health', 'wellness'],
-        streak: 10,
-        totalCompletions: 10,
-        lastCompleted: now,
-        completionHistory: makeHistory(10),
-      ),
-      Habit(
-        name: 'Meditate',
-        description: '10-minute mindfulness or meditation session',
-        type: HabitType.daily,
-        priority: HabitPriority.medium,
-        xpReward: 15,
-        createdAt: now.subtract(const Duration(days: 7)),
-        tags: ['mind', 'wellness'],
-        streak: 4,
-        totalCompletions: 4,
-        lastCompleted: now,
-        completionHistory: makeHistory(4),
-      ),
-      Habit(
-        name: 'Weekly Review',
-        description: 'Review the week and plan ahead',
-        type: HabitType.weekly,
-        priority: HabitPriority.high,
-        xpReward: 30,
-        createdAt: now.subtract(const Duration(days: 60)),
-        tags: ['productivity', 'planning'],
-        streak: 3,
-        totalCompletions: 3,
-        lastCompleted: now,
-        completionHistory: makeHistory(3),
-      ),
-    ];
-
-    for (final habit in screenshotHabits) {
-      _habits.add(habit);
-    }
-    await _saveHabits();
-    notifyListeners();
-  }
-
   Future<void> updateHabit(Habit habit) async {
     final index = _habits.indexWhere((h) => h.id == habit.id);
     if (index != -1) {
@@ -508,16 +418,6 @@ class HabitProvider extends ChangeNotifier {
     }
   }
 
-  /// Check if habit is on track for flexible schedule this week
-  bool isHabitOnTrack(String habitId) {
-    try {
-      final habit = _habits.firstWhere((h) => h.id == habitId);
-      return habit.isOnTrack();
-    } catch (_) {
-      return false;
-    }
-  }
-
   int getCompletionRate() {
     if (dailyHabits.isEmpty) return 0;
     final completedToday = dailyHabits.where((h) => isCompletedToday(h.id)).length;
@@ -558,22 +458,6 @@ class HabitProvider extends ChangeNotifier {
 
   int getTotalCompletions() {
     return _habits.fold(0, (sum, h) => sum + h.totalCompletions);
-  }
-
-  List<DateTime> getCompletionHistoryForDays(int days) {
-    final now = DateTime.now();
-    final start = DateTime(now.year, now.month, now.day - days);
-    final history = <DateTime>[];
-    
-    for (final habit in _habits) {
-      for (final completion in habit.completionHistory) {
-        if (completion.isAfter(start)) {
-          history.add(completion);
-        }
-      }
-    }
-    
-    return history;
   }
 
   int getMissedDaysCount(String habitId) {

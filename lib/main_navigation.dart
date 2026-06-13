@@ -7,6 +7,55 @@ import 'screens/social_circles_screen.dart';
 import 'screens/insights_screen.dart';
 import 'theme/colors.dart';
 
+/// Custom tab body that only builds tabs the user has visited.
+/// Preserves state across switches (like `IndexedStack`) but avoids
+/// building and retaining all 6 screens at startup.
+class _LazyTabScaffold extends StatefulWidget {
+  const _LazyTabScaffold({
+    required this.index,
+    required this.children,
+  });
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<_LazyTabScaffold> createState() => _LazyTabScaffoldState();
+}
+
+class _LazyTabScaffoldState extends State<_LazyTabScaffold> {
+  late final List<bool> _built;
+
+  @override
+  void initState() {
+    super.initState();
+    _built = List<bool>.filled(widget.children.length, false);
+    _built[widget.index] = true;
+  }
+
+  @override
+  void didUpdateWidget(covariant _LazyTabScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.index < _built.length && !_built[widget.index]) {
+      setState(() => _built[widget.index] = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        for (int i = 0; i < widget.children.length; i++)
+          if (_built[i])
+            Offstage(
+              offstage: i != widget.index,
+              child: widget.children[i],
+            ),
+      ],
+    );
+  }
+}
+
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 
@@ -42,7 +91,7 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
+      body: _LazyTabScaffold(
         index: _currentIndex,
         children: _screens,
       ),

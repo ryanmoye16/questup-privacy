@@ -99,26 +99,17 @@ class _QuestUpAppState extends State<QuestUpApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    // Clean up StreamSubscriptions when the app widget is disposed
-    // This is the proper place to ensure singleton services release their subscriptions
     CloudSyncService.dispose();
     WidgetService.dispose();
-    PremiumService().dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Handle app lifecycle changes - dispose on termination or paused state
-    if (state == AppLifecycleState.detached || 
-        state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
-      // Clean up subscriptions when app goes to background or is terminated
+    if (state == AppLifecycleState.detached || state == AppLifecycleState.paused) {
       CloudSyncService.dispose();
       WidgetService.dispose();
-      // Note: PremiumService dispose is handled in its own dispose() as it extends ChangeNotifier
-      // and is managed by the provider framework
     }
   }
 
@@ -130,15 +121,15 @@ class _QuestUpAppState extends State<QuestUpApp> with WidgetsBindingObserver {
           builder: (context, userProvider, _) {
             // Show onboarding only if user hasn't completed it
             final showOnboarding = !userProvider.hasCompletedOnboarding;
-            
+
             return MaterialApp(
               title: 'QuestUp',
               debugShowCheckedModeBanner: false,
               theme: themeProvider.lightTheme,
               darkTheme: themeProvider.darkTheme,
               themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-              home: showOnboarding 
-                  ? const OnboardingScreen() 
+              home: showOnboarding
+                  ? const OnboardingScreen()
                   : const MainNavigation(),
             );
           },

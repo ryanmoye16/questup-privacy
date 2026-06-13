@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../providers/user_provider.dart';
-import '../providers/theme_provider.dart';
 import '../providers/habit_provider.dart';
+import '../providers/theme_provider.dart';
+import '../providers/user_provider.dart';
+import '../router.dart';
 import '../services/notification_service.dart';
-import '../services/sound_service.dart';
 import '../services/reminder_service.dart';
-import 'export_screen.dart';
+import '../services/sound_service.dart';
 import '../theme/colors.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -155,12 +155,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             icon: Icons.download,
             title: 'Export Data',
             subtitle: 'Download your habits and progress as CSV',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ExportScreen()),
-              );
-            },
+            onTap: () => context.pushNamed(RouteName.export),
           ),
           _buildSettingTile(context, 
             icon: Icons.info,
@@ -299,35 +294,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _showEditNameDialog(BuildContext context) {
     final user = context.read<UserProvider>().user;
-    final controller = TextEditingController(text: user.displayName);
-    
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit Name'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            hintText: 'Enter your name',
-          ),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                context.read<UserProvider>().updateDisplayName(controller.text);
-                Navigator.pop(context);
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+      builder: (context) => _EditNameDialogContent(initialName: user.displayName),
     );
   }
 
@@ -419,6 +388,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EditNameDialogContent extends StatefulWidget {
+  const _EditNameDialogContent({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditNameDialogContent> createState() => _EditNameDialogContentState();
+}
+
+class _EditNameDialogContentState extends State<_EditNameDialogContent> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit Name'),
+      content: TextField(
+        controller: _controller,
+        decoration: const InputDecoration(
+          hintText: 'Enter your name',
+        ),
+        autofocus: true,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final newName = _controller.text.trim();
+            if (newName.isNotEmpty) {
+              context.read<UserProvider>().updateDisplayName(newName);
+              Navigator.pop(context);
+            }
+          },
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }

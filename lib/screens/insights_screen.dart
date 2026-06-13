@@ -4,9 +4,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../providers/habit_provider.dart';
 import '../services/insights_engine.dart';
 import '../services/prediction_engine.dart';
+import '../router.dart';
 import '../services/premium_service.dart';
 import '../theme/colors.dart';
-import 'premium_screen.dart';
 
 class InsightsScreen extends StatefulWidget {
   const InsightsScreen({super.key});
@@ -62,10 +62,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           else
             IconButton(
               icon: const Icon(Icons.lock),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const PremiumScreen()),
-              ),
+              onPressed: () => context.pushNamed(RouteName.premium),
               tooltip: 'Unlock with Premium',
             ),
         ],
@@ -308,7 +305,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumScreen())),
+              onPressed: () => context.pushNamed(RouteName.premium),
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.levelPurple, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
               child: const Text('Unlock with Premium', style: TextStyle(fontWeight: FontWeight.bold)),

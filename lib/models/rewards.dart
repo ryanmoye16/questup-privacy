@@ -1,5 +1,140 @@
-import 'package:uuid/uuid.dart';
+/// Daily login reward definition.
+class DailyReward {
+  final int day;
+  final String type; // 'gold', 'gems', 'consumable', 'special'
+  final int amount;
+  final String? itemId;
+  final String emoji;
 
+  const DailyReward({
+    required this.day,
+    required this.type,
+    required this.amount,
+    this.itemId,
+    required this.emoji,
+  });
+
+  int get goldAmount {
+    if (type == 'gold') return amount;
+    return 0;
+  }
+
+  int get xpAmount {
+    if (type == 'gold') return amount ~/ 4;
+    if (type == 'special') return amount * 50;
+    return 0;
+  }
+}
+
+/// Daily login reward progression (28-day cycle).
+class DailyRewardSystem {
+  static const List<DailyReward> rewards = [
+    DailyReward(day: 1, type: 'gold', amount: 50, emoji: '💰'),
+    DailyReward(day: 2, type: 'gold', amount: 75, emoji: '💰'),
+    DailyReward(day: 3, type: 'consumable', amount: 1, itemId: 'potion_health', emoji: '🧪'),
+    DailyReward(day: 4, type: 'gold', amount: 100, emoji: '💰'),
+    DailyReward(day: 5, type: 'gems', amount: 5, emoji: '💎'),
+    DailyReward(day: 6, type: 'gold', amount: 125, emoji: '💰'),
+    DailyReward(day: 7, type: 'special', amount: 1, itemId: 'chest_rare', emoji: '🎁'),
+    DailyReward(day: 8, type: 'gold', amount: 150, emoji: '💰'),
+    DailyReward(day: 9, type: 'consumable', amount: 2, itemId: 'potion_health', emoji: '🧪'),
+    DailyReward(day: 10, type: 'gems', amount: 10, emoji: '💎'),
+    DailyReward(day: 11, type: 'gold', amount: 175, emoji: '💰'),
+    DailyReward(day: 12, type: 'gold', amount: 200, emoji: '💰'),
+    DailyReward(day: 13, type: 'consumable', amount: 1, itemId: 'potion_xp', emoji: '⚗️'),
+    DailyReward(day: 14, type: 'special', amount: 1, itemId: 'chest_epic', emoji: '🎁'),
+    DailyReward(day: 15, type: 'gold', amount: 250, emoji: '💰'),
+    DailyReward(day: 16, type: 'gems', amount: 15, emoji: '💎'),
+    DailyReward(day: 17, type: 'gold', amount: 300, emoji: '💰'),
+    DailyReward(day: 18, type: 'consumable', amount: 2, itemId: 'potion_health', emoji: '🧪'),
+    DailyReward(day: 19, type: 'gold', amount: 350, emoji: '💰'),
+    DailyReward(day: 20, type: 'gems', amount: 20, emoji: '💎'),
+    DailyReward(day: 21, type: 'special', amount: 1, itemId: 'chest_legendary', emoji: '🎁'),
+    DailyReward(day: 22, type: 'gold', amount: 400, emoji: '💰'),
+    DailyReward(day: 23, type: 'gems', amount: 25, emoji: '💎'),
+    DailyReward(day: 24, type: 'gold', amount: 450, emoji: '💰'),
+    DailyReward(day: 25, type: 'consumable', amount: 3, itemId: 'potion_health', emoji: '🧪'),
+    DailyReward(day: 26, type: 'gold', amount: 500, emoji: '💰'),
+    DailyReward(day: 27, type: 'gems', amount: 30, emoji: '💎'),
+    DailyReward(day: 28, type: 'special', amount: 1, itemId: 'chest_mythic', emoji: '🌟'),
+  ];
+
+  static DailyReward? getRewardForDay(int day) {
+    try {
+      return rewards.firstWhere((r) => r.day == day);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// Tracks a user's daily reward claim state.
+class DailyRewardProgress {
+  final int currentDay;
+  final int currentStreak;
+  final DateTime? lastClaimedDate;
+  final int totalLifetimeClaims;
+
+  const DailyRewardProgress({
+    this.currentDay = 0,
+    this.currentStreak = 0,
+    this.lastClaimedDate,
+    this.totalLifetimeClaims = 0,
+  });
+
+  bool get canClaimToday {
+    if (lastClaimedDate == null) return true;
+    final now = DateTime.now();
+    final last = lastClaimedDate!;
+    return !(now.year == last.year && now.month == last.month && now.day == last.day);
+  }
+
+  bool get isStreakBroken {
+    if (lastClaimedDate == null) return true;
+    final now = DateTime.now();
+    final last = lastClaimedDate!;
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    return !(
+      last.year == yesterday.year &&
+      last.month == yesterday.month &&
+      last.day == yesterday.day
+    );
+  }
+
+  DailyRewardProgress copyWith({
+    int? currentDay,
+    int? currentStreak,
+    DateTime? lastClaimedDate,
+    int? totalLifetimeClaims,
+  }) {
+    return DailyRewardProgress(
+      currentDay: currentDay ?? this.currentDay,
+      currentStreak: currentStreak ?? this.currentStreak,
+      lastClaimedDate: lastClaimedDate ?? this.lastClaimedDate,
+      totalLifetimeClaims: totalLifetimeClaims ?? this.totalLifetimeClaims,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'currentDay': currentDay,
+        'currentStreak': currentStreak,
+        'lastClaimedDate': lastClaimedDate?.toIso8601String(),
+        'totalLifetimeClaims': totalLifetimeClaims,
+      };
+
+  factory DailyRewardProgress.fromJson(Map<String, dynamic> json) => DailyRewardProgress(
+        currentDay: json['currentDay'] ?? 0,
+        currentStreak: json['currentStreak'] ?? 0,
+        lastClaimedDate: json['lastClaimedDate'] != null ? DateTime.parse(json['lastClaimedDate']) : null,
+        totalLifetimeClaims: json['totalLifetimeClaims'] ?? 0,
+      );
+}
+
+/// Alias used by the `UserProfile` serialization layer. Keeps the rename local
+/// to the model without forcing the rest of the app to change.
+typedef UserDailyRewardProgress = DailyRewardProgress;
+
+/// Result of a character death — used to show the game-over dialog.
 class DeathResult {
   final int xpLost;
   final int goldLost;
@@ -18,6 +153,7 @@ class DeathResult {
   });
 }
 
+/// Result of a boss counter-attack tick — the boss deals damage back to the user.
 class BossDamageResult {
   final int healthLost;
   final String bossName;
@@ -28,266 +164,4 @@ class BossDamageResult {
     required this.bossName,
     this.deathResult,
   });
-}
-
-class DailyReward {
-  final int dayNumber;
-  final String icon;
-  final String title;
-  final int goldAmount;
-  final int xpAmount;
-  final bool isPremium;
-
-  const DailyReward({
-    required this.dayNumber,
-    required this.icon,
-    required this.title,
-    required this.goldAmount,
-    required this.xpAmount,
-    this.isPremium = false,
-  });
-}
-
-class DailyRewardSystem {
-  static const List<DailyReward> weekRewards = [
-    DailyReward(dayNumber: 1, icon: '📦', title: 'Starter Crate', goldAmount: 25, xpAmount: 20),
-    DailyReward(dayNumber: 2, icon: '🎁', title: 'Mystery Box', goldAmount: 35, xpAmount: 30),
-    DailyReward(dayNumber: 3, icon: '💎', title: 'Gem Pouch', goldAmount: 50, xpAmount: 45),
-    DailyReward(dayNumber: 4, icon: '🎀', title: 'Lucky Charm', goldAmount: 65, xpAmount: 60),
-    DailyReward(dayNumber: 5, icon: '🏆', title: 'Victory Trophy', goldAmount: 85, xpAmount: 80),
-    DailyReward(dayNumber: 6, icon: '⭐', title: 'Star Chest', goldAmount: 110, xpAmount: 100),
-    DailyReward(dayNumber: 7, icon: '👑', title: 'Royal Treasury', goldAmount: 150, xpAmount: 150, isPremium: true),
-  ];
-
-  static DailyReward getRewardForDay(int day) {
-    return weekRewards[(day - 1) % 7];
-  }
-}
-
-class UserDailyRewardProgress {
-  final int currentStreak;
-  final DateTime? lastClaimedDate;
-  final int totalLifetimeClaims;
-
-  const UserDailyRewardProgress({
-    this.currentStreak = 0,
-    this.lastClaimedDate,
-    this.totalLifetimeClaims = 0,
-  });
-
-  UserDailyRewardProgress copyWith({
-    int? currentStreak,
-    DateTime? lastClaimedDate,
-    int? totalLifetimeClaims,
-  }) {
-    return UserDailyRewardProgress(
-      currentStreak: currentStreak ?? this.currentStreak,
-      lastClaimedDate: lastClaimedDate ?? this.lastClaimedDate,
-      totalLifetimeClaims: totalLifetimeClaims ?? this.totalLifetimeClaims,
-    );
-  }
-
-  bool get canClaimToday {
-    if (lastClaimedDate == null) return true;
-    final now = DateTime.now();
-    final lastClaimed = DateTime(lastClaimedDate!.year, lastClaimedDate!.month, lastClaimedDate!.day);
-    final today = DateTime(now.year, now.month, now.day);
-    return !lastClaimed.isAtSameMomentAs(today);
-  }
-
-  /// Returns true if the streak is broken (more than 1 day gap)
-  bool get isStreakBroken {
-    if (lastClaimedDate == null) return false;
-    final now = DateTime.now();
-    final lastClaimed = DateTime(lastClaimedDate!.year, lastClaimedDate!.month, lastClaimedDate!.day);
-    final today = DateTime(now.year, now.month, now.day);
-    final difference = today.difference(lastClaimed).inDays;
-    return difference > 1;
-  }
-
-  Map<String, dynamic> toJson() => {
-    'currentStreak': currentStreak,
-    'lastClaimedDate': lastClaimedDate?.toIso8601String(),
-    'totalLifetimeClaims': totalLifetimeClaims,
-  };
-
-  factory UserDailyRewardProgress.fromJson(Map<String, dynamic> json) => UserDailyRewardProgress(
-    currentStreak: json['currentStreak'] ?? 0,
-    lastClaimedDate: json['lastClaimedDate'] != null ? DateTime.parse(json['lastClaimedDate']) : null,
-    totalLifetimeClaims: json['totalLifetimeClaims'] ?? 0,
-  );
-}
-
-enum MountType {
-  horse,
-  dragon,
-  pegasus,
-  unicorn,
-  phoenix,
-  wolf,
-}
-
-extension MountTypeExtension on MountType {
-  String get displayName {
-    switch (this) {
-      case MountType.horse: return 'Horse';
-      case MountType.dragon: return 'Dragon';
-      case MountType.pegasus: return 'Pegasus';
-      case MountType.unicorn: return 'Unicorn';
-      case MountType.phoenix: return 'Phoenix';
-      case MountType.wolf: return 'Wolf';
-    }
-  }
-
-  String get icon {
-    switch (this) {
-      case MountType.horse: return '🐎';
-      case MountType.dragon: return '🐉';
-      case MountType.pegasus: return '🦄';
-      case MountType.unicorn: return '🦄';
-      case MountType.phoenix: return '🔥';
-      case MountType.wolf: return '🐺';
-    }
-  }
-
-  int get speedBonus {
-    switch (this) {
-      case MountType.horse: return 5;
-      case MountType.dragon: return 15;
-      case MountType.pegasus: return 10;
-      case MountType.unicorn: return 12;
-      case MountType.phoenix: return 18;
-      case MountType.wolf: return 8;
-    }
-  }
-
-  int get buyPrice {
-    switch (this) {
-      case MountType.horse: return 100;
-      case MountType.dragon: return 1000;
-      case MountType.pegasus: return 500;
-      case MountType.unicorn: return 750;
-      case MountType.phoenix: return 1500;
-      case MountType.wolf: return 300;
-    }
-  }
-}
-
-class Mount {
-  final String id;
-  final String name;
-  final MountType type;
-  final int speedBonus;
-  final bool isOwned;
-  final bool isEquipped;
-
-  const Mount({
-    required this.id,
-    required this.name,
-    required this.type,
-    required this.speedBonus,
-    this.isOwned = false,
-    this.isEquipped = false,
-  });
-
-  Mount copyWith({
-    String? name,
-    MountType? type,
-    int? speedBonus,
-    bool? isOwned,
-    bool? isEquipped,
-  }) {
-    return Mount(
-      id: id,
-      name: name ?? this.name,
-      type: type ?? this.type,
-      speedBonus: speedBonus ?? this.speedBonus,
-      isOwned: isOwned ?? this.isOwned,
-      isEquipped: isEquipped ?? this.isEquipped,
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'type': type.index,
-    'speedBonus': speedBonus,
-    'isOwned': isOwned,
-    'isEquipped': isEquipped,
-  };
-
-  factory Mount.fromJson(Map<String, dynamic> json) {
-    final typeIndex = json['type'] as int? ?? 0;
-    // Bounds check to prevent RangeError if enum values change
-    final safeType = typeIndex >= 0 && typeIndex < MountType.values.length
-        ? MountType.values[typeIndex]
-        : MountType.horse;
-
-    return Mount(
-      id: json['id'] ?? const Uuid().v4(),
-      name: json['name'] ?? 'Unknown Mount',
-      type: safeType,
-      speedBonus: (json['speedBonus'] as int?)?.clamp(0, 100) ?? 5,
-      isOwned: json['isOwned'] ?? false,
-      isEquipped: json['isEquipped'] ?? false,
-    );
-  }
-}
-
-class MountLibrary {
-  static final List<Mount> allMounts = [
-    Mount(id: 'mount_horse', name: 'Sturdy Steed', type: MountType.horse, speedBonus: 5, isOwned: true),
-    Mount(id: 'mount_wolf', name: 'Swift Wolf', type: MountType.wolf, speedBonus: 8),
-    Mount(id: 'mount_pegasus', name: 'Cloud Pegasus', type: MountType.pegasus, speedBonus: 10),
-    Mount(id: 'mount_unicorn', name: 'Rainbow Unicorn', type: MountType.unicorn, speedBonus: 12),
-    Mount(id: 'mount_dragon', name: 'Ancient Dragon', type: MountType.dragon, speedBonus: 15),
-    Mount(id: 'mount_phoenix', name: 'Ember Phoenix', type: MountType.phoenix, speedBonus: 18),
-  ];
-
-  static Mount? getMountById(String id) {
-    try {
-      return allMounts.firstWhere((m) => m.id == id);
-    } catch (_) {
-      return null;
-    }
-  }
-}
-
-class UserMounts {
-  final List<Mount> ownedMounts;
-  final String? equippedMountId;
-
-  const UserMounts({
-    this.ownedMounts = const [],
-    this.equippedMountId,
-  });
-
-  UserMounts copyWith({
-    List<Mount>? ownedMounts,
-    String? equippedMountId,
-  }) {
-    return UserMounts(
-      ownedMounts: ownedMounts ?? this.ownedMounts,
-      equippedMountId: equippedMountId ?? this.equippedMountId,
-    );
-  }
-
-  Mount? get equippedMount {
-    if (equippedMountId == null) return null;
-    try {
-      return ownedMounts.firstWhere((m) => m.id == equippedMountId);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Map<String, dynamic> toJson() => {
-    'ownedMounts': ownedMounts.map((m) => m.toJson()).toList(),
-    'equippedMountId': equippedMountId,
-  };
-
-  factory UserMounts.fromJson(Map<String, dynamic> json) => UserMounts(
-    ownedMounts: (json['ownedMounts'] as List?)?.map((m) => Mount.fromJson(m)).toList() ?? [],
-    equippedMountId: json['equippedMountId'],
-  );
 }

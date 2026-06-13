@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 import '../providers/habit_provider.dart';
 import '../models/models.dart';
 import '../models/habit_template.dart' show HabitTemplate;
+import '../router.dart';
 import '../theme/colors.dart';
 import '../services/premium_service.dart';
-import 'premium_screen.dart';
 
 class AddHabitScreen extends StatefulWidget {
   final Habit? habit;
@@ -565,7 +565,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumScreen()));
+              context.pushNamed(RouteName.premium);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.xpGold,

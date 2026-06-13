@@ -188,7 +188,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Widget _buildEquippedItem(Item item, bool isDark, UserProvider userProvider) {
-    final rarityColor = _getRarityColor(item.rarity);
+    final rarityColor = item.rarity.color;
 
     return GestureDetector(
       onTap: () => _showItemDetails(item, true, true, isDark, userProvider),
@@ -337,7 +337,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Widget _buildOwnedItem(Item item, bool isEquipped, bool isDark, UserProvider userProvider) {
-    final rarityColor = _getRarityColor(item.rarity);
+    final rarityColor = item.rarity.color;
 
     return GestureDetector(
       onTap: () => _showItemDetails(item, true, isEquipped, isDark, userProvider),
@@ -392,7 +392,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   void _showItemDetails(Item item, bool isOwned, bool isEquipped, bool isDark, UserProvider userProvider) {
-    final rarityColor = _getRarityColor(item.rarity);
+    final rarityColor = item.rarity.color;
     final isConsumable = item.type == ItemType.consumable;
 
     showModalBottomSheet(
@@ -603,18 +603,4 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  Color _getRarityColor(ItemRarity rarity) {
-    switch (rarity) {
-      case ItemRarity.common:
-        return Colors.grey;
-      case ItemRarity.uncommon:
-        return AppColors.emerald;
-      case ItemRarity.rare:
-        return Colors.blue;
-      case ItemRarity.legendary:
-        return Colors.purple;
-      case ItemRarity.mythic:
-        return Colors.orange;
-    }
-  }
 }

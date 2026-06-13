@@ -235,14 +235,6 @@ class HabitTemplates {
     ),
   ];
 
-  static List<HabitTemplate> byTag(String tag) {
-    return all.where((t) => t.tags.contains(tag)).toList();
-  }
-
-  static List<HabitTemplate> byType(int typeIndex) {
-    return all.where((t) => t.typeIndex == typeIndex).toList();
-  }
-
   static List<HabitTemplate> search(String query) {
     final q = query.toLowerCase();
     return all.where((t) =>
@@ -251,12 +243,4 @@ class HabitTemplates {
       t.tags.any((tag) => tag.toLowerCase().contains(q))
     ).toList();
   }
-
-  static const List<String> allTags = [
-    'morning', 'routine', 'fitness', 'health', 'mindfulness', 
-    'meditation', 'exercise', 'productivity', 'focus', 'work',
-    'learning', 'reading', 'planning', 'social', 'family',
-    'finance', 'budget', 'home', 'cleanliness', 'challenge',
-    'hydration', 'sleep', 'nutrition', 'digital detox',
-  ];
 }
