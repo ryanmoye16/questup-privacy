@@ -328,13 +328,16 @@ class Habit {
     return schedule.shouldDoToday(now);
   }
 
-  /// Get completions for current week (for flexible scheduling)
-  List<DateTime> getCompletionsThisWeek() {
-    final now = DateTime.now();
-    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
+  /// Get completions for current week (for flexible scheduling).
+  /// `now` is injectable for testing.
+  List<DateTime> getCompletionsThisWeek({DateTime? now}) {
+    final ref = now ?? DateTime.now();
+    final startOfWeek = ref.subtract(Duration(days: ref.weekday - 1));
     final startDate = DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day);
-    
-    return completionHistory.where((d) => d.isAfter(startDate) || d.isAtSameMomentAs(startDate)).toList();
+
+    return completionHistory
+        .where((d) => d.isAfter(startDate) || d.isAtSameMomentAs(startDate))
+        .toList();
   }
 
   /// Check if habit is "on track" for flexible schedule
