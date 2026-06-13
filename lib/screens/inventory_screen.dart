@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/inventory.dart';
 import '../providers/user_provider.dart';
+import '../router.dart';
 import '../theme/colors.dart';
+import '../widgets/common/empty_state.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -157,17 +159,17 @@ class _InventoryScreenState extends State<InventoryScreen> {
           const SizedBox(height: 8),
           if (equipped.isEmpty)
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(vertical: 24),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.parchmentCardDark : AppColors.parchmentCardLight,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
-                'No items equipped. Visit the shop to buy equipment!',
-                style: TextStyle(
-                  color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textSecondary,
-                  fontSize: 13,
-                ),
+              child: EmptyState(
+                emoji: '🛡️',
+                title: 'No items equipped',
+                subtitle: 'Visit the shop to buy equipment and boost your stats!',
+                actionLabel: 'Open Shop',
+                onAction: () => context.pushNamed(RouteName.shop),
               ),
             )
           else

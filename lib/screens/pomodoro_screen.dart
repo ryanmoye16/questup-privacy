@@ -6,6 +6,8 @@ import '../constants/game_balance.dart';
 import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../theme/colors.dart';
+import '../widgets/common/empty_state.dart';
+import 'add_habit_screen.dart';
 
 class PomodoroScreen extends StatefulWidget {
   const PomodoroScreen({super.key});
@@ -167,10 +169,18 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
           ),
           const SizedBox(height: 12),
           if (dailyHabits.isEmpty)
-            Text(
-              'No daily habits to link. Create one first!',
-              style: TextStyle(
-                color: isDark ? Colors.white70 : AppColors.textSecondary,
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: EmptyState(
+                emoji: '⏱️',
+                title: 'No daily habits yet',
+                subtitle:
+                    'Create a daily habit to link it to your focus sessions.',
+                actionLabel: 'Create Habit',
+                onAction: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AddHabitScreen()),
+                ),
               ),
             )
           else
