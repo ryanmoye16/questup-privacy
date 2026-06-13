@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/inventory.dart';
 import '../providers/user_provider.dart';
-import '../router.dart';
 import '../theme/colors.dart';
 import '../widgets/common/empty_state.dart';
+import 'shop_screen.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -169,7 +169,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 title: 'No items equipped',
                 subtitle: 'Visit the shop to buy equipment and boost your stats!',
                 actionLabel: 'Open Shop',
-                onAction: () => context.pushNamed(RouteName.shop),
+                onAction: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ShopScreen()),
+                ),
               ),
             )
           else

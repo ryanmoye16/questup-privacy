@@ -21,120 +21,160 @@ class HabitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isCompletedToday
-              ? AppColors.forSubtleBackground(context)
-              : (isDark ? AppColors.parchmentCardDark : AppColors.cardBackground),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isCompletedToday
-                ? AppColors.success.withValues(alpha: 0.5)
-                : Colors.transparent,
-            width: 2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            _buildCompleteButton(context, isCompletedToday),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          habit.name,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: isCompletedToday
-                                ? (isDark ? Colors.white54 : AppColors.textSecondary)
-                                : (isDark ? AppColors.textWarmLight : AppColors.textPrimary),
-                            decoration: isCompletedToday
-                                ? TextDecoration.lineThrough
-                                : null,
-                          ),
-                        ),
-                      ),
-                      _buildPriorityBadge(),
-                    ],
+    // The complete-button MUST sit above the card's outer GestureDetector
+    // (which opens the edit screen). Otherwise a tap anywhere in the
+    // 48dp hit area of the button still routes to the parent's onTap.
+    // We use a Stack with the complete button as a positioned overlay
+    // that consumes the hit before it reaches the card body.
+    return IntrinsicHeight(
+      child: Stack(
+        children: [
+          // The card body is the "edit this quest" target. Mark it as a
+          // button for screen readers but explicitly *exclude* it from
+          // merging with the complete button's Semantics below.
+          Semantics(
+            button: true,
+            label: 'Edit ${habit.name}',
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: onTap,
+              behavior: HitTestBehavior.opaque,
+              child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: isCompletedToday
+                    ? AppColors.forSubtleBackground(context)
+                    : (isDark
+                        ? AppColors.parchmentCardDark
+                        : AppColors.cardBackground),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isCompletedToday
+                      ? AppColors.success.withValues(alpha: 0.5)
+                      : Colors.transparent,
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
-                  if (habit.description.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      habit.description,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? Colors.white60 : AppColors.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      _buildTag(_getTypeLabel(), _getTypeColor()),
-                      const SizedBox(width: 8),
-                      if (habit.streak > 0) ...[
-                        SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: StreakFireIcon(
-                            size: 14,
-                            primaryColor: AppColors.streakFire,
-                          ),
+                ],
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // 48dp spacer reserves room for the overlaid complete button
+                  // so the title and XP row don't shift.
+                  const SizedBox(width: 48),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                habit.name,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: isCompletedToday
+                                      ? (isDark
+                                          ? Colors.white54
+                                          : AppColors.textSecondary)
+                                      : (isDark
+                                          ? AppColors.textWarmLight
+                                          : AppColors.textPrimary),
+                                  decoration: isCompletedToday
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                            ),
+                            _buildPriorityBadge(),
+                          ],
                         ),
-                        const SizedBox(width: 2),
-                        Text(
-                          '${habit.streak}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.streakFire,
+                        if (habit.description.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            habit.description,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isDark
+                                  ? Colors.white60
+                                  : AppColors.textSecondary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
+                        ],
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            _buildTag(_getTypeLabel(), _getTypeColor()),
+                            const SizedBox(width: 8),
+                            if (habit.streak > 0) ...[
+                              SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: StreakFireIcon(
+                                  size: 14,
+                                  primaryColor: AppColors.streakFire,
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                '${habit.streak}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.streakFire,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: LevelStarIcon(size: 14),
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              '+${habit.xpReward} XP',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.xpGold,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
                       ],
-                      SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: LevelStarIcon(size: 14),
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        '+${habit.xpReward} XP',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.xpGold,
-                        ),
-                      ),
-                    ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right,
+                    color: AppColors.forTextSecondary(context).withValues(alpha: 0.5),
                   ),
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right,
-              color: AppColors.forTextSecondary(context).withValues(alpha: 0.5),
             ),
-          ],
-        ),
+          ),
+          // The complete button is a positioned overlay so its gesture wins
+          // over the card body's GestureDetector (otherwise the parent always
+          // intercepts the tap, making the button un-tappable).
+          Positioned(
+            left: 16,
+            top: 16,
+            child: _buildCompleteButton(context, isCompletedToday),
+          ),
+        ],
       ),
     );
   }
