@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/models.dart';
 import '../theme/colors.dart';
-import 'custom_icons.dart';
+import 'icons/icons.dart';
 
 class HabitCard extends StatelessWidget {
   final Habit habit;

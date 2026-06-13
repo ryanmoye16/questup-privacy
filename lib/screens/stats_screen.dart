@@ -4,7 +4,7 @@ import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../models/achievements.dart';
 import '../theme/colors.dart';
-import '../widgets/custom_icons.dart';
+import '../widgets/icons/icons.dart';
 
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});

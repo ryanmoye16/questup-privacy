@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
-import '../custom_icons.dart';
+import '../icons/icons.dart';
 
 /// Empty state shown when the user has no daily habits.
 class EmptyQuestsState extends StatelessWidget {

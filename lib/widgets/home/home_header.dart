@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/user_provider.dart';
 import '../../theme/colors.dart';
-import '../custom_icons.dart';
+import '../icons/icons.dart';
 
 /// Home screen top header: greeting + display name + level badge.
 class HomeHeader extends StatelessWidget {

@@ -10,7 +10,7 @@ import '../services/sound_service.dart';
 import '../theme/colors.dart';
 import '../usecases/habit_completion_usecase.dart';
 import '../usecases/missed_habits_usecase.dart';
-import '../widgets/custom_icons.dart';
+import '../widgets/icons/icons.dart';
 import '../widgets/daily_progress_bar.dart';
 import '../widgets/habit_card.dart';
 import '../widgets/home/add_quest_sheet.dart';

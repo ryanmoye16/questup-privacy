@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/habit_provider.dart';
 import '../../services/premium_service.dart';
 import '../../theme/colors.dart';
-import '../custom_icons.dart';
+import '../icons/icons.dart';
 import '../stat_tile.dart';
 
 /// Three-up row: today's completion %, best streak, active habit count.

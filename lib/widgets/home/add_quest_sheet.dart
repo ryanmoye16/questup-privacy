@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
-import '../custom_icons.dart';
+import '../icons/icons.dart';
 import '../../models/habit_template.dart';
 import '../../screens/add_habit_screen.dart';
 import '../../screens/template_picker_screen.dart';

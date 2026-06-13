@@ -4,7 +4,7 @@ import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../models/models.dart';
 import '../theme/colors.dart';
-import 'custom_icons.dart';
+import 'icons/icons.dart';
 
 class StreakBanner extends StatelessWidget {
   const StreakBanner({super.key});
