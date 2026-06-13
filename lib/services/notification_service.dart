@@ -1,12 +1,6 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'reminder_service.dart';
 
-/// Shared notification initialization helpers.
-/// Both NotificationService and ReminderService use this for consistent setup.
-FlutterLocalNotificationsPlugin createNotificationsPlugin() {
-  return FlutterLocalNotificationsPlugin();
-}
-
 class NotificationService {
   static final NotificationService _instance = NotificationService._();
   factory NotificationService() => _instance;

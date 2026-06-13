@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/colors.dart';
 
 /// ============================================================================
 /// QUESTUP PROGRESSION SYSTEM
@@ -17,46 +18,12 @@ class XpProgression {
   /// XP needed to go from level N-1 to level N
   static int xpForLevel(int level) {
     if (level <= 1) return 100;
-    
+
     // Gentle curve: starts at 100, increases by ~15 XP per level
     // Level 10: 130 XP | Level 30: 430 XP | Level 50: 830 XP
     // Level 100: 1580 XP | Level 200: 3080 XP
-    
+
     return 100 + (level - 1) * 15;
-  }
-  
-  /// Total XP needed to reach level N from level 1
-  static int totalXpForLevel(int level) {
-    int total = 0;
-    for (int i = 1; i < level; i++) {
-      total += xpForLevel(i + 1);
-    }
-    return total;
-  }
-  
-  /// Get level from total XP
-  static int levelFromTotalXp(int totalXp) {
-    int level = 1;
-    int accumulated = 0;
-    
-    while (accumulated + xpForLevel(level + 1) <= totalXp) {
-      accumulated += xpForLevel(level + 1);
-      level++;
-      if (level >= 999) break; // Cap at 999
-    }
-    
-    return level;
-  }
-  
-  /// XP curve feels rewarding - quick early levels, steady late levels
-  static double xpMultiplier(int level) {
-    // Bonus XP multiplier based on how long you've played
-    // Early game: 1.0x | Mid game: 1.5x | Late game: 2.0x
-    if (level < 20) return 1.0;
-    if (level < 50) return 1.2;
-    if (level < 100) return 1.5;
-    if (level < 200) return 1.8;
-    return 2.0;
   }
 }
 
@@ -283,7 +250,7 @@ class AvatarLibrary {
       assetPath: 'assets/avatars/infinite_one.png',
       requiredLevel: 500,
       tier: AvatarTier.mythic,
-      primaryColor: Color(0xFFFFD700),
+      primaryColor: AppColors.goldPure,
       secondaryColor: Color(0xFFEF4444),
     ),
     AvatarDefinition(
@@ -293,7 +260,7 @@ class AvatarLibrary {
       assetPath: 'assets/avatars/infinite_one.png',
       requiredLevel: 750,
       tier: AvatarTier.mythic,
-      primaryColor: Color(0xFFFFD700),
+      primaryColor: AppColors.goldPure,
       secondaryColor: Color(0xFF8B5CF6),
     ),
     AvatarDefinition(
@@ -304,7 +271,7 @@ class AvatarLibrary {
       requiredLevel: 1000,
       tier: AvatarTier.mythic,
       primaryColor: Color(0xFFFFFFFF),
-      secondaryColor: Color(0xFFFFD700),
+      secondaryColor: AppColors.goldPure,
     ),
   ];
 
@@ -336,41 +303,11 @@ class AvatarLibrary {
       case AvatarTier.basic: return const Color(0xFF6B7280);
       case AvatarTier.bronze: return const Color(0xFFCD7F32);
       case AvatarTier.silver: return const Color(0xFFC0C0C0);
-      case AvatarTier.gold: return const Color(0xFFFFD700);
+      case AvatarTier.gold: return AppColors.goldPure;
       case AvatarTier.platinum: return const Color(0xFFE5E4E2);
       case AvatarTier.diamond: return const Color(0xFFB9F2FF);
       case AvatarTier.mythic: return const Color(0xFFFF6B6B);
     }
-  }
-}
-
-// =============================================================================
-// PRESTIGE SYSTEM - Infinite progression
-// =============================================================================
-
-class PrestigeSystem {
-  /// How many total completions needed per prestige level
-  static const int completionsPerPrestige = 1000;
-  
-  /// Bonus XP multiplier per prestige level
-  static double xpMultiplierPerPrestige(int prestigeLevel) {
-    return 1.0 + (prestigeLevel * 0.25); // +25% XP per prestige level
-  }
-  
-  /// Bonus streak preservation per prestige level
-  static int streakPreservationPerPrestige(int prestigeLevel) {
-    return prestigeLevel; // Keep N days of streak after break
-  }
-  
-  /// Get prestige level from total completions
-  static int prestigeLevel(int totalCompletions) {
-    return totalCompletions ~/ completionsPerPrestige;
-  }
-  
-  /// Completions needed for next prestige
-  static int completionsToNextPrestige(int totalCompletions) {
-    final current = prestigeLevel(totalCompletions);
-    return ((current + 1) * completionsPerPrestige) - totalCompletions;
   }
 }
 
@@ -434,18 +371,6 @@ class MilestoneRewards {
     MilestoneReward(level: 750, title: 'Transcendent One', description: 'Reached level 750', icon: '⚡', type: 'title'),
     MilestoneReward(level: 1000, title: 'Ultimate', description: 'Reached level 1000! You are eternal.', icon: '👑', type: 'avatar'),
   ];
-
-  static MilestoneReward? getRewardForLevel(int level) {
-    try {
-      return levelMilestones.firstWhere((m) => m.level == level);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  static bool hasRewardAtLevel(int level) {
-    return levelMilestones.any((m) => m.level == level);
-  }
 }
 
 // =============================================================================
@@ -494,16 +419,6 @@ class PlayerTitles {
     for (final t in allTitles) {
       if (t.level <= level) {
         current = t.title;
-      }
-    }
-    return current;
-  }
-
-  static String prefixForLevel(int level) {
-    String current = '';
-    for (final t in allTitles) {
-      if (t.level <= level) {
-        current = t.prefix;
       }
     }
     return current;

@@ -432,48 +432,6 @@ class CloudSyncService {
     }
   }
 
-  // ─── Check if user has cloud data (for merge decisions) ───────────────────
-
-  static Future<bool> hasCloudData() async {
-    if (!_instance._isInitialized || _instance._uid == null) return false;
-    try {
-      final doc = await _instance._firestore?.collection('users')
-          .doc(_instance._uid)
-          .get();
-      return doc?.data() != null;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  static Future<Map<String, dynamic>?> findUserByEmail(String email) async {
-    if (!_instance._isInitialized) return null;
-    final normalized = email.trim().toLowerCase();
-    if (normalized.isEmpty) return null;
-    try {
-      final doc = await _instance._firestore?.collection('users_by_email')
-          .doc(normalized)
-          .get();
-      if (doc?.data() == null) return null;
-      final uid = doc!.data()!['uid'] as String;
-      final userDoc = await _instance._firestore?.collection('users')
-          .doc(uid)
-          .get();
-      if (userDoc?.data() == null) return null;
-      return {
-        'uid': uid,
-        'displayName': userDoc!.data()!['displayName'] ?? 'Unknown',
-        'level': userDoc.data()!['level'] ?? 1,
-        'streak': userDoc.data()!['longestStreak'] ?? 0,
-        'email': normalized,
-      };
-    } catch (e) {
-      debugPrint('Failed to find user by email: $e');
-      return null;
-    }
-  }
-
-
   /// Save a pending buddy invite for an email that doesn't have a QuestUp account yet.
   /// When the user signs up, resolveBuddyInvites() is called to auto-link them.
   static Future<bool> sendBuddyInvite(String inviteeEmail) async {

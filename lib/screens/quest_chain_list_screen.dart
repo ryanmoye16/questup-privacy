@@ -531,54 +531,75 @@ class QuestChainListScreen extends StatelessWidget {
   }
 
   void _showCreateQuestDialog(BuildContext context) {
-    final titleController = TextEditingController();
-    final descController = TextEditingController();
-
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Create Custom Quest'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleController,
-              decoration: const InputDecoration(labelText: 'Quest Title'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: descController,
-              decoration: const InputDecoration(labelText: 'Description'),
-              maxLines: 2,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+      builder: (ctx) => const _CreateQuestDialogContent(),
+    );
+  }
+}
+
+class _CreateQuestDialogContent extends StatefulWidget {
+  const _CreateQuestDialogContent();
+
+  @override
+  State<_CreateQuestDialogContent> createState() => _CreateQuestDialogContentState();
+}
+
+class _CreateQuestDialogContentState extends State<_CreateQuestDialogContent> {
+  final _titleController = TextEditingController();
+  final _descController = TextEditingController();
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Create Custom Quest'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _titleController,
+            decoration: const InputDecoration(labelText: 'Quest Title'),
           ),
-          ElevatedButton(
-            onPressed: () {
-              if (titleController.text.isNotEmpty) {
-                final quest = QuestChain(
-                  id: Uuid().v4(),
-                  title: titleController.text,
-                  description: descController.text,
-                  steps: [
-                    QuestStep(title: 'Step 1', dayOffset: 0),
-                    QuestStep(title: 'Step 2', dayOffset: 1),
-                    QuestStep(title: 'Step 3', dayOffset: 2),
-                  ],
-                );
-                context.read<QuestChainProvider>().startQuestChain(quest);
-                Navigator.pop(ctx);
-              }
-            },
-            child: const Text('Create'),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _descController,
+            decoration: const InputDecoration(labelText: 'Description'),
+            maxLines: 2,
           ),
         ],
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            if (_titleController.text.isNotEmpty) {
+              final quest = QuestChain(
+                id: const Uuid().v4(),
+                title: _titleController.text,
+                description: _descController.text,
+                steps: [
+                  QuestStep(title: 'Step 1', dayOffset: 0),
+                  QuestStep(title: 'Step 2', dayOffset: 1),
+                  QuestStep(title: 'Step 3', dayOffset: 2),
+                ],
+              );
+              context.read<QuestChainProvider>().startQuestChain(quest);
+              Navigator.pop(context);
+            }
+          },
+          child: const Text('Create'),
+        ),
+      ],
     );
   }
 }

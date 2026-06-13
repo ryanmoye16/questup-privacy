@@ -299,35 +299,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _showEditNameDialog(BuildContext context) {
     final user = context.read<UserProvider>().user;
-    final controller = TextEditingController(text: user.displayName);
-    
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit Name'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            hintText: 'Enter your name',
-          ),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                context.read<UserProvider>().updateDisplayName(controller.text);
-                Navigator.pop(context);
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+      builder: (context) => _EditNameDialogContent(initialName: user.displayName),
     );
   }
 
@@ -419,6 +393,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EditNameDialogContent extends StatefulWidget {
+  const _EditNameDialogContent({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditNameDialogContent> createState() => _EditNameDialogContentState();
+}
+
+class _EditNameDialogContentState extends State<_EditNameDialogContent> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit Name'),
+      content: TextField(
+        controller: _controller,
+        decoration: const InputDecoration(
+          hintText: 'Enter your name',
+        ),
+        autofocus: true,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final newName = _controller.text.trim();
+            if (newName.isNotEmpty) {
+              context.read<UserProvider>().updateDisplayName(newName);
+              Navigator.pop(context);
+            }
+          },
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }

@@ -51,9 +51,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      // Check for missed habits and apply health damage
       _checkMissedHabits();
-      setState(() {});
     }
   }
 
@@ -201,11 +199,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            setState(() {});
-          },
-          color: AppColors.success,
+          child: RefreshIndicator(
+            onRefresh: () async {
+              await Future<void>.delayed(const Duration(milliseconds: 400));
+            },
+            color: AppColors.success,
           child: CustomScrollView(
             slivers: [
               SliverToBoxAdapter(

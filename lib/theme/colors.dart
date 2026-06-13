@@ -10,6 +10,7 @@ class AppColors {
   static const Color goldLight = Color(0xFFFFD54F);        // Light gold
   static const Color goldDark = Color(0xFFD4920A);          // Deep gold
   static const Color goldMuted = Color(0xFFB8860B);         // Dark gold for shadows
+  static const Color goldPure = Color(0xFFFFD700);          // Pure gold (legacy literals)
   
   // Royal Purple - Mystical, premium, wisdom (deeper, richer)
   static const Color royalPurple = Color(0xFF7C3AED);        // Vivid purple

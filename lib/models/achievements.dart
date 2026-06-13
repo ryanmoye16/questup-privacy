@@ -369,10 +369,6 @@ class AchievementDefinitions {
     return all.where((a) => a.type == type).toList();
   }
 
-  static List<Achievement> getByRarity(AchievementRarity rarity) {
-    return all.where((a) => a.rarity == rarity).toList();
-  }
-
   static Achievement? getById(String id) {
     try {
       return all.firstWhere((a) => a.id == id);
@@ -436,9 +432,5 @@ class AchievementDefinitions {
 
   static Achievement? getAchievementById(String id) {
     return getById(id);
-  }
-
-  static List<String> checkTimeBasedAchievements() {
-    return [];
   }
 }

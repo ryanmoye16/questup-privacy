@@ -738,6 +738,7 @@ class UserProvider extends ChangeNotifier {
     // Check if streak is broken (missed a day) - reset to day 1
     final effectiveStreak = progress.isStreakBroken ? 0 : progress.currentStreak;
     final reward = DailyRewardSystem.getRewardForDay(effectiveStreak + 1);
+    if (reward == null) return false;
 
     _user = _user.copyWith(
       gold: _user.gold + reward.goldAmount,

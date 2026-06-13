@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 // Equipment slot types
@@ -77,6 +78,18 @@ extension ItemRarityExtension on ItemRarity {
       case ItemRarity.rare: return 10;
       case ItemRarity.legendary: return 4;
       case ItemRarity.mythic: return 1;
+    }
+  }
+}
+
+extension ItemRarityColorExtension on ItemRarity {
+  Color get color {
+    switch (this) {
+      case ItemRarity.common: return const Color(0xFF9CA3AF);
+      case ItemRarity.uncommon: return const Color(0xFF10B981);
+      case ItemRarity.rare: return const Color(0xFF3B82F6);
+      case ItemRarity.legendary: return const Color(0xFFA855F7);
+      case ItemRarity.mythic: return const Color(0xFFF97316);
     }
   }
 }
@@ -608,21 +621,6 @@ class ItemLibrary {
     }
   }
 
-  static List<Item> getBySlot(EquipmentSlot slot) {
-    return allItems.where((item) => item.slot == slot).toList();
-  }
-
-  static List<Item> getByRarity(ItemRarity rarity) {
-    return allItems.where((item) => item.rarity == rarity).toList();
-  }
-
-  static List<Item> getShopItems({int? maxPrice, int? minLevel}) {
-    return allItems.where((item) {
-      if (maxPrice != null && item.buyPrice > maxPrice) return false;
-      if (minLevel != null && item.levelRequired < minLevel) return false;
-      return item.buyPrice > 0; // Only items that can be bought
-    }).toList();
-  }
 }
 
 // User inventory — tracks owned items and equipped status.
@@ -648,7 +646,6 @@ class UserInventory {
 
   bool ownsItem(String itemId) => ownedItemIds.contains(itemId);
   bool isEquipped(String itemId) => equippedItems[itemId] ?? false;
-
   Map<String, dynamic> toJson() => {
     'ownedItemIds': ownedItemIds,
     'equippedItems': equippedItems,

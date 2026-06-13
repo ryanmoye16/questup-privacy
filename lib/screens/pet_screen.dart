@@ -104,7 +104,7 @@ class PetScreen extends StatelessWidget {
   }
 
   Widget _buildHatchedPetCard(Pet pet, bool isDark, UserProvider userProvider) {
-    final rarityColor = _getRarityColor(pet.rarity);
+    final rarityColor = pet.rarity.color;
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -375,7 +375,7 @@ class PetScreen extends StatelessWidget {
   Widget _buildEggCard(PetEgg egg, bool isDark, UserProvider userProvider, BuildContext cardContext) {
     final gold = userProvider.user.gold;
     final canAfford = gold >= egg.buyPrice;
-    final rarityColor = _getPetRarityColor(egg.rarity);
+    final rarityColor = egg.rarity.color;
 
     return GestureDetector(
       onTap: canAfford
@@ -445,7 +445,7 @@ class PetScreen extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'Rarity: ${egg.rarity.displayName}',
-              style: TextStyle(color: _getPetRarityColor(egg.rarity), fontWeight: FontWeight.w600),
+              style: TextStyle(color: egg.rarity.color, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Text(
@@ -596,20 +596,6 @@ class PetScreen extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Color _getRarityColor(PetRarity rarity) {
-    switch (rarity) {
-      case PetRarity.common: return Colors.grey;
-      case PetRarity.uncommon: return AppColors.emerald;
-      case PetRarity.rare: return Colors.blue;
-      case PetRarity.legendary: return Colors.purple;
-      case PetRarity.mythic: return Colors.orange;
-    }
-  }
-
-  Color _getPetRarityColor(PetRarity rarity) {
-    return _getRarityColor(rarity);
   }
 
   String _formatDuration(Duration duration) {

@@ -28,7 +28,9 @@ class RevenueCatService {
   static Future<void> initialize() async {
     if (_instance._isInitialized) return;
 
-    await Purchases.setLogLevel(LogLevel.debug);
+    await Purchases.setLogLevel(
+      kDebugMode ? LogLevel.debug : LogLevel.warn,
+    );
 
     final configuration = PurchasesConfiguration(_apiKey);
     await Purchases.configure(configuration);
@@ -260,24 +262,6 @@ class RevenueCatService {
     );
   }
 
-  /// Check if RevenueCat user is anonymous
-  static Future<bool> isAnonymous() async {
-    if (!_instance._isInitialized) return true;
-    try {
-      return await Purchases.isAnonymous;
-    } catch (e) {
-      return true;
-    }
-  }
-
-  static Future<void> logOut() async {
-    if (!_instance._isInitialized) return;
-    try {
-      await Purchases.logOut();
-    } catch (e) {
-      debugPrint('RevenueCat logout failed: $e');
-    }
-  }
 }
 
 /// Result of a RevenueCat purchase or restore operation

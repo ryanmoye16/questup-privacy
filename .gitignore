@@ -3,9 +3,8 @@
 *.log
 *.pyc
 *.db
-*.md
 
-# Flutter
+# Flutter / Dart
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
@@ -14,21 +13,47 @@
 .pub/
 build/
 
+# Android build artifacts
+.gradle/
+**/.gradle/
+local.properties
+**/local.properties
+android/.gradle/
+android/local.properties
+
+# iOS build artifacts
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+**/ios/Pods/
+**/ios/.symlinks/
+**/xcuserdata/
+**/*.xcworkspace/xcuserdata/
+
 # IDE
 .idea/
 .vscode/
 *.iml
+*.swp
+*.swo
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Secrets
-*.json
+# Secrets — never commit
+.env
+.env.*
+**/.env
+**/google-services.json
+**/GoogleService-Info.plist
+**/*.jks
+**/*.keystore
+**/release-keystore.jks
+**/token.pickle
+**/.github_token
+
+# Allow public config files
 !pubspec.yaml
 !.env.example
-.env
-google-services.json
-GoogleService-Info.plist
-token.pickle
-.github_token

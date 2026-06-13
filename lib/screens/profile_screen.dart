@@ -1383,37 +1383,65 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _showEditNameDialog(BuildContext context, user) {
-    final controller = TextEditingController(text: user.displayName);
-
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit Display Name'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'Display Name',
-            hintText: 'Enter your name',
-          ),
-          autofocus: true,
+      builder: (context) => _EditDisplayNameDialogContent(initialName: user.displayName),
+    );
+  }
+}
+
+class _EditDisplayNameDialogContent extends StatefulWidget {
+  const _EditDisplayNameDialogContent({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditDisplayNameDialogContent> createState() => _EditDisplayNameDialogContentState();
+}
+
+class _EditDisplayNameDialogContentState extends State<_EditDisplayNameDialogContent> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit Display Name'),
+      content: TextField(
+        controller: _controller,
+        decoration: const InputDecoration(
+          labelText: 'Display Name',
+          hintText: 'Enter your name',
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final newName = controller.text.trim();
-              if (newName.isNotEmpty) {
-                context.read<UserProvider>().updateDisplayName(newName);
-                Navigator.pop(context);
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
+        autofocus: true,
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final newName = _controller.text.trim();
+            if (newName.isNotEmpty) {
+              context.read<UserProvider>().updateDisplayName(newName);
+              Navigator.pop(context);
+            }
+          },
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
