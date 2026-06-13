@@ -90,10 +90,13 @@ class ProfileScreen extends StatelessWidget {
         title: const Text('Edit Display Name'),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: 'Display Name',
             hintText: 'Enter your name',
+            labelStyle: TextStyle(color: AppColors.forTextSecondary(ctx)),
+            hintStyle: TextStyle(color: AppColors.forTextSecondary(ctx).withValues(alpha: 0.7)),
           ),
+          style: TextStyle(color: AppColors.forTextPrimary(ctx)),
           autofocus: true,
         ),
         actions: [
@@ -113,8 +116,7 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-    // controller leaks on dismiss — left for now (deferred to next pass).
+    ).then((_) => controller.dispose());
   }
 }
 
