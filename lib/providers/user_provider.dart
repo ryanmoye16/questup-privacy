@@ -10,10 +10,14 @@ import '../models/boss.dart';
 import '../models/rewards.dart';
 import '../services/achievement_service.dart';
 import '../services/cloud_sync_service.dart';
+import '../services/inventory_service.dart';
+import '../services/pet_service.dart';
 
 class UserProvider extends ChangeNotifier {
   UserProfile _user = UserProfile();
   final AchievementService _achievements = const AchievementService();
+  final InventoryService _inventory = const InventoryService();
+  final PetService _pets = const PetService();
   SharedPreferences? _prefs;
   static const String _userKey = 'user_profile';
 
@@ -341,18 +345,9 @@ class UserProvider extends ChangeNotifier {
 
   /// Buy an item from the shop
   Future<bool> buyItem(Item item) async {
-    if (item.buyPrice > _user.gold) return false;
-    if (_user.inventory.ownedItemIds.contains(item.id)) return false;
-    if (item.levelRequired > _user.level) return false;
-
-    final newGold = _user.gold - item.buyPrice;
-    final newOwnedItems = [..._user.inventory.ownedItemIds, item.id];
-
-    _user = _user.copyWith(
-      gold: newGold,
-      inventory: _user.inventory.copyWith(ownedItemIds: newOwnedItems),
-    );
-
+    final result = _inventory.buy(_user, item);
+    if (!result.success || result.profile == null) return false;
+    _user = result.profile!;
     await _saveUser();
     notifyListeners();
     return true;
@@ -360,14 +355,10 @@ class UserProvider extends ChangeNotifier {
 
   /// Use a consumable item (removes from inventory)
   Future<String?> useItem(String itemId) async {
-    if (!_user.inventory.ownedItemIds.contains(itemId)) return 'Item not owned';
-    final item = ItemLibrary.getById(itemId);
-    if (item == null || item.type != ItemType.consumable) return 'Not a consumable';
-
-    final newOwnedItems = _user.inventory.ownedItemIds.where((id) => id != itemId).toList();
-    _user = _user.copyWith(
-      inventory: _user.inventory.copyWith(ownedItemIds: newOwnedItems),
-    );
+    final result = _inventory.use(_user, itemId);
+    if (result.error != null) return result.error;
+    if (result.profile == null) return 'Unknown error';
+    _user = result.profile!;
 
     switch (itemId) {
       case 'potion_health':
@@ -389,52 +380,23 @@ class UserProvider extends ChangeNotifier {
 
   /// Toggle equip/unequip an owned item
   Future<void> toggleEquipItem(String itemId) async {
-    if (!_user.inventory.ownedItemIds.contains(itemId)) return;
-
-    final currentlyEquipped = _user.inventory.equippedItems[itemId] ?? false;
-    final newEquippedItems = Map<String, bool>.from(_user.inventory.equippedItems);
-
-    if (currentlyEquipped) {
-      newEquippedItems[itemId] = false;
-    } else {
-      newEquippedItems[itemId] = true;
-    }
-
-    _user = _user.copyWith(
-      inventory: _user.inventory.copyWith(equippedItems: newEquippedItems),
-    );
-
+    final updated = _inventory.toggleEquip(_user, itemId);
+    if (updated == null) return;
+    _user = updated;
     await _saveUser();
     await recalculateMaxHealth();
   }
 
-  static const int _baseMaxHealth = 100;
-  static const int _constitutionPerHealth = 5; // 1 CON = +5 maxHealth
-
   /// Get max health based on base + equipment constitution bonus
-  int get maxHealthFromEquipment => _baseMaxHealth + (totalEquipmentStats.constitution * _constitutionPerHealth);
+  int get maxHealthFromEquipment => _inventory.maxHealthFromEquipment(_user);
 
   /// Recalculate and update maxHealth based on equipment constitution
   Future<void> recalculateMaxHealth() async {
-    final newMaxHealth = maxHealthFromEquipment;
-    bool changed = false;
-
-    if (newMaxHealth > _user.maxHealth) {
-      final healthIncrease = newMaxHealth - _user.maxHealth;
-      _user = _user.copyWith(
-        maxHealth: newMaxHealth,
-        health: (_user.health + healthIncrease).clamp(0, newMaxHealth),
-      );
-      changed = true;
-    } else if (newMaxHealth < _user.maxHealth) {
-      _user = _user.copyWith(maxHealth: newMaxHealth);
-      changed = true;
-    }
-
-    if (changed) {
-      await _saveUser();
-      notifyListeners();
-    }
+    final updated = _inventory.recalculateMaxHealth(_user);
+    if (updated == null) return;
+    _user = updated;
+    await _saveUser();
+    notifyListeners();
   }
 
   /// Get total stats from equipped items
@@ -442,25 +404,9 @@ class UserProvider extends ChangeNotifier {
 
   /// Buy a pet egg
   Future<bool> buyPetEgg(PetEgg egg) async {
-    if (egg.buyPrice > _user.gold) return false;
-
-    final newGold = _user.gold - egg.buyPrice;
-    final newPets = _user.pets.copyWith(
-      ownedEggIds: [..._user.pets.ownedEggIds, egg.id],
-    );
-
-    // Create an incubating pet from the egg
-    final newPet = PetLibrary.createPetFromEgg(egg);
-    final updatedPets = UserPets(
-      pets: [..._user.pets.pets, newPet],
-      ownedEggIds: newPets.ownedEggIds,
-    );
-
-    _user = _user.copyWith(
-      gold: newGold,
-      pets: updatedPets,
-    );
-
+    final updated = _pets.buyEgg(_user, egg);
+    if (updated == null) return false;
+    _user = updated;
     await _saveUser();
     notifyListeners();
     return true;
@@ -468,28 +414,9 @@ class UserProvider extends ChangeNotifier {
 
   /// Feed a pet (costs gold based on rarity). Returns true if fed successfully.
   Future<bool> feedPet(String petId) async {
-    final petIndex = _user.pets.pets.indexWhere((p) => p.id == petId);
-    if (petIndex == -1) return false;
-
-    final pet = _user.pets.pets[petIndex];
-    if (pet.hunger >= 80) return false; // Pet not hungry enough
-
-    final cost = pet.rarity.feedingCost;
-    if (_user.gold < cost) return false;
-
-    final updatedPet = pet.copyWith(
-      hunger: (pet.hunger + pet.rarity.happinessGain).clamp(0, 100),
-      lastFed: DateTime.now(),
-    );
-
-    final updatedPetsList = List<Pet>.from(_user.pets.pets);
-    updatedPetsList[petIndex] = updatedPet;
-
-    _user = _user.copyWith(
-      gold: _user.gold - cost,
-      pets: _user.pets.copyWith(pets: updatedPetsList),
-    );
-
+    final updated = _pets.feed(_user, petId);
+    if (updated == null) return false;
+    _user = updated;
     await _saveUser();
     notifyListeners();
     return true;
@@ -497,42 +424,18 @@ class UserProvider extends ChangeNotifier {
 
   /// Play with a pet (increases happiness)
   Future<void> playWithPet(String petId) async {
-    final petIndex = _user.pets.pets.indexWhere((p) => p.id == petId);
-    if (petIndex == -1) return;
-
-    final pet = _user.pets.pets[petIndex];
-    final updatedPet = pet.copyWith(
-      happiness: (pet.happiness + pet.rarity.happinessGain).clamp(0, 100),
-    );
-
-    final updatedPetsList = List<Pet>.from(_user.pets.pets);
-    updatedPetsList[petIndex] = updatedPet;
-
-    _user = _user.copyWith(
-      pets: _user.pets.copyWith(pets: updatedPetsList),
-    );
-
+    final updated = _pets.play(_user, petId);
+    if (updated == null) return;
+    _user = updated;
     await _saveUser();
     notifyListeners();
   }
 
   /// Hatch an incubating pet
   Future<void> hatchPet(String petId) async {
-    final petIndex = _user.pets.pets.indexWhere((p) => p.id == petId);
-    if (petIndex == -1) return;
-
-    final pet = _user.pets.pets[petIndex];
-    if (!pet.canHatch || pet.isHatched) return;
-
-    final updatedPet = pet.copyWith(isHatched: true);
-
-    final updatedPetsList = List<Pet>.from(_user.pets.pets);
-    updatedPetsList[petIndex] = updatedPet;
-
-    _user = _user.copyWith(
-      pets: _user.pets.copyWith(pets: updatedPetsList),
-    );
-
+    final updated = _pets.hatch(_user, petId);
+    if (updated == null) return;
+    _user = updated;
     await _saveUser();
     notifyListeners();
   }
