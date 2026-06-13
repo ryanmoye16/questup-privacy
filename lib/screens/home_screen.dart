@@ -10,6 +10,7 @@ import '../services/sound_service.dart';
 import '../theme/colors.dart';
 import '../usecases/habit_completion_usecase.dart';
 import '../usecases/missed_habits_usecase.dart';
+import '../utils/haptics.dart';
 import '../widgets/icons/icons.dart';
 import '../widgets/daily_progress_bar.dart';
 import '../widgets/habit_card.dart';
@@ -99,7 +100,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            await Future<void>.delayed(const Duration(milliseconds: 400));
+            Haptics.tap();
+            await _checkMissedHabits();
           },
           color: AppColors.success,
           child: CustomScrollView(
@@ -262,8 +264,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     if (result.hasBossUpdate) {
       if (result.bossDefeated) {
+        Haptics.heavy();
         SnackBars.bossDefeated(context);
       } else {
+        Haptics.success();
         SnackBars.bossDamageDealt(context, result.bossDamageDealt);
       }
     }
@@ -277,10 +281,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       SnackBars.achievementUnlocked(context, ach);
     }
     if (result.earnedXp) {
+      Haptics.success();
       SnackBars.xpEarned(context, result.totalXp);
+    } else {
+      Haptics.tap();
     }
 
     if (result.leveledUp) {
+      Haptics.heavy();
       CelebrationService.showLevelUp(context, result.newLevel);
     } else if (result.earnedXp) {
       CelebrationService.showQuestComplete(
@@ -291,6 +299,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
 
     if (result.newStreakMilestone) {
+      Haptics.heavy();
       CelebrationService.showStreakMilestone(context, result.newLongestStreak);
     }
   }

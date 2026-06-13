@@ -4,6 +4,7 @@ import '../providers/quest_chain_provider.dart';
 import '../providers/user_provider.dart';
 import '../models/quest_chain.dart';
 import '../theme/colors.dart';
+import '../utils/haptics.dart';
 
 class QuestChainDetailScreen extends StatelessWidget {
   final QuestChain quest;
@@ -206,6 +207,7 @@ class QuestChainDetailScreen extends StatelessWidget {
               GestureDetector(
                 onTap: isCurrent
                     ? () {
+                        Haptics.success();
                         chainProvider.completeStep(quest.id, index);
                         userProvider.addXp(step.xpReward);
                         _showXpSnackbar(context, step.xpReward);
@@ -302,6 +304,7 @@ class QuestChainDetailScreen extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () {
+                  Haptics.success();
                   chainProvider.completeStep(quest.id, index);
                   userProvider.addXp(step.xpReward);
                   _showXpSnackbar(context, step.xpReward);
@@ -357,6 +360,7 @@ class QuestChainDetailScreen extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () {
+              Haptics.heavy();
               context.read<QuestChainProvider>().abandonQuest(quest.id);
               Navigator.pop(ctx);
               Navigator.pop(context);

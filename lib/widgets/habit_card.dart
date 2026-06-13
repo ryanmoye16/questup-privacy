@@ -140,23 +140,28 @@ class HabitCard extends StatelessWidget {
   }
 
   Widget _buildCompleteButton(BuildContext context, bool isCompleted) {
-    return GestureDetector(
-      onTap: isCompleted ? null : onComplete,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: isCompleted ? AppColors.success : Colors.transparent,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: isCompleted ? AppColors.success : AppColors.textSecondary.withValues(alpha: 0.4),
-            width: 2,
+    return Tooltip(
+      message: isCompleted
+          ? 'Completed for today'
+          : 'Mark complete (+${habit.xpReward} XP)',
+      child: GestureDetector(
+        onTap: isCompleted ? null : onComplete,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: isCompleted ? AppColors.success : Colors.transparent,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: isCompleted ? AppColors.success : AppColors.textSecondary.withValues(alpha: 0.4),
+              width: 2,
+            ),
           ),
+          child: isCompleted
+              ? const CheckCompleteIcon(size: 18, primaryColor: Colors.white)
+              : null,
         ),
-        child: isCompleted
-            ? const CheckCompleteIcon(size: 18, primaryColor: Colors.white)
-            : null,
       ),
     );
   }

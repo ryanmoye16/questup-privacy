@@ -84,7 +84,7 @@ class BossQuestScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Select a boss below to begin the fight!',
+            'Pick a boss below to challenge. Each quest you complete deals damage to it.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
@@ -275,6 +275,11 @@ class BossQuestScreen extends StatelessWidget {
 
   Widget _buildBossList(UserBossProgress bossProgress, int userLevel, bool isDark, UserProvider userProvider) {
     final availableBosses = BossQuestLibrary.availableForLevel(userLevel);
+    final nextBoss = BossQuestLibrary.allBosses.firstWhere(
+      (b) => b.requiredLevel > userLevel,
+      orElse: () => BossQuestLibrary.allBosses.last,
+    );
+    final hasAvailableBosses = availableBosses.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,6 +293,42 @@ class BossQuestScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        if (!hasAvailableBosses)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.parchmentCardDark : AppColors.parchmentCardLight,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: (isDark ? AppColors.textWarmSecondaryLight : AppColors.textSecondary)
+                    .withValues(alpha: 0.3),
+              ),
+            ),
+            child: Column(
+              children: [
+                const Text('🔒', style: TextStyle(fontSize: 36)),
+                const SizedBox(height: 12),
+                Text(
+                  'No bosses yet',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Reach level ${nextBoss.requiredLevel} to unlock ${nextBoss.icon} ${nextBoss.name}. Keep completing quests!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: isDark ? AppColors.textWarmSecondaryLight : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
         ...availableBosses.map((boss) {
           final isDefeated = bossProgress.defeatedBossIds.contains(boss.id);
           final isActive = bossProgress.activeBossId == boss.id;

@@ -122,10 +122,16 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         TextFormField(
           controller: _nameController,
           style: TextStyle(color: AppColors.forTextPrimary(context)),
+          maxLength: 60,
+          textInputAction: TextInputAction.next,
           decoration: InputDecoration(
             hintText: 'e.g., Morning workout, Read 30 pages...',
             filled: true,
             fillColor: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
+            counterStyle: TextStyle(
+              color: AppColors.forTextSecondary(context),
+              fontSize: 11,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -136,8 +142,11 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             ),
           ),
           validator: (value) {
-            if (value == null || value.isEmpty) {
+            if (value == null || value.trim().isEmpty) {
               return 'Please enter a quest name';
+            }
+            if (value.trim().length > 60) {
+              return 'Keep it under 60 characters';
             }
             return null;
           },
@@ -163,11 +172,16 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         TextFormField(
           controller: _descriptionController,
           maxLines: 3,
+          maxLength: 200,
           style: TextStyle(color: AppColors.forTextPrimary(context)),
           decoration: InputDecoration(
             hintText: 'Add details about this quest...',
             filled: true,
             fillColor: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
+            counterStyle: TextStyle(
+              color: AppColors.forTextSecondary(context),
+              fontSize: 11,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,

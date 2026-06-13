@@ -9,6 +9,7 @@ import '../services/notification_service.dart';
 import '../services/reminder_service.dart';
 import '../services/sound_service.dart';
 import '../theme/colors.dart';
+import '../utils/haptics.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -128,7 +129,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 subtitle: themeProvider.isDarkMode ? 'On' : 'Off',
                 trailing: Switch(
                   value: themeProvider.isDarkMode,
-                  onChanged: (value) => themeProvider.toggleTheme(),
+                  onChanged: (value) {
+                    Haptics.selection();
+                    themeProvider.toggleTheme();
+                  },
                   activeThumbColor: AppColors.success,
                 ),
               );
@@ -312,11 +316,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              Haptics.tap();
+              Navigator.pop(context);
+            },
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
+              Haptics.heavy();
               final userProvider = context.read<UserProvider>();
               await NotificationService().cancelAllNotifications();
               await userProvider.resetUser();

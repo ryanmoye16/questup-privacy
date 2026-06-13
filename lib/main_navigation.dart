@@ -6,6 +6,7 @@ import 'screens/calendar_screen.dart';
 import 'screens/social_circles_screen.dart';
 import 'screens/insights_screen.dart';
 import 'theme/colors.dart';
+import 'utils/haptics.dart';
 
 /// Custom tab body that only builds tabs the user has visited.
 /// Preserves state across switches (like `IndexedStack`) but avoids
@@ -140,7 +141,12 @@ class _MainNavigationState extends State<MainNavigation> {
 
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => _currentIndex = index),
+        onTap: () {
+          if (_currentIndex != index) {
+            Haptics.selection();
+            setState(() => _currentIndex = index);
+          }
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),

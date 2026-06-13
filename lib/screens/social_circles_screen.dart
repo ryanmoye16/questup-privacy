@@ -262,11 +262,21 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
           Icon(Icons.people_outline, size: 64, color: AppColors.forTextSecondary(context).withValues(alpha: 0.4)),
           const SizedBox(height: 16),
           Text(
-            'Add your first accountability buddy to get started!',
+            'No buddies yet',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: AppColors.forTextPrimary(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Add an accountability buddy using their email — they\'ll see your daily progress and you\'ll see theirs.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 16,
-              color: AppColors.forTextSecondary(context).withValues(alpha: 0.6),
+              fontSize: 14,
+              color: AppColors.forTextSecondary(context).withValues(alpha: 0.8),
+              height: 1.4,
             ),
           ),
         ],
