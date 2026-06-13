@@ -223,7 +223,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 10,
-                color: AppColors.textSecondary,
+                color: AppColors.forTextSecondary(context),
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

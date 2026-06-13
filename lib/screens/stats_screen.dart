@@ -144,12 +144,12 @@ class StatsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Level Progress',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: AppColors.forTextPrimary(context),
             ),
           ),
           const SizedBox(height: 16),
@@ -170,7 +170,7 @@ class StatsScreen extends StatelessWidget {
                 '${user.currentXp} / ${user.xpToNextLevel} XP',
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: AppColors.forTextSecondary(context),
                 ),
               ),
               Text(
@@ -188,6 +188,7 @@ class StatsScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildResourceBar(
+                  context,
                   'Health',
                   user.health,
                   user.maxHealth,
@@ -198,6 +199,7 @@ class StatsScreen extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: _buildResourceBar(
+                  context,
                   'Mana',
                   user.mana,
                   user.maxMana,
@@ -212,7 +214,7 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildResourceBar(String label, int current, int max, Color color, Widget icon) {
+  Widget _buildResourceBar(BuildContext context, String label, int current, int max, Color color, Widget icon) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -222,7 +224,7 @@ class StatsScreen extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               label,
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppColors.forTextSecondary(context)),
             ),
           ],
         ),
@@ -239,7 +241,7 @@ class StatsScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           '$current / $max',
-          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 11, color: AppColors.forTextSecondary(context)),
         ),
       ],
     );
@@ -274,12 +276,12 @@ class StatsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'This Week',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: AppColors.forTextPrimary(context),
             ),
           ),
           const SizedBox(height: 20),
@@ -359,27 +361,27 @@ class StatsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Habit Breakdown',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+              color: AppColors.forTextPrimary(context),
             ),
           ),
           const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
-                child: _buildBreakdownItem('Daily', daily, AppColors.limeGreen, total),
+                child: _buildBreakdownItem(context, 'Daily', daily, AppColors.limeGreen, total),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _buildBreakdownItem('Weekly', weekly, AppColors.cyan, total),
+                child: _buildBreakdownItem(context, 'Weekly', weekly, AppColors.cyan, total),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _buildBreakdownItem('To-Do', todos, AppColors.levelPurple, total),
+                child: _buildBreakdownItem(context, 'To-Do', todos, AppColors.levelPurple, total),
               ),
             ],
           ),
@@ -388,7 +390,7 @@ class StatsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildBreakdownItem(String label, int count, Color color, int total) {
+  Widget _buildBreakdownItem(BuildContext context, String label, int count, Color color, int total) {
     final percentage = total > 0 ? (count / total * 100).round() : 0;
     
     return Container(
@@ -412,7 +414,7 @@ class StatsScreen extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: AppColors.forTextSecondary(context),
             ),
           ),
           const SizedBox(height: 4),
@@ -448,19 +450,19 @@ class StatsScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Achievements',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: AppColors.forTextPrimary(context),
                 ),
               ),
               Text(
                 '${unlocked.length} unlocked',
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: AppColors.forTextSecondary(context),
                 ),
               ),
             ],
@@ -475,12 +477,12 @@ class StatsScreen extends StatelessWidget {
                     Icon(
                       Icons.emoji_events_outlined,
                       size: 48,
-                      color: AppColors.textSecondary.withValues(alpha: 0.3),
+                      color: AppColors.forTextSecondary(context).withValues(alpha: 0.3),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Complete quests to earn achievements!',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: AppColors.forTextSecondary(context)),
                     ),
                   ],
                 ),
@@ -568,12 +570,12 @@ class StatsScreen extends StatelessWidget {
             children: [
               Icon(Icons.insights, color: AppColors.limeGreen, size: 20),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'Productivity Insights',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: AppColors.forTextPrimary(context),
                 ),
               ),
             ],
@@ -583,6 +585,7 @@ class StatsScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildInsightItem(
+                  context: context,
                   icon: Icons.calendar_today,
                   value: '$avgRate%',
                   label: 'Avg. Completion',
@@ -592,6 +595,7 @@ class StatsScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildInsightItem(
+                  context: context,
                   icon: Icons.star,
                   value: dayNames[bestDayIndex],
                   label: 'Most Productive',
@@ -605,6 +609,7 @@ class StatsScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildInsightItem(
+                  context: context,
                   icon: Icons.local_fire_department,
                   value: '$longestStreak days',
                   label: 'Best Streak',
@@ -614,6 +619,7 @@ class StatsScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildInsightItem(
+                  context: context,
                   icon: Icons.check_circle,
                   value: '$totalCompletions',
                   label: 'All-Time Done',
@@ -628,6 +634,7 @@ class StatsScreen extends StatelessWidget {
   }
 
   Widget _buildInsightItem({
+    required BuildContext context,
     required IconData icon,
     required String value,
     required String label,
@@ -659,7 +666,7 @@ class StatsScreen extends StatelessWidget {
                   label,
                   style: TextStyle(
                     fontSize: 10,
-                    color: AppColors.textSecondary,
+                    color: AppColors.forTextSecondary(context),
                   ),
                 ),
               ],

@@ -169,7 +169,7 @@ class _ExportScreenState extends State<ExportScreen> {
                 Text(
                   'Exports are in CSV format, compatible with Excel, Google Sheets, and other spreadsheet applications.',
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: AppColors.forTextSecondary(context),
                     fontSize: 14,
                   ),
                 ),
@@ -204,8 +204,8 @@ class _ExportScreenState extends State<ExportScreen> {
           child: Icon(icon, color: AppColors.limeGreen),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(subtitle, style: TextStyle(color: AppColors.textSecondary)),
-        trailing: Icon(Icons.share, color: AppColors.textSecondary),
+        subtitle: Text(subtitle, style: TextStyle(color: AppColors.forTextSecondary(context))),
+        trailing: Icon(Icons.share, color: AppColors.forTextSecondary(context)),
         onTap: onExport,
       ),
     );

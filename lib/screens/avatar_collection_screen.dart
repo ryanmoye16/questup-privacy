@@ -224,7 +224,7 @@ class AvatarCollectionScreen extends StatelessWidget {
             '${xpIntoCurrentLevel.toInt()} / ${xpToNextLevel.toInt()} XP to unlock',
             style: TextStyle(
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: AppColors.forTextSecondary(context),
             ),
           ),
         ],

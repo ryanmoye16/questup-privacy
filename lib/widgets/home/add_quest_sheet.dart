@@ -39,12 +39,12 @@ class AddQuestSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Add New Quest',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.forTextPrimary(context),
               ),
             ),
             const SizedBox(height: 20),
@@ -177,7 +177,7 @@ class _OptionTile extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            Icon(Icons.chevron_right, color: AppColors.forTextSecondary(context)),
           ],
         ),
       ),

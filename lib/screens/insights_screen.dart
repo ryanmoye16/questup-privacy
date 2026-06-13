@@ -449,7 +449,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         ),
         Text(
           label,
-          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 12, color: AppColors.forTextSecondary(context)),
         ),
       ],
     );
@@ -576,7 +576,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ),
                 Text(
                   '${(pred.breakProbability * 100).round()}% break chance${pred.isWeekend ? ' (weekend)' : ''}',
-                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 11, color: AppColors.forTextSecondary(context)),
                 ),
               ],
             ),

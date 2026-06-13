@@ -169,7 +169,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               'Made with ❤️ for productivity',
               style: TextStyle(
                 fontSize: 12,
-                color: AppColors.textSecondary,
+                color: AppColors.forTextSecondary(context),
               ),
             ),
           ),

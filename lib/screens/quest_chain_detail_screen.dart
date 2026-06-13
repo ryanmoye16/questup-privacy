@@ -154,12 +154,12 @@ class QuestChainDetailScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Steps',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: AppColors.forTextPrimary(context),
           ),
         ),
         const SizedBox(height: 12),
@@ -218,7 +218,7 @@ class QuestChainDetailScreen extends StatelessWidget {
                     color: isCompleted
                         ? AppColors.limeGreen
                         : isSkipped
-                            ? AppColors.textSecondary
+                            ? AppColors.forTextSecondary(context)
                             : isCurrent
                                 ? AppColors.limeGreen.withValues(alpha: 0.2)
                                 : AppColors.cardBackground,
@@ -236,7 +236,7 @@ class QuestChainDetailScreen extends StatelessWidget {
                                 '${index + 1}',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: isCurrent ? AppColors.limeGreen : AppColors.textSecondary,
+                                  color: isCurrent ? AppColors.limeGreen : AppColors.forTextSecondary(context),
                                 ),
                               ),
                   ),
@@ -253,8 +253,8 @@ class QuestChainDetailScreen extends StatelessWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: isCompleted || isSkipped
-                            ? AppColors.textSecondary
-                            : AppColors.textPrimary,
+                            ? AppColors.forTextSecondary(context)
+                            : AppColors.forTextPrimary(context),
                         decoration: isSkipped ? TextDecoration.lineThrough : null,
                       ),
                     ),
@@ -264,7 +264,7 @@ class QuestChainDetailScreen extends StatelessWidget {
                         step.description!,
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: AppColors.forTextSecondary(context),
                         ),
                       ),
                     ],
@@ -289,7 +289,7 @@ class QuestChainDetailScreen extends StatelessWidget {
                 ),
               if (!isCompleted && !isSkipped && !isCurrent)
                 IconButton(
-                  icon: Icon(Icons.skip_next, color: AppColors.textSecondary),
+                  icon: Icon(Icons.skip_next, color: AppColors.forTextSecondary(context)),
                   onPressed: () {
                     chainProvider.skipStep(quest.id, index);
                   },
@@ -308,7 +308,7 @@ class QuestChainDetailScreen extends StatelessWidget {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.limeGreen,
-                  foregroundColor: AppColors.textPrimary,
+                  foregroundColor: AppColors.forTextPrimary(context),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),

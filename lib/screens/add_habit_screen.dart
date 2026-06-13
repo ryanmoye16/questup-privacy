@@ -109,12 +109,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Quest Name',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: AppColors.forTextPrimary(context),
           ),
         ),
         const SizedBox(height: 8),
@@ -148,12 +148,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Description (optional)',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: AppColors.forTextPrimary(context),
           ),
         ),
         const SizedBox(height: 8),
@@ -182,12 +182,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Quest Type',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: AppColors.forTextPrimary(context),
           ),
         ),
         const SizedBox(height: 12),
@@ -249,7 +249,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
           children: [
             Icon(
               icon,
-              color: isSelected ? color : AppColors.textSecondary,
+              color: isSelected ? color : AppColors.forTextSecondary(context),
               size: 28,
             ),
             const SizedBox(height: 8),
@@ -258,7 +258,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? color : AppColors.textSecondary,
+                color: isSelected ? color : AppColors.forTextSecondary(context),
               ),
             ),
           ],
@@ -271,12 +271,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Priority',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: AppColors.forTextPrimary(context),
           ),
         ),
         const SizedBox(height: 12),
@@ -336,7 +336,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected ? color : AppColors.textSecondary,
+              color: isSelected ? color : AppColors.forTextSecondary(context),
             ),
           ),
         ),
@@ -351,12 +351,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'XP Reward',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: AppColors.forTextPrimary(context),
               ),
             ),
             Container(
@@ -411,12 +411,12 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Daily Reminder',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: AppColors.forTextPrimary(context),
               ),
             ),
             Switch(
@@ -446,11 +446,11 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
-                      color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
+                      color: AppColors.forTextPrimary(context),
                     ),
                   ),
                   const Spacer(),
-                  Icon(Icons.edit, color: AppColors.textSecondary, size: 18),
+                  Icon(Icons.edit, color: AppColors.forTextSecondary(context), size: 18),
                 ],
               ),
             ),
@@ -538,7 +538,6 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
   }
 
   void _showHabitLimitDialog(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -553,7 +552,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
         content: Text(
           'Free users can create up to 3 quests.\n\nUpgrade to Premium for unlimited quests and AI insights.',
           style: TextStyle(
-            color: isDark ? Colors.white70 : AppColors.textSecondary,
+            color: AppColors.forTextSecondary(context),
             height: 1.4,
           ),
         ),

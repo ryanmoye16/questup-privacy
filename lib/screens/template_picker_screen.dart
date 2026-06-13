@@ -60,7 +60,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
         onChanged: (value) => setState(() => _searchQuery = value),
         decoration: InputDecoration(
           hintText: 'Search templates...',
-          prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
+          prefixIcon: Icon(Icons.search, color: AppColors.forTextSecondary(context)),
           filled: true,
           fillColor: AppColors.cardBackground,
           border: OutlineInputBorder(
@@ -126,7 +126,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : AppColors.textPrimary,
+            color: isSelected ? Colors.white : AppColors.forTextPrimary(context),
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),
@@ -153,7 +153,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : AppColors.textPrimary,
+            color: isSelected ? Colors.white : AppColors.forTextPrimary(context),
             fontSize: 12,
           ),
         ),
@@ -169,13 +169,13 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
           Icon(
             Icons.search_off,
             size: 64,
-            color: AppColors.textSecondary.withValues(alpha: 0.3),
+            color: AppColors.forTextSecondary(context).withValues(alpha: 0.3),
           ),
           const SizedBox(height: 16),
           Text(
             'No templates found',
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: AppColors.forTextSecondary(context),
               fontSize: 16,
             ),
           ),
@@ -242,10 +242,10 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
             const SizedBox(height: 12),
             Text(
               template.name,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.forTextPrimary(context),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -256,7 +256,7 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
                 template.description,
                 style: TextStyle(
                   fontSize: 11,
-                  color: AppColors.textSecondary,
+                  color: AppColors.forTextSecondary(context),
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

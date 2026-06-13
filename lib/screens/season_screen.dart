@@ -29,7 +29,7 @@ class SeasonScreen extends StatelessWidget {
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: AppColors.textPrimary,
+        foregroundColor: AppColors.forTextPrimary(context),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -58,7 +58,7 @@ class SeasonScreen extends StatelessWidget {
                     season.description,
                     style: TextStyle(
                       fontSize: 14,
-                      color: AppColors.textSecondary,
+                      color: AppColors.forTextSecondary(context),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -70,7 +70,7 @@ class SeasonScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                          color: AppColors.forTextSecondary(context),
                         ),
                       ),
                       Text(
@@ -98,7 +98,7 @@ class SeasonScreen extends StatelessWidget {
                     '${season.daysRemaining} days remaining',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: AppColors.forTextSecondary(context),
                     ),
                   ),
                 ],
@@ -113,7 +113,7 @@ class SeasonScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.forTextPrimary(context),
               ),
             ),
             const SizedBox(height: 12),
@@ -123,7 +123,7 @@ class SeasonScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(20),
                   child: Text(
                     'No season achievements yet.',
-                    style: TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.forTextSecondary(context)),
                   ),
                 ),
               )
@@ -132,7 +132,7 @@ class SeasonScreen extends StatelessWidget {
                 final ach = AchievementDefinitions.getById(achId);
                 if (ach == null) return const SizedBox.shrink();
                 final unlocked = userProvider.achievements.contains(achId);
-                return _buildSeasonAchievementTile(ach, unlocked, seasonColor);
+                return _buildSeasonAchievementTile(context, ach, unlocked, seasonColor);
               }),
 
             const SizedBox(height: 28),
@@ -143,7 +143,7 @@ class SeasonScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.forTextPrimary(context),
               ),
             ),
             const SizedBox(height: 4),
@@ -151,13 +151,13 @@ class SeasonScreen extends StatelessWidget {
               'Earned tiers are kept forever, even after a streak breaks.',
               style: TextStyle(
                 fontSize: 12,
-                color: AppColors.textSecondary,
+                color: AppColors.forTextSecondary(context),
               ),
             ),
             const SizedBox(height: 12),
             ...StreakTier.values.map((tier) {
               final earned = userProvider.streakTiers.contains(tier.name);
-              return _buildStreakTierTile(tier, earned);
+              return _buildStreakTierTile(context, tier, earned);
             }),
 
             const SizedBox(height: 28),
@@ -168,7 +168,7 @@ class SeasonScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.forTextPrimary(context),
               ),
             ),
             const SizedBox(height: 4),
@@ -176,7 +176,7 @@ class SeasonScreen extends StatelessWidget {
               'Titles are earned by reaching certain levels.',
               style: TextStyle(
                 fontSize: 12,
-                color: AppColors.textSecondary,
+                color: AppColors.forTextSecondary(context),
               ),
             ),
             const SizedBox(height: 12),
@@ -184,7 +184,7 @@ class SeasonScreen extends StatelessWidget {
               final currentTitle = userProvider.title;
               final isActive = title == currentTitle;
               final levelReq = _getTitleLevelReq(title);
-              return _buildTitleTile(title, isActive, levelReq);
+              return _buildTitleTile(context, title, isActive, levelReq);
             }),
           ],
         ),
@@ -193,7 +193,7 @@ class SeasonScreen extends StatelessWidget {
   }
 
   Widget _buildSeasonAchievementTile(
-      Achievement ach, bool unlocked, Color seasonColor) {
+      BuildContext context, Achievement ach, bool unlocked, Color seasonColor) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -221,13 +221,13 @@ class SeasonScreen extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: unlocked
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
+                        ? AppColors.forTextPrimary(context)
+                        : AppColors.forTextSecondary(context),
                   ),
                 ),
                 Text(
                   ach.description,
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 12, color: AppColors.forTextSecondary(context)),
                 ),
               ],
             ),
@@ -236,13 +236,13 @@ class SeasonScreen extends StatelessWidget {
             Icon(Icons.check_circle, color: seasonColor, size: 22)
           else
             Icon(Icons.lock_outline,
-                color: AppColors.textSecondary.withValues(alpha: 0.4), size: 22),
+                color: AppColors.forTextSecondary(context).withValues(alpha: 0.4), size: 22),
         ],
       ),
     );
   }
 
-  Widget _buildStreakTierTile(StreakTier tier, bool earned) {
+  Widget _buildStreakTierTile(BuildContext context, StreakTier tier, bool earned) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -269,12 +269,12 @@ class SeasonScreen extends StatelessWidget {
                   tier.displayName,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: earned ? AppColors.textPrimary : AppColors.textSecondary,
+                    color: earned ? AppColors.forTextPrimary(context) : AppColors.forTextSecondary(context),
                   ),
                 ),
                 Text(
                   '${tier.requiredDays}-day streak',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 12, color: AppColors.forTextSecondary(context)),
                 ),
               ],
             ),
@@ -283,13 +283,13 @@ class SeasonScreen extends StatelessWidget {
             Icon(Icons.emoji_events, color: AppColors.xpGold, size: 22)
           else
             Icon(Icons.lock_outline,
-                color: AppColors.textSecondary.withValues(alpha: 0.4), size: 22),
+                color: AppColors.forTextSecondary(context).withValues(alpha: 0.4), size: 22),
         ],
       ),
     );
   }
 
-  Widget _buildTitleTile(UserTitle title, bool isActive, int levelReq) {
+  Widget _buildTitleTile(BuildContext context, UserTitle title, bool isActive, int levelReq) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -319,7 +319,7 @@ class SeasonScreen extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color:
-                            isActive ? AppColors.textPrimary : AppColors.textSecondary,
+                            isActive ? AppColors.forTextPrimary(context) : AppColors.forTextSecondary(context),
                       ),
                     ),
                     if (isActive) ...[
@@ -344,7 +344,7 @@ class SeasonScreen extends StatelessWidget {
                 ),
                 Text(
                   'Reach level $levelReq',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 12, color: AppColors.forTextSecondary(context)),
                 ),
               ],
             ),
@@ -353,7 +353,7 @@ class SeasonScreen extends StatelessWidget {
             Icon(Icons.star, color: AppColors.xpGold, size: 22)
           else
             Icon(Icons.lock_outline,
-                color: AppColors.textSecondary.withValues(alpha: 0.4), size: 22),
+                color: AppColors.forTextSecondary(context).withValues(alpha: 0.4), size: 22),
         ],
       ),
     );

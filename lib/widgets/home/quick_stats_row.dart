@@ -48,10 +48,10 @@ class QuickStatsRow extends StatelessWidget {
                       accentColor: AppColors.levelPurple,
                     ),
                     if (atLimit)
-                      const Positioned(
+                      Positioned(
                         right: -2,
                         bottom: -2,
-                        child: Icon(Icons.lock, size: 10, color: AppColors.textSecondary),
+                        child: Icon(Icons.lock, size: 10, color: AppColors.forTextSecondary(context)),
                       ),
                   ],
                 ),

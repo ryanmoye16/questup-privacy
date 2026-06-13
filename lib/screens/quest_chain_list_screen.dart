@@ -494,7 +494,7 @@ class QuestChainListScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 '${quest.steps.length} steps over ${quest.totalDays} days',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.forTextSecondary(context)),
               ),
               const SizedBox(height: 8),
               Row(

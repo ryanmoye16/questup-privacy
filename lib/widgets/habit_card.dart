@@ -131,7 +131,7 @@ class HabitCard extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_right,
-              color: AppColors.textSecondary.withValues(alpha: 0.5),
+              color: AppColors.forTextSecondary(context).withValues(alpha: 0.5),
             ),
           ],
         ),

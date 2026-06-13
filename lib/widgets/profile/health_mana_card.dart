@@ -91,10 +91,10 @@ class _VitalStat extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                  color: AppColors.forTextPrimary(context),
                 ),
               ),
             ],
@@ -112,9 +112,9 @@ class _VitalStat extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '$current / $max',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
-              color: AppColors.textSecondary,
+              color: AppColors.forTextSecondary(context),
             ),
           ),
         ],

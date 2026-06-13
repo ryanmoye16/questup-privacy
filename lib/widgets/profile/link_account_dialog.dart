@@ -137,7 +137,7 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
           children: [
             Text(
               'Link your data to an account. Sign in on any device.',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: AppColors.forTextSecondary(context)),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(

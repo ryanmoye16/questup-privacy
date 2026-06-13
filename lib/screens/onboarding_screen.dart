@@ -401,7 +401,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                   style: TextStyle(
                     fontSize: isSmallScreen ? 24 : 32,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: AppColors.forTextPrimary(context),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -411,7 +411,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                   "Don't worry — we'll help you build great habits step by step.",
                   style: TextStyle(
                     fontSize: 14,
-                    color: AppColors.textSecondary,
+                    color: AppColors.forTextSecondary(context),
                     height: 1.4,
                   ),
                   textAlign: TextAlign.center,

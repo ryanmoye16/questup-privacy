@@ -134,13 +134,13 @@ class _LockedBadge extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.textSecondary.withValues(alpha: 0.1),
+          color: AppColors.forTextSecondary(context).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.lock,
           size: 24,
-          color: AppColors.textSecondary,
+          color: AppColors.forTextSecondary(context),
         ),
       ),
     );

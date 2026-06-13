@@ -40,21 +40,21 @@ class EmptyQuestsState extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.auto_awesome, color: AppColors.goldPure, size: 18),
-              SizedBox(width: 12),
+              const Icon(Icons.auto_awesome, color: AppColors.goldPure, size: 18),
+              const SizedBox(width: 12),
               Text(
                 'Your scroll awaits...',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: AppColors.forTextPrimary(context),
                 ),
               ),
-              SizedBox(width: 12),
-              Icon(Icons.auto_awesome, color: AppColors.goldPure, size: 18),
+              const SizedBox(width: 12),
+              const Icon(Icons.auto_awesome, color: AppColors.goldPure, size: 18),
             ],
           ),
           const SizedBox(height: 12),
@@ -63,7 +63,7 @@ class EmptyQuestsState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 15,
-              color: AppColors.textSecondary,
+              color: AppColors.forTextSecondary(context),
               height: 1.4,
             ),
           ),

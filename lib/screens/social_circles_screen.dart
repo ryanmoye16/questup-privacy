@@ -259,14 +259,14 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
       alignment: Alignment.center,
       child: Column(
         children: [
-          Icon(Icons.people_outline, size: 64, color: AppColors.textSecondary.withValues(alpha: 0.4)),
+          Icon(Icons.people_outline, size: 64, color: AppColors.forTextSecondary(context).withValues(alpha: 0.4)),
           const SizedBox(height: 16),
           Text(
             'Add your first accountability buddy to get started!',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 16,
-              color: AppColors.textSecondary.withValues(alpha: 0.6),
+              color: AppColors.forTextSecondary(context).withValues(alpha: 0.6),
             ),
           ),
         ],
