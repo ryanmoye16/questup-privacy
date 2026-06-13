@@ -6,6 +6,8 @@ import '../providers/user_provider.dart';
 import '../models/quest_chain.dart';
 import '../models/boss.dart';
 import '../theme/colors.dart';
+import '../utils/haptics.dart';
+import '../widgets/common/confirm_dialog.dart';
 import 'quest_chain_detail_screen.dart';
 import 'boss_quest_screen.dart';
 
@@ -327,8 +329,20 @@ class QuestChainListScreen extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () {
-              context.read<QuestChainProvider>().resetQuest(quest.id);
+            onPressed: () async {
+              final confirmed = await ConfirmDialog.show(
+                context,
+                title: 'Restart quest?',
+                message:
+                    'Restart "${quest.title}"? Your progress on this completed quest will be reset to the beginning.',
+                confirmLabel: 'Restart',
+                isDestructive: false,
+                icon: Icons.replay,
+              );
+              if (confirmed && context.mounted) {
+                context.read<QuestChainProvider>().resetQuest(quest.id);
+                Haptics.success();
+              }
             },
             child: const Text('Repeat'),
           ),

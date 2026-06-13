@@ -211,10 +211,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ],
         ),
-        TextButton(
-          onPressed: () {},
-          child: const Text('See All'),
-        ),
+        // "See All" is intentionally hidden when the section is a
+        // single-line header with no underlying list to expand into.
+        // Keeping a no-op TextButton here would just be dead code.
       ],
     );
   }

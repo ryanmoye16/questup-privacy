@@ -140,27 +140,46 @@ class HabitCard extends StatelessWidget {
   }
 
   Widget _buildCompleteButton(BuildContext context, bool isCompleted) {
-    return Tooltip(
-      message: isCompleted
-          ? 'Completed for today'
-          : 'Mark complete (+${habit.xpReward} XP)',
-      child: GestureDetector(
-        onTap: isCompleted ? null : onComplete,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: isCompleted ? AppColors.success : Colors.transparent,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isCompleted ? AppColors.success : AppColors.textSecondary.withValues(alpha: 0.4),
-              width: 2,
+    final label = isCompleted
+        ? 'Completed for today: ${habit.name}'
+        : 'Mark complete: ${habit.name}, +${habit.xpReward} XP';
+    return Semantics(
+      label: label,
+      button: true,
+      enabled: !isCompleted,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: isCompleted
+            ? 'Completed for today'
+            : 'Mark complete (+${habit.xpReward} XP)',
+        child: GestureDetector(
+          onTap: isCompleted ? null : onComplete,
+          // 48dp minimum tap target (per Material accessibility guidance)
+          // — wrap the 32dp visual in a 48dp hit area centered on it.
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: isCompleted ? AppColors.success : Colors.transparent,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isCompleted
+                      ? AppColors.success
+                      : AppColors.textSecondary.withValues(alpha: 0.4),
+                  width: 2,
+                ),
+              ),
+              child: isCompleted
+                  ? const CheckCompleteIcon(size: 18, primaryColor: Colors.white)
+                  : null,
             ),
           ),
-          child: isCompleted
-              ? const CheckCompleteIcon(size: 18, primaryColor: Colors.white)
-              : null,
         ),
       ),
     );

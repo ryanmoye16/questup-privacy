@@ -7,6 +7,7 @@ import '../services/snackbar_service.dart';
 import '../theme/colors.dart';
 import '../utils/haptics.dart';
 import '../utils/input_validation.dart';
+import '../widgets/common/confirm_dialog.dart';
 
 class SocialCirclesScreen extends StatefulWidget {
   const SocialCirclesScreen({super.key});
@@ -440,9 +441,20 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
             ListTile(
               leading: Icon(Icons.remove_circle, color: AppColors.healthRed),
               title: Text('Remove ${buddy.name}', style: TextStyle(color: AppColors.healthRed)),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                _removeBuddy(buddy.id);
+                final confirmed = await ConfirmDialog.show(
+                  context,
+                  title: 'Remove buddy?',
+                  message:
+                      "Remove ${buddy.name}? You'll stop seeing their progress, but they can re-invite you.",
+                  confirmLabel: 'Remove',
+                  isDestructive: true,
+                  icon: Icons.person_remove,
+                );
+                if (confirmed && context.mounted) {
+                  await _removeBuddy(buddy.id);
+                }
               },
             ),
           ],

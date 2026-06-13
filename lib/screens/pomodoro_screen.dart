@@ -6,6 +6,7 @@ import '../constants/game_balance.dart';
 import '../providers/habit_provider.dart';
 import '../providers/user_provider.dart';
 import '../theme/colors.dart';
+import '../widgets/common/confirm_dialog.dart';
 import '../widgets/common/empty_state.dart';
 import 'add_habit_screen.dart';
 
@@ -88,10 +89,23 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
     });
   }
   
-  void _reset() {
-    setState(() {
-      _session.reset();
-    });
+  Future<void> _reset() async {
+    if (_session.state == PomodoroState.idle) {
+      setState(() => _session.reset());
+      return;
+    }
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'End session?',
+      message:
+          'You will lose your current progress in this focus block. Completed sessions are still counted.',
+      confirmLabel: 'End Session',
+      isDestructive: true,
+      icon: Icons.stop_circle,
+    );
+    if (confirmed) {
+      setState(() => _session.reset());
+    }
   }
 
   @override
