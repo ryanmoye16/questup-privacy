@@ -28,8 +28,16 @@ class CloudSyncService {
   static bool get isSignedIn =>
       _instance._isInitialized && _instance._auth?.currentUser != null;
 
-  /// Initialize Firebase and set up auth state listener
+  /// Initialize Firebase and set up auth state listener.
+  /// On web, Firebase requires `firebase_options.dart` (a generated
+  /// `DefaultFirebaseOptions` constant). The plugin throws an
+  /// `AssertionError` if it's missing, so we skip init on web rather
+  /// than crashing.
   static Future<void> initialize() async {
+    if (kIsWeb) {
+      debugPrint('CloudSyncService: skipped on web (no Firebase options).');
+      return;
+    }
     try {
       await Firebase.initializeApp();
       _instance._auth = FirebaseAuth.instance;

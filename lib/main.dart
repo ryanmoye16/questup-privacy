@@ -21,50 +21,92 @@ import 'main_navigation.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Load environment variables
-  await dotenv.load(fileName: '.env');
-  
+
+  // Each service init is wrapped so a single failure (e.g. missing
+  // Firebase/RevenueCat config on a fresh clone) cannot prevent the
+  // app from ever rendering the onboarding screen.
+
+  // Load environment variables (non-fatal if .env is missing).
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (e) {
+    debugPrint('dotenv.load failed (continuing without it): $e');
+  }
+
   // Set status bar style
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
   ));
 
-  // Initialize Firebase and cloud sync first
-  CloudSyncService.initialize();
+  // Initialize Firebase and cloud sync (internal try/catch, logs and
+  // continues if Firebase isn't configured).
+  try {
+    await CloudSyncService.initialize();
+  } catch (e) {
+    debugPrint('CloudSyncService init failed: $e');
+  }
 
-  // Initialize RevenueCat (IAP) — after Firebase so we have a user ID to associate purchases with
-  await RevenueCatService.initialize();
+  // Initialize RevenueCat (IAP). May throw on unsupported platforms
+  // or when the API key is missing — log and continue in degraded mode.
+  try {
+    await RevenueCatService.initialize();
+  } catch (e) {
+    debugPrint('RevenueCatService init failed: $e');
+  }
 
   // Initialize notifications (mobile only)
   if (!kIsWeb) {
-    final reminderService = ReminderService();
-    await reminderService.initialize();
-    await reminderService.requestPermissions();
+    try {
+      final reminderService = ReminderService();
+      await reminderService.initialize();
+      await reminderService.requestPermissions();
+    } catch (e) {
+      debugPrint('ReminderService init failed: $e');
+    }
   }
 
   // Initialize ThemeProvider and load saved preferences
   final themeProvider = ThemeProvider();
-  await themeProvider.init();
+  try {
+    await themeProvider.init();
+  } catch (e) {
+    debugPrint('ThemeProvider init failed: $e');
+  }
 
   // Initialize PremiumService (loads cache, then syncs from cloud)
   final premiumService = PremiumService();
-  await premiumService.init();
+  try {
+    await premiumService.init();
+  } catch (e) {
+    debugPrint('PremiumService init failed: $e');
+  }
 
   // Initialize HabitProvider and reschedule any active habit reminders
   final habitProvider = HabitProvider();
-  await habitProvider.waitForLoad(); // Wait for habits to load before rescheduling
-  if (!kIsWeb) {
-    await HabitProvider.rescheduleAllReminders(habitProvider.habits);
+  try {
+    await habitProvider.waitForLoad();
+    if (!kIsWeb) {
+      await HabitProvider.rescheduleAllReminders(habitProvider.habits);
+    }
+  } catch (e) {
+    debugPrint('HabitProvider init failed: $e');
   }
 
   // Initialize AccountabilityService and wire it to premium status
   final accountabilityService = AccountabilityService();
-  accountabilityService.watchPremium(premiumService);
+  try {
+    accountabilityService.watchPremium(premiumService);
+  } catch (e) {
+    debugPrint('AccountabilityService init failed: $e');
+  }
 
   // Initialize SoundService for audio feedback
-  SoundService().initialize();
+  try {
+    SoundService().initialize();
+  } catch (e) {
+    debugPrint('SoundService init failed: $e');
+  }
 
   runApp(
     MultiProvider(

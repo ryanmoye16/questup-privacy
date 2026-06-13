@@ -24,19 +24,29 @@ class RevenueCatService {
   bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
 
-  /// Initialize RevenueCat SDK — call once in main.dart after Firebase init
+  /// Initialize RevenueCat SDK — call once in main.dart after Firebase init.
+  /// Skipped on web (Purchases uses a different "Web Billing" API key
+  /// and the public `goog_…` key is rejected with InvalidCredentialsError).
   static Future<void> initialize() async {
     if (_instance._isInitialized) return;
+    if (kIsWeb) {
+      debugPrint('RevenueCatService: skipped on web (use Web Billing key).');
+      return;
+    }
 
-    await Purchases.setLogLevel(
-      kDebugMode ? LogLevel.debug : LogLevel.warn,
-    );
+    try {
+      await Purchases.setLogLevel(
+        kDebugMode ? LogLevel.debug : LogLevel.warn,
+      );
 
-    final configuration = PurchasesConfiguration(_apiKey);
-    await Purchases.configure(configuration);
+      final configuration = PurchasesConfiguration(_apiKey);
+      await Purchases.configure(configuration);
 
-    _instance._isInitialized = true;
-    debugPrint('RevenueCatService initialized');
+      _instance._isInitialized = true;
+      debugPrint('RevenueCatService initialized');
+    } catch (e) {
+      debugPrint('RevenueCatService init failed (continuing): $e');
+    }
   }
 
   /// Fetch current offerings from RevenueCat dashboard

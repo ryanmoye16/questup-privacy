@@ -57,3 +57,5 @@ Thumbs.db
 # Allow public config files
 !pubspec.yaml
 !.env.example
+*.playwright-mcp/
+qa-*.png
