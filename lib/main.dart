@@ -16,8 +16,7 @@ import 'services/revenuecat_service.dart';
 import 'services/season_service.dart';
 import 'services/widget_service.dart';
 import 'services/sound_service.dart';
-import 'screens/onboarding_screen.dart';
-import 'main_navigation.dart';
+import 'router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -164,22 +163,13 @@ class _QuestUpAppState extends State<QuestUpApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, _) {
-        return Consumer<UserProvider>(
-          builder: (context, userProvider, _) {
-            // Show onboarding only if user hasn't completed it
-            final showOnboarding = !userProvider.hasCompletedOnboarding;
-
-            return MaterialApp(
-              title: 'QuestUp',
-              debugShowCheckedModeBanner: false,
-              theme: themeProvider.lightTheme,
-              darkTheme: themeProvider.darkTheme,
-              themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-              home: showOnboarding
-                  ? const OnboardingScreen()
-                  : const MainNavigation(),
-            );
-          },
+        return MaterialApp.router(
+          title: 'QuestUp',
+          debugShowCheckedModeBanner: false,
+          theme: themeProvider.lightTheme,
+          darkTheme: themeProvider.darkTheme,
+          themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+          routerConfig: appRouter,
         );
       },
     );

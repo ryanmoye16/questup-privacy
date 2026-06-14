@@ -59,3 +59,18 @@ Thumbs.db
 !.env.example
 *.playwright-mcp/
 qa-*.png
+# Playwright QA screenshots — regenerated on every QA pass
+/home-*.png
+/insights-*.png
+/quests-*.png
+/quest-*.png
+/buddies-*.png
+/profile-*.png
+/premium-*.png
+/season-*.png
+/shop-*.png
+/pet-*.png
+/export-*.png
+/after-*.png
+/fresh-*.png
+/final-*.png

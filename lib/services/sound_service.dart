@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 enum SoundType {
@@ -44,8 +45,14 @@ class SoundService {
   Future<void> play(SoundType type) async {
     if (!_soundEnabled) return;
 
-    // Use system sounds via URL since we don't have audio files
-    // In production, you'd bundle actual sound files
+    // Audio assets are not bundled yet. The audioplayers package
+    // logs a 404 to the JS console on web (and an exception on
+    // native) every time play() is called with a missing asset.
+    // We swallow the error silently and let the rest of the UI
+    // feedback (haptics, snackbars, dialogs) carry the user cue.
+    // To enable sounds, drop mp3 files into assets/sounds/ and
+    // add the directory to pubspec.yaml's flutter.assets list.
+    if (kIsWeb) return;
     try {
       switch (type) {
         case SoundType.complete:
@@ -63,9 +70,8 @@ class SoundService {
         case SoundType.click:
           await _player.play(AssetSource('sounds/click.mp3'), volume: _volume * 0.5);
       }
-    } catch (e) {
-      // Sound file not found - this is expected since we don't have files yet
-      // Silently fail - sounds are enhancement, not critical
+    } catch (_) {
+      // Sound file not bundled — haptics and visual feedback still play.
     }
   }
 
