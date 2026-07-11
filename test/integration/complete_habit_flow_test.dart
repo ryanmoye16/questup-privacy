@@ -214,15 +214,19 @@ void main() {
   });
 
   group('Sign-out → fresh start cycle', () {
-    test('sign-out wipe + re-onboarding produces clean state', () async {
-      // First session: onboarding + complete habits
-      SharedPreferences.setMockInitialValues({});
+    late HabitProvider habitProvider;
+    late UserProvider userProvider;
 
-      var habitProvider = HabitProvider();
-      var userProvider = UserProvider();
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      habitProvider = HabitProvider();
+      userProvider = UserProvider();
       await Future.delayed(const Duration(milliseconds: 10));
       await habitProvider.waitForLoad();
+    });
 
+    test('sign-out wipe + re-onboarding produces clean state', () async {
+      // First session: onboarding + complete habits
       await userProvider.updateDisplayName('FirstUser');
       await userProvider.completeOnboarding();
       await habitProvider.addSampleHabitsIfEmpty();
@@ -252,7 +256,6 @@ void main() {
       }
 
       // Second session: fresh providers with wiped storage
-      // (Need to reset mock to simulate a fresh SharedPreferences)
       SharedPreferences.setMockInitialValues({});
 
       habitProvider = HabitProvider();
@@ -282,12 +285,18 @@ void main() {
   });
 
   group('HabitCompletionResult shape', () {
-    test('result fields are populated correctly after first completion', () async {
+    late HabitProvider habitProvider;
+    late UserProvider userProvider;
+
+    setUp(() async {
       SharedPreferences.setMockInitialValues({});
-      final habitProvider = HabitProvider();
-      final userProvider = UserProvider();
+      habitProvider = HabitProvider();
+      userProvider = UserProvider();
       await Future.delayed(const Duration(milliseconds: 10));
       await habitProvider.waitForLoad();
+    });
+
+    test('result fields are populated correctly after first completion', () async {
 
       await userProvider.completeOnboarding();
       await habitProvider.addSampleHabitsIfEmpty();
