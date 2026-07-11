@@ -393,7 +393,7 @@ class AchievementDefinitions {
   // Stub methods for compatibility with old service
   static List<String> checkNewAchievements({
     required UserProfile user,
-    required List habits,
+    required List<Habit> habits,
     required int previousLongestStreak,
   }) {
     final List<String> newAchievements = [];

@@ -47,14 +47,14 @@ class QuestChainProvider extends ChangeNotifier {
     );
   }
 
-  void startQuestChain(QuestChain quest) {
+  Future<void> startQuestChain(QuestChain quest) async {
     final started = quest.copyWith(startedAt: DateTime.now());
     _activeQuests.add(started);
-    _saveQuests();
+    await _saveQuests();
     notifyListeners();
   }
 
-  void completeStep(String questId, int stepIndex) {
+  Future<void> completeStep(String questId, int stepIndex) async {
     final questIndex = _activeQuests.indexWhere((q) => q.id == questId);
     if (questIndex < 0) return;
 
@@ -81,11 +81,11 @@ class QuestChainProvider extends ChangeNotifier {
       _completedQuests.add(updatedQuest);
     }
 
-    _saveQuests();
+    await _saveQuests();
     notifyListeners();
   }
 
-  void skipStep(String questId, int stepIndex) {
+  Future<void> skipStep(String questId, int stepIndex) async {
     final questIndex = _activeQuests.indexWhere((q) => q.id == questId);
     if (questIndex < 0) return;
 
@@ -101,17 +101,17 @@ class QuestChainProvider extends ChangeNotifier {
     );
 
     _activeQuests[questIndex] = updatedQuest;
-    _saveQuests();
+    await _saveQuests();
     notifyListeners();
   }
 
-  void abandonQuest(String questId) {
+  Future<void> abandonQuest(String questId) async {
     _activeQuests.removeWhere((q) => q.id == questId);
-    _saveQuests();
+    await _saveQuests();
     notifyListeners();
   }
 
-  void resetQuest(String questId) {
+  Future<void> resetQuest(String questId) async {
     final index = _completedQuests.indexWhere((q) => q.id == questId);
     if (index < 0) return;
 
@@ -127,7 +127,7 @@ class QuestChainProvider extends ChangeNotifier {
 
     _completedQuests.removeAt(index);
     _activeQuests.add(resetQuest);
-    _saveQuests();
+    await _saveQuests();
     notifyListeners();
   }
 }

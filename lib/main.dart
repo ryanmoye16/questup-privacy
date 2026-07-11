@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'providers/habit_provider.dart';
 import 'providers/user_provider.dart';
 import 'providers/quest_chain_provider.dart';
@@ -17,6 +19,12 @@ import 'services/season_service.dart';
 import 'services/widget_service.dart';
 import 'services/sound_service.dart';
 import 'router.dart';
+
+/// Global references for debugging/testing via Dart VM evaluate.
+/// Only accessible in debug mode to avoid leaking state in release builds.
+/// These are set in main() after the providers are created.
+UserProvider? debugUserProvider;
+HabitProvider? debugHabitProvider;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +52,35 @@ void main() async {
     await CloudSyncService.initialize();
   } catch (e) {
     debugPrint('CloudSyncService init failed: $e');
+  }
+
+  // Initialize Firebase App Check for device attestation.
+  // Adds a defense layer beyond Firestore rules — rejects requests from
+  // non-app clients even if they have the API key.
+  try {
+    await FirebaseAppCheck.instance.activate(
+      androidProvider: AndroidProvider.playIntegrity,
+      appleProvider: AppleProvider.appAttest,
+    );
+  } catch (e) {
+    debugPrint('FirebaseAppCheck init failed: $e');
+  }
+
+  // Initialize Crashlytics for crash reporting in release mode.
+  // All uncaught errors are automatically reported. In debug mode,
+  // errors are printed to console instead.
+  try {
+    FlutterError.onError = (FlutterErrorDetails details) {
+      FirebaseCrashlytics.instance.recordFlutterError(details);
+      FlutterError.presentError(details);
+    };
+    // Report errors outside Flutter's error zone (async zones, isolates)
+    PlatformDispatcher.instance.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+  } catch (e) {
+    debugPrint('Crashlytics init failed: $e');
   }
 
   // Initialize RevenueCat (IAP). May throw on unsupported platforms
@@ -92,6 +129,15 @@ void main() async {
     debugPrint('HabitProvider init failed: $e');
   }
 
+  // Initialize UserProvider
+  final userProvider = UserProvider();
+
+  if (kDebugMode) {
+    // Set debug globals for VM service access
+    debugUserProvider = userProvider;
+    debugHabitProvider = habitProvider;
+  }
+
   // Initialize AccountabilityService and wire it to premium status
   final accountabilityService = AccountabilityService();
   try {
@@ -111,7 +157,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: habitProvider),
-        ChangeNotifierProvider(create: (_) => UserProvider()),
+        ChangeNotifierProvider.value(value: userProvider),
         ChangeNotifierProvider(create: (_) => QuestChainProvider()),
         ChangeNotifierProvider.value(value: themeProvider),
         ChangeNotifierProvider.value(value: premiumService),

@@ -79,8 +79,9 @@ class CloudSyncService {
   void _onAuthStateChanged(User? user) {
     if (user != null) {
       debugPrint('CloudSyncService: user signed in ${user.uid}');
-      // Trigger data sync when auth state changes
       _syncDataOnAuth(user);
+    } else {
+      debugPrint('CloudSyncService: user signed out');
     }
   }
 
@@ -399,6 +400,16 @@ class CloudSyncService {
     }
   }
 
+  /// Save premium status to Firestore.
+  ///
+  /// **Note:** `firestore.rules` deny client writes to `premium`,
+  /// `premiumPurchaseType`, and `premiumSince` fields. This call will
+  /// silently fail (PERMISSION_DENIED). Premium status is written
+  /// server-side by the RevenueCat webhook Cloud Function at
+  /// `functions/revenuecatWebhook.js`. Deploy with:
+  /// `firebase deploy --only functions`
+  /// Premium status is also validated client-side via RevenueCat SDK
+  /// + SharedPreferences cache for offline support.
   static Future<void> savePremiumStatus({
     required bool isPremium,
     required String purchaseType,

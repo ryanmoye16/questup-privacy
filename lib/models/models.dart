@@ -684,13 +684,13 @@ class Quest {
   factory Quest.fromJson(Map<String, dynamic> json) {
     return Quest(
       id: json['id'],
-      title: json['title'],
+      title: json['title'] ?? 'Unknown Quest',
       description: json['description'] ?? '',
       habitIds: List<String>.from(json['habitIds'] ?? []),
       xpReward: json['xpReward'] ?? 50,
       coinReward: json['coinReward'] ?? 25,
-      startDate: DateTime.parse(json['startDate']),
-      endDate: DateTime.parse(json['endDate']),
+      startDate: UserProfile._parseDateTime(json['startDate']),
+      endDate: UserProfile._parseDateTime(json['endDate']),
       isCompleted: json['isCompleted'] ?? false,
     );
   }

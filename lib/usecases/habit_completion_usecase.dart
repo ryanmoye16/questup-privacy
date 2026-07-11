@@ -76,9 +76,9 @@ class HabitCompletionUseCase {
     };
     await userProvider.addGold(goldReward);
 
-    final bossDamage = await userProvider.damageActiveBoss();
-    final bossDefeated = bossDamage < 0;
-    final bossDamageDealt = bossDamage < 0 ? 0 : bossDamage;
+    final bossOutcome = await userProvider.damageActiveBoss();
+    final bossDefeated = bossOutcome.bossDefeated;
+    final bossDamageDealt = bossOutcome.damageDealt;
 
     await userProvider.checkAndAwardTimeAchievements();
     await userProvider.addXp(totalXp);

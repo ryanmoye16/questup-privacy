@@ -38,7 +38,7 @@ class _LazyTabScaffoldState extends State<_LazyTabScaffold> {
   void didUpdateWidget(covariant _LazyTabScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.index < _built.length && !_built[widget.index]) {
-      setState(() => _built[widget.index] = true);
+      if (mounted) setState(() => _built[widget.index] = true);
     }
   }
 
@@ -140,57 +140,62 @@ class _MainNavigationState extends State<MainNavigation> {
     final goldColor = AppColors.goldPrimary;
 
     return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          if (_currentIndex != index) {
-            Haptics.selection();
-            setState(() => _currentIndex = index);
-          }
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? goldColor.withValues(alpha: 0.15)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-            border: isSelected
-                ? Border.all(
-                    color: goldColor.withValues(alpha: 0.4),
-                    width: 1,
-                  )
-                : null,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                color: isSelected
-                    ? goldColor
-                    : (Theme.of(context).brightness == Brightness.dark
-                        ? AppColors.textWarmSecondaryLight
-                        : AppColors.textWarmSecondaryDark),
-                size: 24,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: TextStyle(
+      child: Semantics(
+        label: '$label tab${isSelected ? ', selected' : ''}',
+        button: true,
+        selected: isSelected,
+        child: GestureDetector(
+          onTap: () {
+            if (_currentIndex != index) {
+              Haptics.selection();
+              if (mounted) setState(() => _currentIndex = index);
+            }
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? goldColor.withValues(alpha: 0.15)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              border: isSelected
+                  ? Border.all(
+                      color: goldColor.withValues(alpha: 0.4),
+                      width: 1,
+                    )
+                  : null,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
                   color: isSelected
                       ? goldColor
                       : (Theme.of(context).brightness == Brightness.dark
                           ? AppColors.textWarmSecondaryLight
                           : AppColors.textWarmSecondaryDark),
-                  fontSize: 10,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  letterSpacing: 0.3,
+                  size: 24,
                 ),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: isSelected
+                        ? goldColor
+                        : (Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.textWarmSecondaryLight
+                            : AppColors.textWarmSecondaryDark),
+                    fontSize: 10,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    letterSpacing: 0.3,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ],
+            ),
           ),
         ),
       ),

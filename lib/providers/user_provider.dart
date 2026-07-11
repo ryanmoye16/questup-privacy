@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,12 +14,13 @@ import '../services/inventory_service.dart';
 import '../services/pet_service.dart';
 import '../services/profile/xp_service.dart';
 import '../services/profile/health_service.dart';
-import '../services/profile/boss_service.dart';
+import '../services/profile/boss_service.dart' show BossService, BossHitOutcome;
 import '../services/profile/streak_service.dart';
 import '../services/profile/pet_bonus_service.dart';
 import '../services/profile/daily_reward_service.dart';
 import '../utils/input_validation.dart';
 import '../constants/storage_keys.dart';
+import '../constants/game_balance.dart';
 
 class UserProvider extends ChangeNotifier {
   UserProfile _user = UserProfile();
@@ -32,12 +34,23 @@ class UserProvider extends ChangeNotifier {
   final PetBonusService _petBonus = const PetBonusService();
   final DailyRewardService _dailyReward = const DailyRewardService();
   SharedPreferences? _prefs;
+  Completer<void>? _loadCompleter;
   static const String _userKey = StorageKeys.userProfile;
 
   UserProfile get user => _user;
 
   UserProvider() {
     _loadUser();
+  }
+
+  /// Waits for the user profile to finish loading.
+  Future<void> waitForLoad() async {
+    if (_loadCompleter != null) return _loadCompleter!.future;
+    _loadCompleter = Completer<void>();
+    if (_prefs != null) {
+      _loadCompleter!.complete();
+    }
+    return _loadCompleter!.future;
   }
 
   Future<void> _loadUser() async {
@@ -51,6 +64,8 @@ class UserProvider extends ChangeNotifier {
       _user = loaded.copyWith(updatedAt: loaded.updatedAt.toUtc());
       notifyListeners();
     }
+    _loadCompleter?.complete();
+    _loadCompleter = null;
   }
 
   Future<void> _saveUser() async {
@@ -287,13 +302,13 @@ class UserProvider extends ChangeNotifier {
 
     switch (itemId) {
       case 'potion_health':
-        await heal(25);
+        await heal(GameBalance.healthPotionRestore);
         break;
       case 'potion_mana':
         await restoreMana();
         break;
       case 'potion_xp':
-        await addXp(25);
+        await addXp(GameBalance.xpPotionBonus);
         break;
       // pet_food is handled by pet feeding system
     }
@@ -310,6 +325,7 @@ class UserProvider extends ChangeNotifier {
     _user = updated;
     await _saveUser();
     await recalculateMaxHealth();
+    notifyListeners();
   }
 
   /// Get max health based on base + equipment constitution bonus
@@ -376,15 +392,18 @@ class UserProvider extends ChangeNotifier {
   int getPetXpBonus(int baseXp) =>
       _petBonus.bonusFor(user: _user, baseXp: baseXp);
 
-  /// Deal damage to active boss when a habit is completed
-  /// Returns damage dealt (positive), or a negative number if the boss
-  /// was defeated (legacy convention).
-  Future<int> damageActiveBoss() async {
+  /// Deal damage to active boss when a habit is completed.
+  /// Returns the `BossHitOutcome` containing the damage dealt and whether
+  /// the boss was defeated. Callers should use `outcome.bossDefeated` to
+  /// detect victory events — do not inspect the sign of `damageDealt`.
+  Future<BossHitOutcome> damageActiveBoss() async {
     final outcome = _boss.applyDamage(
       user: _user,
       equipmentStrength: totalEquipmentStats.strength,
     );
-    if (!outcome.hasActiveBoss) return 0;
+    if (!outcome.hasActiveBoss) {
+      return BossHitOutcome.noActiveBoss();
+    }
     _user = outcome.profile!;
     if (outcome.bossDefeated) {
       final boss =
@@ -395,7 +414,7 @@ class UserProvider extends ChangeNotifier {
     }
     await _saveUser();
     notifyListeners();
-    return outcome.damageDealt;
+    return outcome;
   }
 
   /// Apply boss counter-damage (damagePerTick) to player when they return to the app.

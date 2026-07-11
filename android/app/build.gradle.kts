@@ -36,16 +36,17 @@ android {
             //  2. The `QUESTUP_STORE_PASSWORD` / `QUESTUP_KEY_PASSWORD` env vars
             //  3. CI secret store
             // See SECURITY.md for the rotation procedure.
+            // No dev fallback — contributors must set one of the above to sign a release.
             storeFile = file("release-keystore.jks")
             storePassword = (project.findProperty("QUESTUP_STORE_PASSWORD")
                 as? String)
                 ?: System.getenv("QUESTUP_STORE_PASSWORD")
-                ?: "questup123" // dev fallback only — rotate before any public release
+                ?: ""
             keyAlias = "upload"
             keyPassword = (project.findProperty("QUESTUP_KEY_PASSWORD")
                 as? String)
                 ?: System.getenv("QUESTUP_KEY_PASSWORD")
-                ?: "questup123" // dev fallback only — rotate before any public release
+                ?: ""
         }
     }
 

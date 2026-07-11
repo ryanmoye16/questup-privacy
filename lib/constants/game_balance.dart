@@ -54,4 +54,11 @@ class GameBalance {
 
   /// Ceiling for pomodoro XP reward.
   static const int pomodoroXpCeiling = 50;
+
+  // ── Consumable item effects ───────────────────────────────────────────
+  /// HP restored by health potion.
+  static const int healthPotionRestore = 25;
+
+  /// XP granted by XP potion.
+  static const int xpPotionBonus = 25;
 }

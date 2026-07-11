@@ -62,16 +62,29 @@ class Season {
       };
 
   factory Season.fromJson(Map<String, dynamic> json) => Season(
-        id: json['id'],
-        name: json['name'],
+        id: json['id'] ?? '',
+        name: json['name'] ?? 'Unknown Season',
         description: json['description'] ?? '',
-        startDate: DateTime.parse(json['startDate']),
-        endDate: DateTime.parse(json['endDate']),
+        startDate: _parseDate(json['startDate']),
+        endDate: _parseDate(json['endDate']),
         themeColor: json['themeColor'] ?? '#10B981',
         emoji: json['emoji'] ?? '🏆',
         seasonAchievements: List<String>.from(json['seasonAchievements'] ?? []),
-        isActive: json['isActive'],
+        isActive: json['isActive'] ?? false,
       );
+
+  static DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is DateTime) return value;
+    if (value is String && value.isNotEmpty) {
+      try {
+        return DateTime.parse(value);
+      } catch (_) {
+        return DateTime.now();
+      }
+    }
+    return DateTime.now();
+  }
 }
 
 class SeasonDefinitions {

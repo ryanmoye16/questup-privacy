@@ -24,14 +24,27 @@ class HabitProvider extends ChangeNotifier {
 
   List<Habit> get habits => _habits;
 
-  /// Waits for habits to finish loading
+  /// Waits for habits to finish loading.
+  ///
+  /// If loading is already complete, returns immediately. Otherwise waits
+  /// for the in-flight [_loadHabits] call to finish.
   Future<void> waitForLoad() async {
     if (_loadCompleter != null) return _loadCompleter!.future;
-    // If already loaded (_prefs != null), return immediately
-    if (_prefs != null) return Future.value();
-    // Otherwise wait for the next load completion
+    // Create a completer so callers can await it.
     _loadCompleter = Completer<void>();
+    // If loading already finished, complete immediately.
+    if (_prefs != null) {
+      _loadCompleter!.complete();
+    }
     return _loadCompleter!.future;
+  }
+
+  /// Completes the load completer if it exists, then clears it.
+  void _completeLoad() {
+    if (_loadCompleter != null && !_loadCompleter!.isCompleted) {
+      _loadCompleter!.complete();
+    }
+    _loadCompleter = null;
   }
 
   /// Habits that should show today based on schedule
@@ -69,8 +82,7 @@ class HabitProvider extends ChangeNotifier {
       _checkStreaks();
       notifyListeners();
     }
-    _loadCompleter?.complete();
-    _loadCompleter = null;
+    _completeLoad();
   }
 
   void _checkStreaks() {

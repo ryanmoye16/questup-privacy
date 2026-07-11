@@ -15,6 +15,16 @@ analyzer:
     - .dart_tool/**
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+  language:
+    strict-casts: false
+    strict-raw-types: true
+    strict-inference: false
+
+  # Note: The `dart_code_metrics` analyzer plugin was removed because the
+  # free version was discontinued (see https://dcm.dev/blog/2023/06/06/announcing-dcm-free-version-sunset/).
+  # The new DCM product is a standalone CLI with a free tier (50k LOC) — install
+  # via `brew install dcm` and run `dcm analyze lib` separately from flutter analyze.
+  # Below we use only built-in Dart linter rules to avoid the dependency.
 
 linter:
   rules:
@@ -23,12 +33,26 @@ linter:
     unawaited_futures: true          # catches `Future foo() { saveUser(); }` mistakes
     discarded_futures: true          # catches awaited-then-discarded errors
     avoid_dynamic_calls: true        # catches `json['foo'].method()` without a type check
-    invalid_use_of_visible_for_testing_member: true
-    invalid_use_of_protected_member: true
-    # Stylistic rules disabled to avoid mass-fix churn across the existing
-    # codebase. Re-enable incrementally as files are touched.
-    # require_trailing_commas: true
-    # prefer_single_quotes: true
+    # invalid_use_of_visible_for_testing_member: true  # not a recognized built-in lint
+    # invalid_use_of_protected_member: true              # not a recognized built-in lint
+
+    # Replacements for DCM rules — built-in Dart linter equivalents:
+    require_trailing_commas: true     # was: prefer-trailing-comma
+    avoid_empty_else: true           # was: no-empty-block (partial)
+    avoid_bool_literals_in_conditional_expressions: true  # was: no-boolean-literal-compare
+    prefer_const_constructors: true
+    prefer_const_constructors_in_immutables: true
+    prefer_const_declarations: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    eol_at_end_of_file: true
+
+    # Architecture guardrails (prevent audit findings from recurring):
+    # No built-in rule for file length / cyclomatic complexity — DCM's free
+    # tier CLI (`dcm analyze`) covers those if installed separately.
+
+# Stylistic rules that were disabled to avoid mass-fix churn across the
+# existing codebase. Re-enable incrementally as files are touched.
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

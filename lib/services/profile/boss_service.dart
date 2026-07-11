@@ -13,9 +13,9 @@ class BossService {
 
   /// Deal damage to the active boss on habit completion. Returns the
   /// updated profile plus a metadata tuple:
-  /// - `damageDealt` is the raw damage applied; if the boss was defeated
-  ///   it is returned as a negative value (legacy convention used by the
-  ///   home screen to detect "victory" events).
+  /// - `damageDealt` is always a positive value (the raw damage applied).
+  /// - `bossDefeated` is the typed flag that callers should use to detect
+  ///   victory events instead of inspecting the sign of `damageDealt`.
   BossHitOutcome applyDamage({
     required UserProfile user,
     required int equipmentStrength,
@@ -54,7 +54,7 @@ class BossService {
 
     return BossHitOutcome(
       profile: updated,
-      damageDealt: bossDefeated ? -damage : damage,
+      damageDealt: damage,
       bossDefeated: bossDefeated,
       defeatedBossId: bossDefeated ? activeBossId : null,
     );
@@ -153,7 +153,7 @@ class BossHitOutcome {
         defeatedBossId: null,
       );
 
-  bool get hasActiveBoss => damageDealt != 0 || bossDefeated;
+  bool get hasActiveBoss => profile != null;
 }
 
 class BossTickOutcome {
