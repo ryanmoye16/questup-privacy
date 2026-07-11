@@ -42,7 +42,8 @@ void main() {
       final outcome = svc.applyDamage(user: user, equipmentStrength: 0);
       // Damage = 10 + 1*2 = 12, overkill to 0.
       expect(outcome.bossDefeated, true);
-      expect(outcome.damageDealt, lessThan(0));
+      // damageDealt is always positive now — use bossDefeated to detect victory.
+      expect(outcome.damageDealt, 12);
       expect(outcome.profile!.bossProgress.activeBossId, isNull);
       expect(outcome.profile!.bossProgress.bossCurrentHealth, 0);
       expect(outcome.profile!.bossProgress.defeatedBossIds,
@@ -150,19 +151,10 @@ void main() {
         bossCurrentHealth: 50,
       );
       final updated =
-          svc.mergeBossBossProgressOf(user: user, newProgress: newProgress);
+          svc.mergeBossProgress(user: user, newProgress: newProgress);
       expect(updated.bossProgress.activeBossId, 'dragon');
       expect(updated.bossProgress.bossCurrentHealth, 50);
       expect(updated.bossProgress.defeatedBossIds, containsAll(['goblin', 'imp']));
     });
   });
-}
-
-// Extension to expose a friendly name for the mergeBossProgress test.
-extension _BossServiceX on BossService {
-  UserProfile mergeBossBossProgressOf({
-    required UserProfile user,
-    required UserBossProgress newProgress,
-  }) =>
-      mergeBossProgress(user: user, newProgress: newProgress);
 }
