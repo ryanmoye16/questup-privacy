@@ -30,6 +30,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _previousMonth() {
+    if (!mounted) return;
     setState(() {
       _selectedDate = DateTime(_selectedDate.year, _selectedDate.month - 1, 1);
       _updateMonthBounds();
@@ -37,6 +38,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _nextMonth() {
+    if (!mounted) return;
     setState(() {
       _selectedDate = DateTime(_selectedDate.year, _selectedDate.month + 1, 1);
       _updateMonthBounds();
@@ -57,6 +59,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         actions: [
           TextButton(
             onPressed: () {
+              if (!mounted) return;
               setState(() {
                 _selectedDate = DateTime.now();
                 _updateMonthBounds();
@@ -184,6 +187,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     
     return GestureDetector(
       onTap: () {
+        if (!mounted) return;
         setState(() {
           _selectedDate = date;
         });

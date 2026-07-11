@@ -112,10 +112,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
           const SizedBox(height: 24),
           _buildSectionHeader(context, 'Sound'),
-          _buildSettingTile(context, 
+          _buildSettingTile(context,
             icon: Icons.volume_up,
             title: 'Sound Effects',
-            subtitle: 'Play sounds on quest completion',
+            subtitle: 'Play sounds on quest completion and level-up',
             trailing: Switch(
               value: _soundEnabled,
               onChanged: (value) async {
@@ -168,10 +168,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: 'Download your habits and progress as CSV',
             onTap: () => context.pushNamed(RouteName.export),
           ),
-          _buildSettingTile(context, 
+          _buildSettingTile(context,
             icon: Icons.info,
             title: 'About QuestUp',
-            subtitle: 'Version 1.0.0',
+            subtitle: 'Version 1.2.0',
             onTap: () => _showAboutDialog(context),
           ),
           const SizedBox(height: 32),
@@ -374,7 +374,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Version 1.0.0',
+              'Version 1.2.0',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 12),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
+import '../models/models.dart';
 import '../theme/colors.dart';
 import 'icons/icons.dart';
 
@@ -9,7 +10,7 @@ class XpBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<UserProvider>().user;
+    final user = context.select<UserProvider, UserProfile>((p) => p.user);
     final progressPercent = user.xpProgress;
     final progressFraction = progressPercent / 100;
 

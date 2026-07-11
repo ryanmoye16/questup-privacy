@@ -264,6 +264,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (result.hasBossUpdate) {
       if (result.bossDefeated) {
         Haptics.heavy();
+        SoundService().playAchievement();
         SnackBars.bossDefeated(context);
       } else {
         Haptics.success();
@@ -274,13 +275,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       SnackBars.streakTierUnlocked(context, result.newStreakTier!);
     }
     for (final ach in result.newSeasonAchievements) {
+      SoundService().playAchievement();
       SnackBars.seasonAchievementUnlocked(context, ach);
     }
     for (final ach in result.newPerfectDayAchievements) {
+      SoundService().playAchievement();
       SnackBars.achievementUnlocked(context, ach);
     }
     if (result.earnedXp) {
       Haptics.success();
+      SoundService().playCoinEarn();
       SnackBars.xpEarned(context, result.totalXp);
     } else {
       Haptics.tap();
@@ -288,6 +292,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     if (result.leveledUp) {
       Haptics.heavy();
+      SoundService().playLevelUp();
       CelebrationService.showLevelUp(context, result.newLevel);
     } else if (result.earnedXp) {
       CelebrationService.showQuestComplete(
@@ -299,6 +304,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     if (result.newStreakMilestone) {
       Haptics.heavy();
+      SoundService().playQuestComplete();
       CelebrationService.showStreakMilestone(context, result.newLongestStreak);
     }
   }

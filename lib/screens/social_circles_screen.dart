@@ -146,7 +146,7 @@ class _SocialCirclesScreenState extends State<SocialCirclesScreen> {
       ),
       body: Consumer<AccountabilityService>(
         builder: (context, accountability, _) {
-          final premium = context.watch<PremiumService>();
+          final premium = context.read<PremiumService>();
           final buddies = accountability.buddies;
 
           return RefreshIndicator(

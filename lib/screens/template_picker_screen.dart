@@ -57,7 +57,9 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: TextField(
-        onChanged: (value) => setState(() => _searchQuery = value),
+      onChanged: (value) {
+        if (mounted) setState(() => _searchQuery = value);
+      },
         decoration: InputDecoration(
           hintText: 'Search templates...',
           prefixIcon: Icon(Icons.search, color: AppColors.forTextSecondary(context)),
@@ -110,10 +112,12 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
   Widget _buildFilterChip(String label, int? typeIndex) {
     final isSelected = _selectedType == typeIndex && _selectedTag == null;
     return GestureDetector(
-      onTap: () => setState(() {
-        _selectedType = typeIndex;
-        _selectedTag = null;
-      }),
+      onTap: () {
+        if (mounted) setState(() {
+          _selectedType = typeIndex;
+          _selectedTag = null;
+        });
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
@@ -137,10 +141,12 @@ class _TemplatePickerScreenState extends State<TemplatePickerScreen> {
   Widget _buildTagFilterChip(String label, String tag) {
     final isSelected = _selectedTag == tag;
     return GestureDetector(
-      onTap: () => setState(() {
-        _selectedTag = tag;
-        _selectedType = null;
-      }),
+      onTap: () {
+        if (mounted) setState(() {
+          _selectedTag = tag;
+          _selectedType = null;
+        });
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(

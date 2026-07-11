@@ -3,6 +3,10 @@ import 'package:provider/provider.dart';
 import '../services/premium_service.dart';
 import '../services/revenuecat_service.dart';
 import '../theme/colors.dart';
+import '../widgets/premium/premium_header.dart';
+import '../widgets/premium/pricing_card.dart';
+import '../widgets/premium/feature_comparison.dart';
+import '../widgets/premium/restore_button.dart';
 
 class PremiumScreen extends StatefulWidget {
   const PremiumScreen({super.key});
@@ -23,25 +27,10 @@ class _PremiumScreenState extends State<PremiumScreen> {
       appBar: AppBar(
         title: const Text('Premium Pass'),
         actions: [
-          if (!_isRestoring)
-            TextButton(
-              onPressed: () => _handleRestore(),
-              child: Text(
-                'Restore Purchases',
-                style: TextStyle(color: AppColors.limeGreen),
-              ),
-            ),
-          if (_isRestoring)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-            ),
+          RestorePurchasesButton(
+            isRestoring: _isRestoring,
+            onPressed: () => _handleRestore(),
+          ),
         ],
       ),
       body: Consumer<PremiumService>(
@@ -139,7 +128,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          _buildFeaturesList(context, premium, isDark),
+          FeatureComparisonList(premium: premium, isDark: isDark),
         ],
       ),
     );
@@ -151,387 +140,21 @@ class _PremiumScreenState extends State<PremiumScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildHeader(isDark),
+          PremiumHeader(isDark: isDark),
           const SizedBox(height: 24),
-          _buildLifetimeCard(context, isDark),
-          const SizedBox(height: 16),
-          _buildSubscriptionCard(context, isDark),
-          const SizedBox(height: 24),
-          _buildFeaturesList(context, premium, isDark),
-          const SizedBox(height: 24),
-          _buildFAQ(isDark),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader(bool isDark) {
-    return Column(
-      children: [
-        Center(
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.levelPurple.withValues(alpha: 0.3),
-                  AppColors.levelPurple.withValues(alpha: 0.1),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.star_border, size: 48, color: AppColors.levelPurple),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          'Never Lose a Streak Again',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Predict streak risks, know your best habit times, build unlimited quests, '
-          'and connect with more accountability buddies.',
-          style: TextStyle(
-            fontSize: 14,
-            color: isDark ? Colors.white70 : AppColors.textSecondary,
-            height: 1.4,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLifetimeCard(BuildContext context, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.xpGold.withValues(alpha: 0.2),
-            AppColors.xpGold.withValues(alpha: 0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.xpGold.withValues(alpha: 0.4), width: 2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.xpGold,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Text(
-                  'BEST VALUE',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(Icons.workspace_premium, color: AppColors.xpGold, size: 20),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Lifetime Pro',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '\$29.99',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.xpGold,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                'one-time',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDark ? Colors.white70 : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Pay once, own it forever. All premium features included forever — no subscription ever.',
-            style: TextStyle(
-              fontSize: 13,
-              color: isDark ? Colors.white70 : AppColors.textSecondary,
-            ),
+          LifetimePricingCard(
+            isDark: isDark,
+            onPurchase: () => _handleLifetimePurchase(context),
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => _handleLifetimePurchase(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.xpGold,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('💰', style: TextStyle(fontSize: 18)),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Buy Lifetime — \$29.99',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-            ),
+          SubscriptionPricingCard(
+            isDark: isDark,
+            onPurchase: () => _handleSubscription(context),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSubscriptionCard(BuildContext context, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.levelPurple.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Or Subscribe Monthly',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                '\$4.99',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.levelPurple,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '/month',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? Colors.white70 : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'All premium features. Cancel anytime.',
-            style: TextStyle(
-              fontSize: 13,
-              color: isDark ? Colors.white70 : AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => _handleSubscription(context),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.levelPurple,
-                side: BorderSide(color: AppColors.levelPurple),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: const Text('Subscribe — \$4.99/mo'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFeaturesList(BuildContext context, PremiumService premium, bool isDark) {
-    final features = premium.getAllFeatures();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Premium Features',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 12),
-        ...features.map((f) => _buildFeatureTile(context, premium, f, isDark)),
-      ],
-    );
-  }
-
-  Widget _buildFeatureTile(BuildContext context, PremiumService premium, PremiumFeatureInfo feature, bool isDark) {
-    final isUnlocked = premium.hasFeature(feature.key);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: isUnlocked ? Border.all(color: AppColors.limeGreen.withValues(alpha: 0.3)) : null,
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: isUnlocked
-                  ? AppColors.limeGreen.withValues(alpha: 0.1)
-                  : AppColors.textSecondary.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              feature.icon,
-              color: isUnlocked ? AppColors.limeGreen : AppColors.textSecondary,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  feature.name,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: isUnlocked
-                        ? (isDark ? Colors.white : AppColors.textPrimary)
-                        : AppColors.textSecondary,
-                  ),
-                ),
-                Text(
-                  feature.description,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: isDark ? Colors.white70 : AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(
-            isUnlocked ? Icons.check_circle : Icons.lock,
-            color: isUnlocked ? AppColors.limeGreen : AppColors.textSecondary,
-            size: 20,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFAQ(bool isDark) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Common Questions',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 12),
-        _buildFAQItem(
-          'What\'s the difference?',
-          'Lifetime is a one-time payment — you own it forever. Subscription bills monthly but you can cancel anytime.',
-          isDark,
-        ),
-        _buildFAQItem(
-          'Can I switch from subscription to lifetime?',
-          'Yes! If you\'ve been subscribed, contact support and we\'ll credit you toward a lifetime purchase.',
-          isDark,
-        ),
-        _buildFAQItem(
-          'Is there a free trial?',
-          'Yes, subscribe and try premium free for 7 days. If you cancel before then, you won\'t be charged.',
-          isDark,
-        ),
-        _buildFAQItem(
-          'What if I already bought something?',
-          'All previous purchases are automatically recognized. Use Restore Purchases if needed.',
-          isDark,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFAQItem(String question, String answer, bool isDark) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.parchmentCardDark : AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            question,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            answer,
-            style: TextStyle(
-              fontSize: 12,
-              color: isDark ? Colors.white70 : AppColors.textSecondary,
-            ),
-          ),
+          const SizedBox(height: 24),
+          FeatureComparisonList(premium: premium, isDark: isDark),
+          const SizedBox(height: 24),
+          FAQSection(isDark: isDark),
         ],
       ),
     );
@@ -552,8 +175,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
               width: 20, height: 20,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: 16),
-            Text('Processing...'),
+            const SizedBox(width: 16),
+            const Text('Processing...'),
           ],
         ),
       ),
@@ -605,8 +228,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
               width: 20, height: 20,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: 16),
-            Text('Processing...'),
+            const SizedBox(width: 16),
+            const Text('Processing...'),
           ],
         ),
       ),

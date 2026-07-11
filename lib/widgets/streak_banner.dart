@@ -11,19 +11,18 @@ class StreakBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final habitProvider = context.watch<HabitProvider>();
-    final userProvider = context.watch<UserProvider>();
-    final longestStreak = habitProvider.getTotalStreak();
-    final earnedTiers = userProvider.streakTiers
-        .map((name) {
-          try {
-            return StreakTier.values.firstWhere((t) => t.name == name);
-          } catch (_) {
-            return null;
-          }
-        })
-        .whereType<StreakTier>()
-        .toList();
+    final longestStreak = context.select<HabitProvider, int>((p) => p.getTotalStreak());
+    final earnedTiers = context.select<UserProvider, List<StreakTier>>((p) =>
+        p.streakTiers
+            .map((name) {
+              try {
+                return StreakTier.values.firstWhere((t) => t.name == name);
+              } catch (_) {
+                return null;
+              }
+            })
+            .whereType<StreakTier>()
+            .toList());
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

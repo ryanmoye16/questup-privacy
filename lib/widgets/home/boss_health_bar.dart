@@ -11,14 +11,13 @@ class BossHealthBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userProvider = context.watch<UserProvider>();
-    final activeBossId = userProvider.user.bossProgress.activeBossId;
+    final activeBossId = context.select<UserProvider, String?>((p) => p.user.bossProgress.activeBossId);
     if (activeBossId == null) return const SizedBox.shrink();
 
     final boss = BossQuestLibrary.getBossById(activeBossId);
     if (boss == null) return const SizedBox.shrink();
 
-    final currentHealth = userProvider.user.bossProgress.bossCurrentHealth;
+    final currentHealth = context.select<UserProvider, int>((p) => p.user.bossProgress.bossCurrentHealth);
     final maxHealth = boss.maxHealth;
     final healthPercent =
         maxHealth > 0 ? (currentHealth / maxHealth).clamp(0.0, 1.0) : 0.0;

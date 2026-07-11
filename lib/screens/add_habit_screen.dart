@@ -7,6 +7,9 @@ import '../router.dart';
 import '../theme/colors.dart';
 import '../services/premium_service.dart';
 import '../utils/haptics.dart';
+import '../widgets/add_habit/type_picker.dart';
+import '../widgets/add_habit/priority_selector.dart';
+import '../widgets/add_habit/reminder_setup.dart';
 
 class AddHabitScreen extends StatefulWidget {
   final Habit? habit;
@@ -90,13 +93,31 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
               const SizedBox(height: 20),
               _buildDescriptionField(),
               const SizedBox(height: 24),
-              _buildTypeSelector(),
+              TypePicker(
+                selectedType: _selectedType,
+                onChanged: (type) {
+                  if (mounted) setState(() => _selectedType = type);
+                },
+              ),
               const SizedBox(height: 24),
-              _buildPrioritySelector(),
+              PrioritySelector(
+                selectedPriority: _selectedPriority,
+                onChanged: (priority) {
+                  if (mounted) setState(() => _selectedPriority = priority);
+                },
+              ),
               const SizedBox(height: 24),
               _buildXpSelector(),
               const SizedBox(height: 24),
-              _buildReminderSection(context),
+              ReminderSetup(
+                enabled: _reminderEnabled,
+                hour: _reminderHour,
+                minute: _reminderMinute,
+                onEnabledChanged: (v) {
+                  if (mounted) setState(() => _reminderEnabled = v);
+                },
+                onTimeTap: () => _selectReminderTime(context),
+              ),
               const SizedBox(height: 32),
               _buildSaveButton(context),
             ],
@@ -197,178 +218,6 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     );
   }
 
-  Widget _buildTypeSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Quest Type',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.forTextPrimary(context),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildTypeOption(
-                type: HabitType.daily,
-                icon: Icons.today,
-                label: 'Daily',
-                color: AppColors.limeGreen,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildTypeOption(
-                type: HabitType.weekly,
-                icon: Icons.date_range,
-                label: 'Weekly',
-                color: AppColors.cyan,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildTypeOption(
-                type: HabitType.todo,
-                icon: Icons.check_box,
-                label: 'To-Do',
-                color: AppColors.levelPurple,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTypeOption({
-    required HabitType type,
-    required IconData icon,
-    required String label,
-    required Color color,
-  }) {
-    final isSelected = _selectedType == type;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedType = type),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? color.withValues(alpha: 0.15)
-              : (isDark ? AppColors.parchmentCardDark : AppColors.cardBackground),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? color : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? color : AppColors.forTextSecondary(context),
-              size: 28,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? color : AppColors.forTextSecondary(context),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPrioritySelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Priority',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.forTextPrimary(context),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildPriorityOption(
-                priority: HabitPriority.low,
-                label: 'Low',
-                color: AppColors.forTextSecondary(context),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildPriorityOption(
-                priority: HabitPriority.medium,
-                label: 'Medium',
-                color: AppColors.cyan,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildPriorityOption(
-                priority: HabitPriority.high,
-                label: 'High',
-                color: AppColors.coral,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPriorityOption({
-    required HabitPriority priority,
-    required String label,
-    required Color color,
-  }) {
-    final isSelected = _selectedPriority == priority;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedPriority = priority),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? color.withValues(alpha: 0.15)
-              : (isDark ? AppColors.parchmentCardDark : AppColors.cardBackground),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? color : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected ? color : AppColors.forTextSecondary(context),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildXpSelector() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,67 +269,11 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             min: 5,
             max: 100,
             divisions: 19,
-            onChanged: (value) => setState(() => _xpReward = value.round()),
+            onChanged: (value) {
+              if (mounted) setState(() => _xpReward = value.round());
+            },
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildReminderSection(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Daily Reminder',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.forTextPrimary(context),
-              ),
-            ),
-            Switch(
-              value: _reminderEnabled,
-              activeThumbColor: AppColors.limeGreen,
-              onChanged: (v) => setState(() => _reminderEnabled = v),
-            ),
-          ],
-        ),
-        if (_reminderEnabled) ...[
-          const SizedBox(height: 8),
-          GestureDetector(
-            onTap: () => _selectReminderTime(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF2A2A2A) : AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.limeGreen.withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.access_time, color: AppColors.limeGreen, size: 20),
-                  const SizedBox(width: 12),
-                  Text(
-                    TimeOfDay(hour: _reminderHour, minute: _reminderMinute).format(context),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.forTextPrimary(context),
-                    ),
-                  ),
-                  const Spacer(),
-                  Icon(Icons.edit, color: AppColors.forTextSecondary(context), size: 18),
-                ],
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -491,7 +284,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
       initialTime: TimeOfDay(hour: _reminderHour, minute: _reminderMinute),
     );
     if (picked != null) {
-      setState(() {
+      if (mounted) setState(() {
         _reminderHour = picked.hour;
         _reminderMinute = picked.minute;
       });

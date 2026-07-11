@@ -13,14 +13,17 @@ class QuickStatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final habitProvider = context.watch<HabitProvider>();
+    final completionRate = context.select<HabitProvider, int>((p) => p.getCompletionRate());
+    final totalStreak = context.select<HabitProvider, int>((p) => p.getTotalStreak());
+    final activeHabitCount = context.select<HabitProvider, int>((p) => p.activeHabitCount);
+    final isAtLimit = context.select<HabitProvider, bool>((p) => p.isAtHabitLimit);
 
     return Row(
       children: [
         Expanded(
           child: StatTile(
             icon: TrophyIcon(size: 26, primaryColor: AppColors.limeGreen),
-            value: '${habitProvider.getCompletionRate()}%',
+            value: '$completionRate%',
             label: 'Today',
             color: AppColors.success,
           ),
@@ -29,7 +32,7 @@ class QuickStatsRow extends StatelessWidget {
         Expanded(
           child: StatTile(
             icon: StreakFireIcon(size: 26, primaryColor: AppColors.streakFire),
-            value: '${habitProvider.getTotalStreak()}',
+            value: '$totalStreak',
             label: 'Best Streak',
             color: AppColors.streakFire,
           ),
@@ -38,7 +41,7 @@ class QuickStatsRow extends StatelessWidget {
         Expanded(
           child: Consumer<PremiumService>(
             builder: (context, premium, child) {
-              final atLimit = !premium.isPremium && habitProvider.isAtHabitLimit;
+              final atLimit = !premium.isPremium && isAtLimit;
               return StatTile(
                 icon: Stack(
                   children: [
@@ -55,7 +58,7 @@ class QuickStatsRow extends StatelessWidget {
                       ),
                   ],
                 ),
-                value: '${habitProvider.activeHabitCount}',
+                value: '$activeHabitCount',
                 label: 'Active',
                 color: AppColors.cyan,
               );

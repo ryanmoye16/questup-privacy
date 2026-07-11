@@ -8,6 +8,7 @@ import '../providers/user_provider.dart';
 import '../theme/colors.dart';
 import '../widgets/common/confirm_dialog.dart';
 import '../widgets/common/empty_state.dart';
+import '../widgets/pomodoro/pomodoro_timer_widget.dart';
 import 'add_habit_screen.dart';
 
 class PomodoroScreen extends StatefulWidget {
@@ -53,8 +54,11 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
     super.dispose();
   }
   
+  /// Called by the session timer every second.
+  /// No longer calls setState — the timer widget handles its own refresh.
   void _onTick(int seconds) {
-    if (mounted) setState(() {});
+    // Intentionally empty. PomodoroTimerWidget drives its own 1-second timer
+    // so only the timer circle rebuilds, not this entire screen.
   }
   
   void _onPhaseComplete() {
@@ -132,8 +136,11 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
             
             const SizedBox(height: 32),
             
-            // Timer Circle
-            _buildTimerCircle(isDark),
+            // Timer Circle — extracted into a self-refreshing widget
+            PomodoroTimerWidget(
+              session: _session,
+              isDark: isDark,
+            ),
             
             const SizedBox(height: 32),
             
@@ -156,7 +163,8 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
   }
   
   Widget _buildLinkedHabitCard(bool isDark) {
-    final habits = context.watch<HabitProvider>().habits;
+    final habitProvider = context.watch<HabitProvider>();
+    final habits = habitProvider.habits;
     final dailyHabits = habits.where((h) => h.type == HabitType.daily && !h.isArchived).toList();
     
     return Container(
@@ -203,7 +211,9 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               runSpacing: 8,
               children: dailyHabits.map((habit) {
                 final isSelected = _linkedHabitId == habit.id;
-                final isCompleted = context.watch<HabitProvider>().isCompletedToday(habit.id);
+                // context.watch moved OUT of the .map() loop — we already
+                // watched habitProvider above; call isCompletedToday directly.
+                final isCompleted = habitProvider.isCompletedToday(habit.id);
                 return GestureDetector(
                   onTap: () {
                     setState(() {
@@ -270,72 +280,6 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
         ],
       ),
     );
-  }
-  
-  Widget _buildTimerCircle(bool isDark) {
-    final isWorking = _session.state == PomodoroState.working;
-    final isOnBreak = _session.state == PomodoroState.onBreak;
-    final isPaused = _session.state == PomodoroState.paused;
-    
-    Color getColor() {
-      if (isWorking) return AppColors.healthRed;
-      if (isOnBreak) return AppColors.limeGreen;
-      if (isPaused) return Colors.orange;
-      return AppColors.levelPurple;
-    }
-    
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        SizedBox(
-          width: 280,
-          height: 280,
-          child: CircularProgressIndicator(
-            value: _session.state == PomodoroState.idle ? 0 : _session.progress,
-            strokeWidth: 12,
-            backgroundColor: isDark ? Colors.grey[800] : Colors.grey[300],
-            valueColor: AlwaysStoppedAnimation<Color>(getColor()),
-          ),
-        ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _session.state == PomodoroState.idle 
-                  ? '25:00' 
-                  : _session.formattedTime,
-              style: TextStyle(
-                fontSize: 56,
-                fontWeight: FontWeight.bold,
-                color: isDark ? AppColors.textWarmLight : AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              _getStateText(),
-              style: TextStyle(
-                fontSize: 18,
-                color: getColor(),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-  
-  String _getStateText() {
-    switch (_session.state) {
-      case PomodoroState.idle:
-        return 'Ready to Focus';
-      case PomodoroState.working:
-        return 'Stay Focused!';
-      case PomodoroState.onBreak:
-        return 'Take a Break';
-      case PomodoroState.paused:
-        return 'Paused';
-    }
   }
   
   Widget _buildSessionInfo() {
