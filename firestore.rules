@@ -12,13 +12,19 @@ service cloud.firestore {
     function isAllowedUserWrite() {
       return request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly([
-            'displayName',
+            'id', 'displayName',
             'health', 'maxHealth', 'mana', 'maxMana',
             'currentXp', 'xpToNextLevel', 'totalXpEarned', 'level',
             'longestStreak', 'totalQuestsCompleted', 'achievements',
-            'equippedItems', 'inventory', 'pets', 'activeBosses',
-            'defeatedBosses', 'lastDeathDate', 'lastMissedHabitDamageDate',
-            'hasCompletedOnboarding', 'updatedAt'
+            'onboardingCompleted',
+            'stats', 'streakTiers',
+            'activeSeasonId', 'seasonsCompleted',
+            'gold',
+            'equippedItems', 'inventory', 'pets',
+            'bossProgress', 'activeBosses', 'defeatedBosses',
+            'dailyRewardProgress',
+            'lastDeathDate', 'lastMissedHabitDamageDate',
+            'updatedAt'
           ]);
     }
 
@@ -58,20 +64,18 @@ service cloud.firestore {
                    && request.auth.token.email == email;
     }
 
-    // Pending invites — inviter reads their own; invitee reads their own (by email).
+    // Pending invites — invitee reads their own invite by email.
+    // Inviter can read invites they sent if the invite doc contains their UID.
     match /pending_buddy_invites/{email} {
       allow read: if request.auth != null
                   && (request.auth.token.email == email
-                      || exists(/databases/$(database)/documents/users/$(request.auth.uid))
-                          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.invitedEmails
-                              != null
-                          && email in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.invitedEmails);
-      // A verified user can only create an invite *for themselves* (i.e. the
-      // document id must be their own email). This prevents a verified user
-      // from spamming invites to other people's inboxes.
+                      || request.auth.token.email_verified == true
+                          && resource.data.invitedByUid == request.auth.uid);
+      // Any verified user can create an invite for any email (they are the inviter).
+      // The inviter's UID is stored in the document for read-access verification.
       allow create: if request.auth != null
                     && request.auth.token.email_verified == true
-                    && request.auth.token.email == email;
+                    && request.resource.data.invitedByUid == request.auth.uid;
       allow update, delete: if false;
     }
   }

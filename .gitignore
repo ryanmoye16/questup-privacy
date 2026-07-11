@@ -74,3 +74,21 @@ qa-*.png
 /after-*.png
 /fresh-*.png
 /final-*.png
+# Additional QA screenshot patterns
+/emulator*.png
+/*-tab.png
+/*-click.png
+/*-fix*.png
+/*-state.png
+/*-screen.png
+/*-paywall.png
+/*-dialog.png
+/*-board.png
+/*-avatar*.png
+/*-started.png
+/*-stable.png
+/*-test.png
+/*-wheel.png
+/*-drag.png
+/*-dark*.png
+/set-prices-button-state.png
